@@ -2,6 +2,7 @@
 export const MODULES = [
   {
     id: 'goal-planning', n: 1, name: 'Goal Planner OS', live: true, blurb: 'The planning backbone of ORCHARD, where every other module gets its direction.',
+    hub: () => import('./goal-planning/hub.js'),
     features: [
       { id: 'monthly', name: 'Monthly Goal Sheet', icon: 'calendar', color: '#F5781E', tags: ['Monthly', 'Core', '10 life areas'], blurb: 'Set 1 to 3 goals per life area, check in at mid-month, close with an honest verdict.', loader: () => import('./goal-planning/monthly.js') },
       { id: 'annual', name: 'Annual Goal Planner', icon: 'target', color: '#F52390', tags: ['Annual', 'Vision', 'Whole child'], blurb: 'Vision, a goal per life area, quarterly checkpoints, child\'s wishes and the year-end reflection.', loader: () => import('./goal-planning/annual.js') },
@@ -10,9 +11,21 @@ export const MODULES = [
       { id: 'milestone', name: 'Milestone Countdown', icon: 'flag', color: '#F5781E', tags: ['Event-based', 'Backwards plan', 'Transitions'], blurb: 'Plan backwards from a date: 26 weeks, readiness scores, the day itself and the celebration.', loader: () => import('./goal-planning/milestone.js') },
     ],
   },
+  {
+    id: 'academic', n: 2, name: 'Academic Command Center', live: true, blurb: 'The complete intelligence system for a child\'s academic life: grades, homework, exams, teachers and projects.',
+    features: [
+      { id: 'grades', name: 'Grade Tracker', icon: 'activity', color: '#F5781E', tags: ['Weekly', 'All subjects', 'Predictive'], blurb: 'Every subject on one live dashboard with weighted averages, trend arrows and a green, amber, red alert system.', loader: () => import('./academic/grades.js') },
+      { id: 'semester', name: 'Semester Goal Sheet', icon: 'target', color: '#F52390', tags: ['Per semester', 'Target grades', 'Broader goals'], blurb: 'Target grades, an action plan per subject, broader academic goals, and honest mid and end reviews.', loader: () => import('./academic/semester.js') },
+      { id: 'homework', name: 'Homework Planner', icon: 'edit', color: '#F74C5E', childOk: true, tags: ['Daily', 'Child-owned', 'Ages 8+'], blurb: 'The child\'s weekly grid: tasks, priorities, day ticks, a priority board and long-term assignments.', loader: () => import('./academic/homework.js') },
+      { id: 'exams', name: 'Exam Prep Calendar', icon: 'hourglass', color: '#F5781E', tags: ['Per exam', 'Backwards plan', '6 weeks'], blurb: 'Enter the exam date and subjects; ORCHARD builds the day-by-day revision plan and tracks confidence.', loader: () => import('./academic/exams.js') },
+      { id: 'meetings', name: 'Parent-Teacher Notes', icon: 'message', color: '#F52390', tags: ['Per meeting', 'Advocacy', 'Timeline'], blurb: 'Prepare questions, rate eight dimensions, record targets and actions, and flag concerns until resolved.', loader: () => import('./academic/meetings.js') },
+      { id: 'projects', name: 'School Project Planner', icon: 'layers', color: '#111114', childOk: true, tags: ['Per project', '4 phases', 'Timeline'], blurb: 'Research, plan, execute and review any school project, with materials, team roles and a Gantt timeline.', loader: () => import('./academic/projects.js') },
+    ],
+    hub: () => import('./academic/hub.js'),
+  },
   ...[
-    'Academic Command Center', 'Knowledge & Learning OS', 'Cognitive Growth Lab', 'Routine & Discipline Hub', 'Health Vault',
+    'Knowledge & Learning OS', 'Cognitive Growth Lab', 'Routine & Discipline Hub', 'Health Vault',
     'Nutrition & Growth Center', 'Social Life & Friendship', 'Character & Values OS', 'Financial Literacy & Future Planning OS', 'Memory & Legacy Vault', 'Parent-Child Review System',
-  ].map((name, i) => ({ id: 'm' + (i + 2), n: i + 2, name, live: false, features: [] })),
+  ].map((name, i) => ({ id: 'm' + (i + 3), n: i + 3, name, live: false, features: [] })),
 ];
 export const findFeature = (mid, fid) => { const m = MODULES.find(x => x.id === mid); return m && { module: m, feature: m.features.find(f => f.id === fid) }; };

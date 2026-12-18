@@ -19,18 +19,19 @@ export async function render({ keepScroll = false } = {}) {
   let [mid, fid, ...rest] = parts;
   let main, crumbs = [h('b', null, 'Portal')];
   const child = store.child();
-  if (mid === 'goal-planning' && fid) {
+  const M = MODULES.find(x => x.id === mid && x.live);
+  if (M && fid) {
     const f = findFeature(mid, fid);
-    if (!f || !f.feature) { nav('goal-planning'); return; }
-    if (role === 'child' && !f.feature.childOk) { nav('goal-planning/habits'); return; }
+    if (!f || !f.feature) { nav(mid); return; }
+    if (role === 'child' && !f.feature.childOk) { nav(M.features.find(x => x.childOk) ? `${mid}/${M.features.find(x => x.childOk).id}` : 'goal-planning/habits'); return; }
     const mod = await f.feature.loader();
     const ctx = { child, data: store.data(), role, parts: rest, go: nav, rerender: () => render({ keepScroll: true }), store };
     main = mod.render(ctx);
-    crumbs = [h('span', { class: 'hide-m' }, 'Goal Planner OS'), icon('chevR', 14), h('b', null, f.feature.name)];
-  } else if (mid === 'goal-planning') {
-    const mod = await import('./modules/goal-planning/hub.js');
+    crumbs = [h('span', { class: 'hide-m' }, M.name), icon('chevR', 14), h('b', null, f.feature.name)];
+  } else if (M) {
+    const mod = await M.hub();
     main = mod.render({ child, data: store.data(), role, go: nav, rerender: () => render({ keepScroll: true }) });
-    crumbs = [h('span', { class: 'hide-m' }, 'Portal'), icon('chevR', 14), h('b', null, 'Goal Planner OS')];
+    crumbs = [h('span', { class: 'hide-m' }, 'Portal'), icon('chevR', 14), h('b', null, M.name)];
   } else {
     const mod = await import('./modules/overview.js');
     main = mod.render({ child, role, go: nav });
@@ -112,8 +113,8 @@ function bell(rem) {
 }
 
 function palette() {
-  const items = [{ t: 'Portal overview', s: 'Platform', href: '#/', ic: 'home' }, { t: 'Goal Planner OS', s: 'Module 1', href: '#/goal-planning', ic: 'layers' }];
-  MODULES[0].features.forEach(f => items.push({ t: f.name, s: 'Goal Planner OS', href: `#/goal-planning/${f.id}`, ic: f.icon }));
+  const items = [{ t: 'Portal overview', s: 'Platform', href: '#/', ic: 'home' }];
+  MODULES.filter(m => m.live).forEach(m => { items.push({ t: m.name, s: 'Module ' + m.n, href: '#/' + m.id, ic: 'layers' }); m.features.forEach(f => items.push({ t: f.name, s: m.name, href: `#/${m.id}/${f.id}`, ic: f.icon })); });
   items.push(
     { t: 'Annual vision', s: 'Annual Goal Planner', href: '#/goal-planning/annual/vision', ic: 'target' },
     { t: "Child's wishes", s: 'Annual Goal Planner', href: '#/goal-planning/annual/wishes', ic: 'message' },

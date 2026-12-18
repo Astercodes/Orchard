@@ -1,6 +1,7 @@
 // Computes in-app reminders from live data (stand-in for push notifications).
 import { today, parse, diffDays, curMonthKey, daysInMonth, quarterOf, quarterKey, mondayOf, addDays } from '../../lib/dates.js';
 import { store } from '../../lib/store.js';
+import { academicReminders } from '../academic/reminders.js';
 
 export function reminders(childId) {
   const d = store.data(childId); if (!d) return [];
@@ -31,5 +32,6 @@ export function reminders(childId) {
     if (days >= 0 && days <= 14) out.push({ k: 'mday' + m.id, tone: 'red', icon: 'flag', title: `${m.name} in ${days} day${days === 1 ? '' : 's'}`, text: 'Check the readiness tracker and the day checklists.', href: `#/goal-planning/milestone/${m.id}/day` });
     if (days < 0 && days >= -7 && !(m.reflection && m.reflection.day)) out.push({ k: 'mr' + m.id, tone: 'blue', icon: 'edit', title: `Reflect on ${m.name}`, text: 'Complete the reflection within 48 hours while it is fresh.', href: `#/goal-planning/milestone/${m.id}/reflection` });
   });
+  try { out.push(...academicReminders(d, store.state.settings.role)); } catch (e) { console.warn('academic reminders', e); }
   return out;
 }
