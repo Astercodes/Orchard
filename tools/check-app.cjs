@@ -74,6 +74,14 @@ const assert = (c, m) => { if (!c) { console.log('FAIL:', m); process.exitCode =
     await p.goto(base + '#/learning/' + r); await p.waitForTimeout(350);
     assert(await p.locator('h1').count() >= 1, 'learning/' + r + ' renders');
   }
+  for (const r of ['ctread','ctread/log','ctread/analysis','ctread/questions','ctread/bands','style','style/assess','style/env','style/stages','style/notes','style/take','style/guide','readlevel','readlevel/levels','readlevel/books','readlevel/fluency','readlevel/milestones','readlevel/genres','awards','awards/awards','awards/yearbook']) {
+    await p.goto(base + '#/learning/' + r); await p.waitForTimeout(350);
+    assert(await p.locator('h1').count() >= 1, 'learning/' + r + ' renders');
+  }
+  await p.goto(base + '#/learning/style/take'); await p.waitForTimeout(400);
+  for (let i = 0; i < 10; i++) { await p.locator('.flashcard button').first().click(); await p.waitForTimeout(150); }
+  await p.click('text=Save this assessment'); await p.waitForTimeout(500);
+  assert(await p.locator('text=Latest profile').count() >= 1, 'learning style quiz saves an assessment');
   await p.goto(base + '#/learning/vocab/words'); await p.waitForTimeout(400);
   const nw = await p.locator('.j-row').count(); await p.fill('.card input >> nth=0', 'Zephyr'); await p.click('text=Save entry'); await p.waitForTimeout(500);
   assert(await p.locator('.j-row').count() === nw + 1, 'journal entry saves');

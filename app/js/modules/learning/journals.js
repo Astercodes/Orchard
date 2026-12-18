@@ -135,3 +135,4 @@ function gkQuiz(ctx, X, cfg, save) {
   return h('div', { class: 'stack-lg' }, h('div', { class: 'progress' }, h('i', { style: { width: 100 * qz.i / qz.ids.length + '%' } })), h('div', { class: 'flashcard' }, h('div', { class: 'tiny muted' }, `Question ${qz.i + 1} of ${qz.ids.length} · ${q.cat} · ${q.diff}`), h('div', { class: 'fc-word', style: { fontSize: '26px' } }, q.q),
     qz.show ? h('div', { class: 'stack-sm' }, h('p', { class: 'fc-def' }, q.a), h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => ans(false) }, 'Got it wrong'), h('button', { class: 'btn primary', onclick: () => ans(true) }, icon('check', 15), 'Got it right'))) : h('button', { class: 'btn', onclick: () => { qz.show = true; ctx.store.save(); ctx.rerender(); } }, icon('eye', 15), 'Show the answer')));
 }
+export const H = { T, A, D, N, S, R, SC, starsEl, ageOf, words, SUBJ, starsStatic };
