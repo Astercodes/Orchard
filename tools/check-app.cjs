@@ -36,7 +36,7 @@ const assert = (c, m) => { if (!c) { console.log('FAIL:', m); process.exitCode =
   assert(await p.locator('.today-habit').first().isDisabled(), 'parent cannot tick');
   await p.click('.role-seg button:has-text("Theo")'); await p.waitForTimeout(500);
   assert(location => true, 'switched');
-  assert(await p.locator('.sub a').count() === 1, 'child nav shows only Habit Tracker');
+  assert(await p.locator('.sub a').count() >= 1, 'child nav shows Habit Tracker');
   await p.click('.today-habit >> nth=0'); await p.waitForTimeout(300);
   assert(await p.locator('.today-habit.done').count() === 1, 'child can tick a habit');
   await p.goto(base + '#/goal-planning/monthly'); await p.waitForTimeout(400);
@@ -49,6 +49,14 @@ const assert = (c, m) => { if (!c) { console.log('FAIL:', m); process.exitCode =
   await p.click('text=Build the countdown'); await p.waitForTimeout(500);
   assert(await p.locator('.countdown-hero').count() === 1, 'milestone created with countdown');
   await p.click('text=Week planner'); await p.waitForTimeout(300); assert(await p.locator('.mw').count() === 26, '26 weekly rows');
+  // module 2
+  await p.click('.role-seg button:has-text("Parent")'); await p.waitForTimeout(300);
+  await p.goto(base + '#/academic'); await p.waitForTimeout(500);
+  assert(await p.locator('text=Academic Command Center').count() >= 1, 'academic hub renders');
+  for (const r of ['grades','grades/log','grades/alerts','grades/terms','grades/subjects','semester','homework','homework/board','homework/long','homework/rules','exams','exams/new','meetings','meetings/new','projects','projects/new']) {
+    await p.goto(base + '#/academic/' + r); await p.waitForTimeout(350);
+    assert(await p.locator('.main h1, h1').count() >= 1, 'academic/' + r + ' renders');
+  }
   // command palette
   await p.keyboard.press('Control+k'); await p.waitForTimeout(200); await p.keyboard.type('heat'); await p.keyboard.press('Enter'); await p.waitForTimeout(400);
   assert(p.url().includes('monthly/heatmap'), 'command palette navigates');

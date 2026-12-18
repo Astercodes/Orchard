@@ -48,8 +48,9 @@ export function line({ values, labels, w = 520, h = 220, color = '#F52390', max,
   return s;
 }
 
-export function sparkline(values, { w = 120, h = 36, color = '#F5781E' } = {}) {
-  const m = Math.max(1, ...values), n = values.length;
-  const pts = values.map((v, i) => `${(w * i) / Math.max(1, n - 1)},${h - 3 - (v / m) * (h - 6)}`).join(' ');
+export function sparkline(values, { w = 120, h = 36, color = '#F5781E', fit = false } = {}) {
+  const n = values.length; let lo = 0, m = Math.max(1, ...values);
+  if (fit) { lo = Math.min(...values); m = Math.max(...values); if (m - lo < 12) { const c = (m + lo) / 2; lo = c - 6; m = c + 6; } }
+  const pts = values.map((v, i) => `${(w * i) / Math.max(1, n - 1)},${h - 3 - ((v - lo) / (m - lo)) * (h - 6)}`).join(' ');
   return svg('svg', { viewBox: `0 0 ${w} ${h}`, width: w, height: h }, svg('polyline', { points: pts, fill: 'none', stroke: color, 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
 }

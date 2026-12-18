@@ -4,6 +4,7 @@ import { uid } from '../lib/dom.js';
 import { today, iso, addDays, curMonthKey, shiftMonth, daysInMonth, quarterOf, quarterKey, quarterStart, parse, mondayOf } from '../lib/dates.js';
 import { AREAS, GOAL_BANK } from './areas.js';
 import { HABIT_LIBRARY } from './habits.js';
+import { seedAcademic } from './sample-academic.js';
 import { defaultFocus, FOCUS_TASKS, DAY_LISTS } from './prompts.js';
 
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -61,5 +62,6 @@ export function seedSample() {
   for (let i = 1; i <= 26; i++) { const f = defaultFocus('Exam', i), past = i < curN; m.weeks.push({ focus: f, t1: past || i < curN + 2 ? FOCUS_TASKS[f][0] : '', t2: past ? FOCUS_TASKS[f][1] : '', t3: past && rnd() < .5 ? FOCUS_TASKS[f][2] : '', status: past ? pick(['done', 'done', 'done', 'progress', 'missed']) : 'notstarted', notes: past && rnd() < .3 ? 'She was tired mid-week, so we moved practice to Saturday.' : '',
     scores: past && i >= curN - 11 ? { prep: pick([3, 4, 4, 5]), mind: pick([2, 3, 3, 4]), phys: pick([3, 4, 4]), skills: Math.min(5, 2 + Math.floor((i - (curN - 11)) / 3)) } : {} }); }
   d.milestones.push(m);
+  seedAcademic(d, rnd);
   store.save();
 }
