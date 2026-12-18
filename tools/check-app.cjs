@@ -70,6 +70,13 @@ const assert = (c, m) => { if (!c) { console.log('FAIL:', m); process.exitCode =
   await p.goto(base + '#/learning/interest/new'); await p.waitForTimeout(400); await p.click('text=Begin with Performing Arts'); await p.waitForTimeout(300);
   await p.click('.rate-dot >> nth=4'); await p.waitForTimeout(300);
   assert(await p.locator('.rate-dot.on').count() >= 1, 'interest rating registers');
+  for (const r of ['book','book/entries','week','week/entries','vocab','vocab/words','vocab/review','debate/entries','docs/viewing','docs/actions','podcast/episodes','podcast/insights','dive/dives','dive/reading','gk','gk/planner','gk/questions','gk/quiz','gk/scores','gk/gaps']) {
+    await p.goto(base + '#/learning/' + r); await p.waitForTimeout(350);
+    assert(await p.locator('h1').count() >= 1, 'learning/' + r + ' renders');
+  }
+  await p.goto(base + '#/learning/vocab/words'); await p.waitForTimeout(400);
+  const nw = await p.locator('.j-row').count(); await p.fill('.card input >> nth=0', 'Zephyr'); await p.click('text=Save entry'); await p.waitForTimeout(500);
+  assert(await p.locator('.j-row').count() === nw + 1, 'journal entry saves');
   // command palette
   await p.keyboard.press('Control+k'); await p.waitForTimeout(200); await p.keyboard.type('heat'); await p.keyboard.press('Enter'); await p.waitForTimeout(400);
   assert(p.url().includes('monthly/heatmap'), 'command palette navigates');
