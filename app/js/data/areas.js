@@ -1,16 +1,16 @@
 // Canonical 10 life areas (from the ORCHARD Platform Reference, Section 03).
 // NOTE: the source workbooks vary slightly (Health/Habits/Talent). Edit this one list to change them everywhere.
 export const AREAS = [
-  { id: 'academics', name: 'Academics', color: '#2F6FED', icon: 'book', blurb: 'School performance, grades, study habits, homework discipline, reading level and subject mastery.' },
-  { id: 'cognitive', name: 'Cognitive', color: '#7C4DFF', icon: 'bulb', blurb: 'Thinking skills, curiosity, memory, problem-solving and self-directed learning.' },
-  { id: 'emotional', name: 'Emotional', color: '#E8467C', icon: 'heart', blurb: 'Self-regulation, emotional literacy, resilience under pressure and empathy.' },
-  { id: 'social', name: 'Social', color: '#F28C28', icon: 'users', blurb: 'Friendship quality, communication, conflict resolution, belonging and social confidence.' },
-  { id: 'physical', name: 'Physical', color: '#16A34A', icon: 'activity', blurb: 'Fitness, sport, active movement, motor development and physical habits.' },
-  { id: 'character', name: 'Character', color: '#B7791F', icon: 'shield', blurb: 'Integrity, honesty, kindness, gratitude, service and moral courage.' },
-  { id: 'nutrition', name: 'Nutrition', color: '#7CB518', icon: 'leaf', blurb: 'Diet quality, food variety, hydration, relationship with food and mealtime habits.' },
-  { id: 'creativity', name: 'Creativity', color: '#D946B8', icon: 'pen', blurb: 'Art, music, writing, making, designing and performing: creative expression and identity.' },
-  { id: 'knowledge', name: 'Knowledge', color: '#0891B2', icon: 'bookOpen', blurb: 'Books read, topics explored and general knowledge: intellectual life for its own sake.' },
-  { id: 'wellbeing', name: 'Wellbeing', color: '#9A6B4B', icon: 'moon', blurb: 'Sleep quality, stress, energy, mood stability and the child\'s sense of happiness and safety.' },
+  { id: 'academics', name: 'Academics', color: '#F5781E', icon: 'book', blurb: 'School performance, grades, study habits, homework discipline, reading level and subject mastery.' },
+  { id: 'cognitive', name: 'Cognitive', color: '#F56F2B', icon: 'bulb', blurb: 'Thinking skills, curiosity, memory, problem-solving and self-directed learning.' },
+  { id: 'emotional', name: 'Emotional', color: '#F56537', icon: 'heart', blurb: 'Self-regulation, emotional literacy, resilience under pressure and empathy.' },
+  { id: 'social', name: 'Social', color: '#F55C44', icon: 'users', blurb: 'Friendship quality, communication, conflict resolution, belonging and social confidence.' },
+  { id: 'physical', name: 'Physical', color: '#F55251', icon: 'activity', blurb: 'Fitness, sport, active movement, motor development and physical habits.' },
+  { id: 'character', name: 'Character', color: '#F5495D', icon: 'shield', blurb: 'Integrity, honesty, kindness, gratitude, service and moral courage.' },
+  { id: 'nutrition', name: 'Nutrition', color: '#F53F6A', icon: 'leaf', blurb: 'Diet quality, food variety, hydration, relationship with food and mealtime habits.' },
+  { id: 'creativity', name: 'Creativity', color: '#F53677', icon: 'pen', blurb: 'Art, music, writing, making, designing and performing: creative expression and identity.' },
+  { id: 'knowledge', name: 'Knowledge', color: '#F52C83', icon: 'bookOpen', blurb: 'Books read, topics explored and general knowledge: intellectual life for its own sake.' },
+  { id: 'wellbeing', name: 'Wellbeing', color: '#F52390', icon: 'moon', blurb: 'Sleep quality, stress, energy, mood stability and the child\'s sense of happiness and safety.' },
 ];
 export const AREA = Object.fromEntries(AREAS.map(a => [a.id, a]));
 

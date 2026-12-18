@@ -39,10 +39,10 @@ export const YEAR_END = [
 export const MONTH_REFLECT = [['win', 'Biggest win this month'], ['challenge', 'Biggest challenge this month'], ['carry', 'What to carry into next month'], ['different', 'One thing to do differently']];
 
 export const SPRINT_PHASES = [
-  { n: 1, name: 'Foundation', weeks: [1, 4], cls: 'ph-1', color: '#2F6FED', tag: 'Setting the conditions', text: 'Create the structure, routine and environment that will let results emerge. Foundation weeks look slow. They are not.' },
-  { n: 2, name: 'Development', weeks: [5, 8], cls: 'ph-2', color: '#12945A', tag: 'Building the capability', text: 'Progressive, consistent, week-by-week building of the skill, behaviour or habit. Do not pivot if it feels slow.' },
-  { n: 3, name: 'Intensify', weeks: [9, 12], cls: 'ph-3', color: '#D08A0E', tag: 'Consolidation', text: 'Intensity is highest. Embed what has been built and prepare for the close. Do not start entirely new approaches.' },
-  { n: 4, name: 'Sprint Close', weeks: [13, 13], cls: 'ph-4', color: '#CF3B3B', tag: 'Final assessment', text: 'Final assessment, honest status, quarter review. Honest accounting only.' },
+  { n: 1, name: 'Foundation', weeks: [1, 4], cls: 'ph-1', color: '#F5781E', tag: 'Setting the conditions', text: 'Create the structure, routine and environment that will let results emerge. Foundation weeks look slow. They are not.' },
+  { n: 2, name: 'Development', weeks: [5, 8], cls: 'ph-2', color: '#F74C5E', tag: 'Building the capability', text: 'Progressive, consistent, week-by-week building of the skill, behaviour or habit. Do not pivot if it feels slow.' },
+  { n: 3, name: 'Intensify', weeks: [9, 12], cls: 'ph-3', color: '#F52390', tag: 'Consolidation', text: 'Intensity is highest. Embed what has been built and prepare for the close. Do not start entirely new approaches.' },
+  { n: 4, name: 'Sprint Close', weeks: [13, 13], cls: 'ph-4', color: '#101013', tag: 'Final assessment', text: 'Final assessment, honest status, quarter review. Honest accounting only.' },
 ];
 export const phaseOfWeek = w => SPRINT_PHASES.find(p => w >= p.weeks[0] && w <= p.weeks[1]);
 export const SPRINT_CHECKINS = {
@@ -67,10 +67,10 @@ export const MS_TYPES = ['Exam', 'Performance', 'Sporting Event', 'School Transi
 export const MS_READINESS = ['Just beginning', 'Some preparation done', 'Good foundation', 'Nearly ready'];
 export const MS_FOCUS = ['Preparation', 'Academic and Skill Work', 'Practice and Rehearsal', 'Mindset and Confidence', 'Physical Readiness', 'Nutrition and Sleep', 'Logistics and Admin', 'Review and Assess'];
 export const MS_PHASES = [
-  { id: 'e', name: 'Early Preparation', weeks: [1, 6], cls: 'ph-e', color: '#2F6FED', tag: 'Foundation setting', text: 'Create the routine, resources, schedule and a baseline assessment. Do not rush into intensity.' },
-  { id: 'm', name: 'Building Momentum', weeks: [7, 16], cls: 'ph-m', color: '#7C4DFF', tag: 'Core development', text: 'Regular practice, progressive challenge, progress checks. One missed week is recoverable. Two in a row needs a reassessment.' },
-  { id: 'f', name: 'Final Push', weeks: [17, 24], cls: 'ph-f', color: '#D08A0E', tag: 'Consolidation', text: 'Mock conditions, dress rehearsals, gap-filling and confidence. Do not introduce entirely new material.' },
-  { id: 'w', name: 'Milestone Week', weeks: [25, 26], cls: 'ph-w', color: '#CF3B3B', tag: 'Rest, restore, perform', text: 'Reduce intensity. Light review only, logistics finalised, early nights. Protect sleep and calm.' },
+  { id: 'e', name: 'Early Preparation', weeks: [1, 6], cls: 'ph-e', color: '#F5781E', tag: 'Foundation setting', text: 'Create the routine, resources, schedule and a baseline assessment. Do not rush into intensity.' },
+  { id: 'm', name: 'Building Momentum', weeks: [7, 16], cls: 'ph-m', color: '#F74C5E', tag: 'Core development', text: 'Regular practice, progressive challenge, progress checks. One missed week is recoverable. Two in a row needs a reassessment.' },
+  { id: 'f', name: 'Final Push', weeks: [17, 24], cls: 'ph-f', color: '#F52390', tag: 'Consolidation', text: 'Mock conditions, dress rehearsals, gap-filling and confidence. Do not introduce entirely new material.' },
+  { id: 'w', name: 'Milestone Week', weeks: [25, 26], cls: 'ph-w', color: '#101013', tag: 'Rest, restore, perform', text: 'Reduce intensity. Light review only, logistics finalised, early nights. Protect sleep and calm.' },
 ];
 export const msPhase = w => MS_PHASES.find(p => w >= p.weeks[0] && w <= p.weeks[1]);
 // Default weekly focus pattern per phase (cycled), tuned by milestone type.
