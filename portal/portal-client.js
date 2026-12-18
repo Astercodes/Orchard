@@ -35,7 +35,10 @@ async function api(path, data) {
   const res = await fetch(path, data === undefined ? {} : {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data),
   });
-  const body = await res.json();
+  const body = await res.json().catch(() => null);
+  if (!body) throw new Error(res.status === 403
+    ? "Please open Orchard at https://orchard-iota-blue.vercel.app/portal/ to sign in."
+    : "Orchard could not reach the server. Please try again.");
   if (!res.ok) throw new Error(body.error);
   return body.result;
 }
