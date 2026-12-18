@@ -101,6 +101,13 @@ const assert = (c, m) => { if (!c) { console.log('FAIL:', m); process.exitCode =
   await p.goto(base + '#/routine/praise/daily'); await p.waitForTimeout(400);
   const np = await p.locator('.j-row').count(); await p.fill('.card textarea >> nth=0', 'Held the door for a stranger'); await p.click('text=Save entry'); await p.waitForTimeout(500);
   assert(await p.locator('.j-row').count() === np + 1, 'praise entry saves');
+  for (const r of ['hub','master','master/diagnoses','master/procedures','master/family','master/developmental','master/events','master/profile','master/summary','vacc','vacc/log','vacc/schedule','vacc/travel','vacc/school','vacc/due','vacc/exemptions','vacc/adverse','vacc/equiv','vacc/uni','allergy','allergy/allergens','allergy/reactions','allergy/devices','allergy/plans','allergy/settings','allergy/clinic','allergy/analysis','allergy/protocol','meds','meds/history','meds/side','meds/efficacy','meds/prescribers','meds/refills','meds/interactions','meds/safety','specialist','specialist/visits','specialist/actions','specialist/referrals','specialist/questions','specialist/prep','contacts','contacts/providers','contacts/insurance','contacts/emergency','contacts/reviews','contacts/card']) {
+    await p.goto(base + '#/health' + (r === 'hub' ? '' : '/' + r)); await p.waitForTimeout(300);
+    assert(await p.locator('h1').count() >= 1, 'health/' + r + ' renders');
+  }
+  await p.goto(base + '#/health/allergy/reactions'); await p.waitForTimeout(400);
+  const nh = await p.locator('.j-row').count(); await p.fill('.card input[type=text] >> nth=0', 'Egg (cake)'); await p.click('text=Save entry'); await p.waitForTimeout(500);
+  assert(await p.locator('.j-row').count() === nh + 1, 'allergy reaction saves');
   await p.goto(base + '#/learning/vocab/words'); await p.waitForTimeout(400);
   const nw = await p.locator('.j-row').count(); await p.fill('.card input >> nth=0', 'Zephyr'); await p.click('text=Save entry'); await p.waitForTimeout(500);
   assert(await p.locator('.j-row').count() === nw + 1, 'journal entry saves');

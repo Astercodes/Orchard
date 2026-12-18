@@ -1,6 +1,7 @@
 import { learningReminders } from '../learning/reminders.js';
 import { cognitiveReminders } from '../cognitive/reminders.js';
 import { routineReminders } from '../routine/reminders.js';
+import { healthReminders } from '../health/reminders.js';
 // Computes in-app reminders from live data (stand-in for push notifications).
 import { today, parse, diffDays, curMonthKey, daysInMonth, quarterOf, quarterKey, mondayOf, addDays } from '../../lib/dates.js';
 import { store } from '../../lib/store.js';
@@ -37,6 +38,7 @@ export function reminders(childId) {
   });
   try { out.push(...academicReminders(d, store.state.settings.role)); } catch (e) { console.warn('academic reminders', e); }
   try { out.push(...routineReminders(d, store.state.settings.role)); } catch (e) { console.warn('routine reminders', e); }
+  try { out.push(...healthReminders(d, store.state.settings.role)); } catch (e) { console.warn('health reminders', e); }
   try { out.push(...cognitiveReminders(d, store.state.settings.role)); } catch (e) { console.warn('cognitive reminders', e); }
   try { out.push(...learningReminders(d, store.state.settings.role)); } catch (e) { console.warn('learning reminders', e); }
   return out;

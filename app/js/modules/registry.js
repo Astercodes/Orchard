@@ -76,9 +76,20 @@ export const MODULES = [
       { id: 'screen', name: 'Screen Time Rules', icon: 'eye', color: '#F74C5E', tags: ['Agreement','Ages 3–18','Annual review'], blurb: 'A values-based family agreement on screens: allowances, zones, content, earning time and consequences.', loader: () => import('./routine/screen.js') },
     ],
   },
+  {
+    id: 'health', n: 6, name: 'Health Vault', live: true, blurb: 'The child\'s complete medical record: history, vaccines, allergies, medication, specialist notes and every contact, ready for any emergency.',
+    hub: () => import('./health/hub.js'),
+    features: [
+      { id: 'master', name: 'Master Medical History', icon: 'stethoscope', color: '#F52390', tags: ['Birth to now','Family history','One-page summary'], blurb: 'The medical autobiography: diagnoses, procedures, family history and development, with a printable summary.', loader: () => import('./health/j-master.js') },
+      { id: 'vacc', name: 'Vaccination Record', icon: 'syringe', color: '#F5781E', tags: ['NHS schedule','Batch numbers','Travel & school'], blurb: 'Every dose with batch and clinic, the NHS schedule tracker, travel and school vaccines and due dates.', loader: () => import('./health/j-vacc.js') },
+      { id: 'allergy', name: 'Allergy & Reaction Log', icon: 'alert', color: '#F74C5E', tags: ['Reactions','Auto-injectors','Action plans'], blurb: 'Known allergens, every reaction, device expiry, action plan versions and who is trained at school and home.', loader: () => import('./health/j-allergy.js') },
+      { id: 'meds', name: 'Prescription & Medication Log', icon: 'pill', color: '#F52390', tags: ['Refills','Side effects','Interactions'], blurb: 'Current and past medicines, side effects, what worked, refills so you never run out, and interactions to flag.', loader: () => import('./health/j-meds.js') },
+      { id: 'specialist', name: 'Specialist Visit Notes', icon: 'message', color: '#F5781E', tags: ['Per visit','Actions','Referrals'], blurb: 'Structured notes for every appointment with actions, referrals, follow-ups and questions for next time.', loader: () => import('./health/j-specialist.js') },
+      { id: 'contacts', name: 'Insurance & Provider Contacts', icon: 'phone', color: '#101013', tags: ['Wallet card','Insurance','Emergency'], blurb: 'Every provider, policy and emergency contact, with a printable wallet-size emergency card.', loader: () => import('./health/j-contacts.js') },
+    ],
+  },
   ...[
-    'Health Vault',
     'Nutrition & Growth Center', 'Social Life & Friendship', 'Character & Values OS', 'Financial Literacy & Future Planning OS', 'Memory & Legacy Vault', 'Parent-Child Review System',
-  ].map((name, i) => ({ id: 'm' + (i + 6), n: i + 6, name, live: false, features: [] })),
+  ].map((name, i) => ({ id: 'm' + (i + 7), n: i + 7, name, live: false, features: [] })),
 ];
 export const findFeature = (mid, fid) => { const m = MODULES.find(x => x.id === mid); return m && { module: m, feature: m.features.find(f => f.id === fid) }; };
