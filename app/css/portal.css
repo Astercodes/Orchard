@@ -852,3 +852,30 @@ a.gt-row.lv-green::before{background:#12945A}a.gt-row.lv-amber::before{backgroun
 .brain-day.done b{color:var(--orange)}
 .brain-day.now{box-shadow:0 0 0 2px var(--pink)}
 .challenge{border-top:3px solid transparent;border-image:var(--brand-grad) 1}
+
+/* MODULE 5: ROUTINE & DISCIPLINE HUB */
+.step-btn{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);text-align:left;transition:all .2s var(--ease)}
+.step-btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(245,120,30,.1)}
+.step-btn .box{width:24px;height:24px;border-radius:8px;border:2px solid var(--line-2);display:grid;place-items:center;color:#fff;flex:none}
+.step-btn.on{background:var(--gold-50);border-color:var(--orange)}
+.step-btn.on .box{background:var(--brand-grad);border-color:transparent}
+.step-btn.on .grow{text-decoration:line-through;color:var(--muted)}
+.sch-wrap{overflow-x:auto}
+.sch-grid{display:grid;grid-template-columns:56px repeat(7,minmax(104px,1fr));gap:4px;min-width:860px}
+.sch-h{font-weight:700;font-size:12px;text-align:center;color:var(--muted);padding:6px 0}
+.sch-t{font-size:11px;color:var(--muted);padding-top:8px}
+.sch-c{border-radius:8px;padding:4px;display:flex;flex-direction:column;gap:2px;min-height:52px}
+.sch-sel{border:0;background:transparent;font-size:10px;font-weight:700;color:var(--ink-2);padding:0;height:16px;width:100%;appearance:none;cursor:pointer}
+.sch-in{border:0;background:transparent;font-size:11px;width:100%;padding:0;outline:none}
+.chore-grid{display:grid;grid-template-columns:minmax(150px,1.6fr) repeat(7,40px);gap:6px;align-items:center}
+.chore-grid .c{text-align:center}
+.cg-c{width:34px;height:34px;border-radius:10px;border:1.5px solid var(--line-2);background:#fff;display:grid;place-items:center;color:#fff;transition:all .2s var(--ease)}
+.cg-c.on{background:var(--brand-grad);border-color:transparent}
+.ref-wrap{overflow-x:auto}
+.ref-t{border-collapse:collapse;width:100%;font-size:13px}
+.ref-t th,.ref-t td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:center}
+.ref-t th:first-child,.ref-t td:first-child{text-align:left}
+.ref-t .hl{background:var(--gold-50)}
+.ladder{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.rung{padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+.sig{font-family:var(--serif);font-style:italic;font-size:22px;color:var(--ink-2)}

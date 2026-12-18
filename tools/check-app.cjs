@@ -92,6 +92,15 @@ const assert = (c, m) => { if (!c) { console.log('FAIL:', m); process.exitCode =
   const nc = await p.locator('.j-row').count(); await p.fill('.card textarea >> nth=0', 'Why is the sky blue?'); await p.click('text=Save entry'); await p.waitForTimeout(500);
   assert(await p.locator('.j-row').count() === nc + 1, 'curiosity entry saves');
   await p.goto(base + '#/cognitive/maths/d1'); await p.waitForTimeout(400); await p.locator('details.j-row summary').first().click(); await p.click('text=Developing >> nth=0'); await p.waitForTimeout(300);
+  for (const r of ['routine','routine/morning','routine/evening','routine/today','routine/pilot','routine/refine','schedule','schedule/holiday','schedule/balance','schedule/acts','chores','chores/assignments','chores/reviews','chores/week','chores/ref','chores/ladder','household','household/inventory','household/grads','household/seasonal','household/quarterly','household/week','household/load','sticker','sticker/tracks','sticker/menu','sticker/weekly','sticker/grid','sticker/fade','praise','praise/daily','praise/highlights','praise/reviews','incident','incident/incidents','incident/reviews','incident/patterns','incident/triggers','incident/effect','meeting','meeting/meetings','meeting/actions','meeting/run','charter','charter/values','charter/treat','charter/motto','charter/sign','screen','screen/why','screen/allow','screen/zones','screen/content','screen/earn','screen/conseq','screen/review']) {
+    await p.goto(base + '#/routine/' + r); await p.waitForTimeout(300);
+    assert(await p.locator('h1').count() >= 1, 'routine/' + r + ' renders');
+  }
+  await p.goto(base + '#/routine/routine/today'); await p.waitForTimeout(400); await p.locator('.step-btn').first().click(); await p.waitForTimeout(300);
+  assert(await p.locator('.step-btn.on').count() >= 1, 'routine step ticks');
+  await p.goto(base + '#/routine/praise/daily'); await p.waitForTimeout(400);
+  const np = await p.locator('.j-row').count(); await p.fill('.card textarea >> nth=0', 'Held the door for a stranger'); await p.click('text=Save entry'); await p.waitForTimeout(500);
+  assert(await p.locator('.j-row').count() === np + 1, 'praise entry saves');
   await p.goto(base + '#/learning/vocab/words'); await p.waitForTimeout(400);
   const nw = await p.locator('.j-row').count(); await p.fill('.card input >> nth=0', 'Zephyr'); await p.click('text=Save entry'); await p.waitForTimeout(500);
   assert(await p.locator('.j-row').count() === nw + 1, 'journal entry saves');

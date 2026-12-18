@@ -60,9 +60,25 @@ export const MODULES = [
       { id: 'ctread', name: 'Reading & Critical Thinking Tracker', icon: 'bulb', color: '#F52390', childOk: true, tags: ['Per book', 'Ages 8–18', 'Critical thinking'], blurb: 'Take a stance on every book: evidence quality, what was missing, a question for the author, and a critical thinking score over time.', loader: () => import('./learning/j-ctread.js') },
     ],
   },
+  {
+    id: 'routine', n: 5, name: 'Routine & Discipline Hub', live: true, blurb: 'The architecture of daily life: routines, schedules, chores, rewards, discipline and family culture.',
+    hub: () => import('./routine/hub.js'),
+    features: [
+      { id: 'routine', name: 'Daily Routine Builder', icon: 'clock', color: '#F52390', childOk: true, tags: ['Morning & evening','2-week pilot','Ages 2–18'], blurb: 'Timed, owned morning and evening sequences with a child tick-list, pilot log and caregiver sheet.', loader: () => import('./routine/routine.js') },
+      { id: 'schedule', name: 'Weekly Schedule Planner', icon: 'calendar', color: '#F5781E', tags: ['Hourly grid','Balance','Holiday week'], blurb: 'Map the whole week: school, activities, family time, free play and screens, with a balance check.', loader: () => import('./routine/schedule.js') },
+      { id: 'chores', name: 'Age-Appropriate Chore Chart', icon: 'check', color: '#F74C5E', childOk: true, tags: ['7 domains','Mastery','Ages 2–18'], blurb: 'Match chores to developmental stage, track mastery, and promote jobs up the progression ladder.', loader: () => import('./routine/j-chores.js') },
+      { id: 'household', name: 'Household Responsibility Tracker', icon: 'users', color: '#F52390', tags: ['52 jobs','Graduation','Equity'], blurb: 'Who owns every recurring household job, graduation to adult responsibilities, and a fairness review.', loader: () => import('./routine/j-household.js') },
+      { id: 'sticker', name: 'Reward & Sticker Chart', icon: 'star', color: '#F5781E', childOk: true, tags: ['4 tracks','6 weeks','Fade-out plan'], blurb: 'Daily stickers, weekly and monthly rewards, a reward menu and a twelve-week plan to fade it out.', loader: () => import('./routine/j-sticker.js') },
+      { id: 'praise', name: 'Positive Reinforcement Log', icon: 'heart', color: '#F74C5E', tags: ['Daily','5:1 ratio','Family meeting feed'], blurb: 'Log what the child does right, specifically, and watch the ratio of positive to corrective.', loader: () => import('./routine/j-praise.js') },
+      { id: 'incident', name: 'Consequence & Discipline Log', icon: 'shield', color: '#101013', tags: ['Private','Patterns','Triggers'], blurb: 'Find the triggers and patterns behind behaviour and see which consequences actually work.', loader: () => import('./routine/j-incident.js') },
+      { id: 'meeting', name: 'Family Meeting Agenda', icon: 'message', color: '#F52390', tags: ['Weekly','30 minutes','8 sections'], blurb: 'A structured thirty-minute meeting: appreciation, issues, problem-solving and action items.', loader: () => import('./routine/j-meeting.js') },
+      { id: 'charter', name: 'Family Rule Charter', icon: 'flag', color: '#F5781E', tags: ['Annual ritual','Signed','Own words'], blurb: 'A charter of who this family is, written together, signed, displayed and re-signed every year.', loader: () => import('./routine/charter.js') },
+      { id: 'screen', name: 'Screen Time Rules', icon: 'eye', color: '#F74C5E', tags: ['Agreement','Ages 3–18','Annual review'], blurb: 'A values-based family agreement on screens: allowances, zones, content, earning time and consequences.', loader: () => import('./routine/screen.js') },
+    ],
+  },
   ...[
-    'Routine & Discipline Hub', 'Health Vault',
+    'Health Vault',
     'Nutrition & Growth Center', 'Social Life & Friendship', 'Character & Values OS', 'Financial Literacy & Future Planning OS', 'Memory & Legacy Vault', 'Parent-Child Review System',
-  ].map((name, i) => ({ id: 'm' + (i + 5), n: i + 5, name, live: false, features: [] })),
+  ].map((name, i) => ({ id: 'm' + (i + 6), n: i + 6, name, live: false, features: [] })),
 ];
 export const findFeature = (mid, fid) => { const m = MODULES.find(x => x.id === mid); return m && { module: m, feature: m.features.find(f => f.id === fid) }; };

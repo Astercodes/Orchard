@@ -6,4 +6,4 @@ export function cog(data) {
   if (!c.maths) c.maths = { c: {}, reviews: [] };
   return c;
 }
-export const MOD = { learning: { name: 'Knowledge & Learning OS', base: 'learning' }, cognitive: { name: 'Cognitive Growth Lab', base: 'cognitive' } };
+export const MOD = { learning: { name: 'Knowledge & Learning OS', base: 'learning' }, cognitive: { name: 'Cognitive Growth Lab', base: 'cognitive' }, routine: { name: 'Routine & Discipline Hub', base: 'routine' } };
