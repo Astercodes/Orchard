@@ -1,0 +1,182 @@
+import { h, $, $$, icon, modal, toast, drawer, field, selectEl, uid, initials } from './lib/dom.js';
+import { store } from './lib/store.js';
+import { ageOn, today, iso } from './lib/dates.js';
+import { MODULES, findFeature } from './modules/registry.js';
+import { reminders } from './modules/goal-planning/reminders.js';
+import { seedSample } from './data/sample.js';
+
+let ctxState = { feature: null, mod: null, parts: [] };
+const mount = () => document.getElementById('app');
+const nav = path => { location.hash = '#/' + path.replace(/^#?\/?/, ''); };
+export const go = nav;
+
+function parseHash() { return (location.hash.replace(/^#\/?/, '') || '').split('/').filter(Boolean); }
+
+export async function render({ keepScroll = false } = {}) {
+  const app = mount(); app.classList.remove('boot');
+  if (!store.hasChildren()) { app.replaceChildren(onboarding()); return; }
+  const parts = parseHash(), role = store.state.settings.role;
+  let [mid, fid, ...rest] = parts;
+  let main, crumbs = [h('b', null, 'Portal')];
+  const child = store.child();
+  if (mid === 'goal-planning' && fid) {
+    const f = findFeature(mid, fid);
+    if (!f || !f.feature) { nav('goal-planning'); return; }
+    if (role === 'child' && !f.feature.childOk) { nav('goal-planning/habits'); return; }
+    const mod = await f.feature.loader();
+    const ctx = { child, data: store.data(), role, parts: rest, go: nav, rerender: () => render({ keepScroll: true }), store };
+    main = mod.render(ctx);
+    crumbs = [h('span', { class: 'hide-m' }, 'Goal Planner OS'), icon('chevR', 14), h('b', null, f.feature.name)];
+  } else if (mid === 'goal-planning') {
+    const mod = await import('./modules/goal-planning/hub.js');
+    main = mod.render({ child, data: store.data(), role, go: nav, rerender: () => render({ keepScroll: true }) });
+    crumbs = [h('span', { class: 'hide-m' }, 'Portal'), icon('chevR', 14), h('b', null, 'Goal Planner OS')];
+  } else {
+    const mod = await import('./modules/overview.js');
+    main = mod.render({ child, role, go: nav });
+  }
+  const f = ctxState.focus; // preserve focus
+  const sy = keepScroll ? window.scrollY : 0;
+  let shell = $('.shell');
+  if (!shell) { shell = buildShell(); app.replaceChildren(shell); }
+  updateShell(shell, parts, crumbs);
+  const content = $('.content', shell);
+  main.classList.add('view-enter');
+  content.replaceChildren(main);
+  if (keepScroll) window.scrollTo(0, sy); else window.scrollTo(0, 0);
+  shell.classList.remove('nav-open');
+  document.title = (crumbs.at(-1).textContent || 'Portal') + ' · ORCHARD';
+}
+
+function buildShell() {
+  return h('div', { class: 'shell' },
+    h('aside', { class: 'sidebar', id: 'sidebar' }),
+    h('div', { class: 'scrim', onclick: () => $('.shell').classList.remove('nav-open') }),
+    h('div', { class: 'main-col' }, h('header', { class: 'topbar', id: 'topbar' }), h('main', { class: 'content', id: 'content' })));
+}
+const logoMark = (s = 20) => h('svg', { viewBox: '0 0 32 32', width: s, height: s, html: '<circle cx="16" cy="13" r="7.5" fill="#fff"/><rect x="14.6" y="18" width="2.8" height="9" rx="1.4" fill="#fff"/><circle cx="12.2" cy="11.5" r="1.4" fill="#F5781E"/><circle cx="19.4" cy="14" r="1.2" fill="#F52390"/>' });
+
+function updateShell(shell, parts, crumbs) {
+  const child = store.child(), role = store.state.settings.role, [mid, fid] = parts;
+  const sb = $('#sidebar', shell);
+  const open = store.state.settings.openModule;
+  const age = ageOn(child.dob);
+  sb.replaceChildren(
+    h('a', { class: 'brand', href: '#/' }, h('div', { class: 'brand-mark' }, logoMark()), h('div', null, h('div', { class: 'brand-name' }, 'ORCHARD'), h('div', { class: 'brand-sub' }, 'Parent portal'))),
+    h('button', { class: 'child-switch', onclick: childModal }, h('div', { class: 'avatar' }, initials(child.name)), h('div', { class: 'grow' }, h('div', { class: 'cs-name' }, child.name), h('div', { class: 'cs-meta' }, age != null ? `Age ${age}` : 'Child', store.state.children.length > 1 ? ` · ${store.state.children.length} children` : '')), icon('chevD', 16)),
+    h('nav', { class: 'nav' },
+      h('div', { class: 'nav-label' }, 'Platform'),
+      h('a', { href: '#/', class: !mid ? 'active' : '' }, icon('home', 17), 'Overview'),
+      h('div', { class: 'nav-label' }, 'Modules'),
+      MODULES.map(m => {
+        if (!m.live) return h('div', { class: 'nav-item locked' }, h('span', { class: 'num' }, m.n), h('span', { style: { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } }, m.name), h('span', { class: 'tag' }, 'Soon'));
+        const isOpen = open === m.id || mid === m.id;
+        const feats = role === 'child' ? m.features.filter(f => f.childOk) : m.features;
+        return h('div', null,
+          h('a', { href: '#/' + m.id, class: 'mod-head' + (isOpen ? ' open' : '') + (mid === m.id && !fid ? ' active' : ''), onclick: () => { store.state.settings.openModule = m.id; store.save(); } }, h('span', { class: 'num' }, m.n), m.name, icon('chevR', 14, 'chev')),
+          isOpen ? h('div', { class: 'sub' }, feats.map(f => h('a', { href: `#/${m.id}/${f.id}`, class: mid === m.id && fid === f.id ? 'active' : '' }, icon(f.icon, 16), f.name))) : null);
+      })),
+    h('div', { class: 'side-foot' }, h('button', { class: 'btn ghost sm', style: { color: '#9FB0CA', padding: '0 8px' }, onclick: settingsModal }, icon('download', 15), 'Data & settings'), h('div', { style: { marginTop: '10px' } }, 'A Clanor Group company. ', h('br'), 'Confidential internal build.')));
+
+  const rem = reminders(child.id);
+  const an = store.data().annual[today().getFullYear()];
+  const word = an && an.vision && an.vision.word;
+  const tb = $('#topbar', shell);
+  tb.replaceChildren(...[
+    h('button', { class: 'icon-btn menu-btn', onclick: () => shell.classList.add('nav-open'), 'aria-label': 'Menu' }, icon('menu', 18)),
+    h('div', { class: 'crumbs' }, crumbs),
+    h('div', { class: 'top-spacer' }),
+    word ? h('div', { class: 'word-chip', title: 'Word of the Year' }, icon('sparkles', 14), h('small', null, 'Word'), word) : null,
+    h('button', { class: 'kbd-btn', onclick: palette }, icon('search', 16), h('span', null, 'Search or jump to…'), h('span', { class: 'kbd' }, '⌘K')),
+    h('div', { class: 'role-seg', title: 'Switch between parent and child view' },
+      h('button', { class: role === 'parent' ? 'on' : '', onclick: () => setRole('parent') }, icon('user', 14), 'Parent'),
+      h('button', { class: role === 'child' ? 'on' : '', onclick: () => setRole('child') }, icon('sparkles', 14), child.name.split(' ')[0])),
+    bell(rem)].filter(Boolean));
+}
+function setRole(r) { store.commit(s => { s.settings.role = r; }); const target = '#/goal-planning/habits'; if (r === 'child' && location.hash !== target) nav('goal-planning/habits'); else render(); }
+
+function bell(rem) {
+  const wrap = h('div', { style: { position: 'relative' } });
+  const btn = h('button', { class: 'icon-btn', 'aria-label': 'Reminders', onclick: e => { e.stopPropagation(); pop(); } }, icon('bell', 18), rem.length ? h('span', { class: 'dot' }, rem.length) : null);
+  function pop() {
+    const ex = $('.popover', wrap); if (ex) { ex.remove(); return; }
+    const p = h('div', { class: 'popover' },
+      h('div', { style: { padding: '14px 16px', borderBottom: '1px solid var(--line-2)', fontWeight: 650 } }, 'Reminders', h('span', { class: 'muted small', style: { fontWeight: 500, marginLeft: '8px' } }, rem.length ? `${rem.length} to action` : 'All clear')),
+      rem.length ? rem.map(r => h('a', { class: 'pop-item', href: r.href, onclick: () => p.remove() }, h('div', { class: 'area-ico sm', style: { background: `var(--${r.tone})` } }, icon(r.icon, 14)), h('div', null, h('div', { class: 'strong small' }, r.title), h('div', { class: 'muted tiny' }, r.text))))
+        : h('div', { class: 'empty', style: { padding: '28px' } }, h('p', null, 'Nothing needs you right now.')));
+    wrap.append(p);
+    const off = e => { if (!p.contains(e.target)) { p.remove(); document.removeEventListener('click', off); } };
+    setTimeout(() => document.addEventListener('click', off), 0);
+  }
+  wrap.append(btn); return wrap;
+}
+
+function palette() {
+  const items = [{ t: 'Portal overview', s: 'Platform', href: '#/', ic: 'home' }, { t: 'Goal Planner OS', s: 'Module 1', href: '#/goal-planning', ic: 'layers' }];
+  MODULES[0].features.forEach(f => items.push({ t: f.name, s: 'Goal Planner OS', href: `#/goal-planning/${f.id}`, ic: f.icon }));
+  items.push(
+    { t: 'Annual vision', s: 'Annual Goal Planner', href: '#/goal-planning/annual/vision', ic: 'target' },
+    { t: "Child's wishes", s: 'Annual Goal Planner', href: '#/goal-planning/annual/wishes', ic: 'message' },
+    { t: 'Annual heat map', s: 'Monthly Goal Sheet', href: '#/goal-planning/monthly/heatmap', ic: 'grid' },
+    { t: 'Habit library', s: 'Habit Tracker', href: '#/goal-planning/habits/setup', ic: 'bookOpen' },
+    { t: 'New milestone', s: 'Milestone Countdown', href: '#/goal-planning/milestone/new', ic: 'flag' });
+  let sel = 0, shown = items;
+  const list = h('div', { class: 'res' });
+  const input = h('input', { placeholder: 'Jump to a feature or section…', oninput: () => draw(), onkeydown: e => {
+    if (e.key === 'ArrowDown') { sel = Math.min(sel + 1, shown.length - 1); draw(true); e.preventDefault(); }
+    else if (e.key === 'ArrowUp') { sel = Math.max(sel - 1, 0); draw(true); e.preventDefault(); }
+    else if (e.key === 'Enter' && shown[sel]) { location.hash = shown[sel].href; ov.remove(); }
+    else if (e.key === 'Escape') ov.remove();
+  } });
+  function draw(keep) {
+    if (!keep) { const q = input.value.toLowerCase(); shown = items.filter(i => (i.t + ' ' + i.s).toLowerCase().includes(q)); sel = 0; }
+    list.replaceChildren(...shown.map((i, n) => h('a', { href: i.href, class: n === sel ? 'sel' : '', onclick: () => ov.remove() }, h('div', { class: 'area-ico sm', style: { background: 'var(--navy-800)' } }, icon(i.ic, 14)), h('div', null, h('div', { class: 'strong small' }, i.t), h('div', { class: 'tiny muted' }, i.s)))));
+  }
+  const ov = h('div', { class: 'overlay top', onmousedown: e => { if (e.target === ov) ov.remove(); } }, h('div', { class: 'palette' }, input, list));
+  document.body.append(ov); draw(); input.focus();
+}
+addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if (!$('.palette')) palette(); } });
+
+function childModal() {
+  const s = store.state;
+  const close = modal({ title: 'Children', wide: false, body: h('div', { class: 'stack' },
+    s.children.map(c => h('button', { class: 'btn', style: { justifyContent: 'flex-start', height: '56px', width: '100%' }, onclick: () => { store.setActive(c.id); close(); render(); } },
+      h('div', { class: 'avatar' }, initials(c.name)), h('div', { style: { textAlign: 'left' } }, h('div', null, c.name), h('div', { class: 'muted tiny' }, ageOn(c.dob) != null ? `Age ${ageOn(c.dob)}` : '')), c.id === s.activeChildId ? h('span', { class: 'badge green', style: { marginLeft: 'auto' } }, 'Active') : null)),
+    h('button', { class: 'btn gold', onclick: () => { close(); addChildModal(); } }, icon('plus', 16), 'Add a child')) });
+}
+function addChildModal(first) {
+  const f = { name: '', dob: '', parent: '' };
+  modal({ title: 'Add a child', body: h('div', { class: 'stack' },
+    field("Child's full name", h('input', { class: 'input', placeholder: 'e.g. Mara Okafor', oninput: e => f.name = e.target.value })),
+    field('Date of birth', h('input', { class: 'input', type: 'date', max: iso(today()), oninput: e => f.dob = e.target.value })),
+    field('Parent / carer name', h('input', { class: 'input', oninput: e => f.parent = e.target.value }), null, true)),
+    actions: [{ label: 'Cancel' }, { label: 'Add child', kind: 'gold', onClick: () => { if (!f.name.trim()) { toast('Enter a name', 'info'); return false; } store.addChild(f); go('goal-planning'); render(); } }] });
+}
+function settingsModal() {
+  modal({ title: 'Data & settings', body: h('div', { class: 'stack' },
+    h('p', { class: 'muted' }, 'Everything is saved in this browser. Export a backup any time, or import one to move devices. A cloud account layer plugs in at the storage adapter.'),
+    h('div', { class: 'row wrap' },
+      h('button', { class: 'btn', onclick: () => { const b = new Blob([store.exportJSON()], { type: 'application/json' }); const a = h('a', { href: URL.createObjectURL(b), download: `orchard-backup-${iso(today())}.json` }); a.click(); } }, icon('download', 16), 'Export backup'),
+      h('button', { class: 'btn', onclick: () => { const i = h('input', { type: 'file', accept: '.json', onchange: async e => { try { store.importJSON(await e.target.files[0].text()); toast('Backup restored'); render(); } catch (x) { toast('Could not read that file', 'info'); } } }); i.click(); } }, icon('upload', 16), 'Import backup'),
+      h('button', { class: 'btn', onclick: () => { seedSample(); toast('Sample family loaded'); go('goal-planning'); render(); } }, icon('sparkles', 16), 'Load sample family')),
+    h('div', { class: 'divider' }),
+    h('button', { class: 'btn danger', onclick: () => { if (confirm('Erase all data in this browser?')) { store.reset(); render(); } } }, icon('trash', 16), 'Erase all data')),
+    actions: [{ label: 'Done' }] });
+}
+
+function onboarding() {
+  const f = { name: '', dob: '', parent: '' };
+  return h('div', { style: { minHeight: '100vh', display: 'grid', placeItems: 'center', padding: '24px', background: 'radial-gradient(900px 500px at 80% -10%,rgba(245,120,30,.28),transparent 60%),radial-gradient(700px 500px at 0% 110%,rgba(245,35,144,.2),transparent 60%),var(--navy-900)' } },
+    h('div', { class: 'card pad-lg', style: { maxWidth: '480px', width: '100%', boxShadow: 'var(--shadow-3)' } },
+      h('div', { class: 'row', style: { marginBottom: '18px' } }, h('div', { class: 'brand-mark' }, logoMark()), h('div', { class: 'brand-name', style: { color: 'var(--navy-900)' } }, 'ORCHARD')),
+      h('h1', { class: 'page-title', style: { fontSize: '28px' } }, 'Welcome. Let\'s plant the first tree.'),
+      h('p', { class: 'muted', style: { margin: '8px 0 20px' } }, 'The parent portal for raising a whole child with intention. Start with one child. You can add more later.'),
+      h('div', { class: 'stack' },
+        field("Child's full name", h('input', { class: 'input', placeholder: 'e.g. Mara Okafor', oninput: e => f.name = e.target.value })),
+        field('Date of birth', h('input', { class: 'input', type: 'date', max: iso(today()), oninput: e => f.dob = e.target.value })),
+        field('Parent / carer name', h('input', { class: 'input', oninput: e => f.parent = e.target.value }), null, true),
+        h('button', { class: 'btn gold lg', onclick: () => { if (!f.name.trim()) { toast('Enter a name', 'info'); return; } store.addChild(f); go('goal-planning'); render(); } }, 'Start planning', icon('arrowR', 16)),
+        h('button', { class: 'btn ghost', onclick: () => { seedSample(); go('goal-planning'); render(); } }, icon('sparkles', 16), 'Explore with a sample family'))));
+}
+
+addEventListener('hashchange', () => render());

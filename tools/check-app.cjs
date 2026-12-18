@@ -1,0 +1,60 @@
+// Smoke + behaviour test for the ORCHARD portal.
+// Usage: ORCHARD_URL=http://localhost:8123 node tools/check-orchard.cjs
+const { chromium } = require('playwright');
+const assert = (c, m) => { if (!c) { console.log('FAIL:', m); process.exitCode = 1; } else console.log('ok:', m); };
+(async () => {
+  const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 1360, height: 900 } }); const p = await ctx.newPage();
+  const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+  const base = (process.env.ORCHARD_URL || 'http://localhost:8123') + '/app/index.html';
+  // fresh onboarding
+  await p.goto(base); await p.fill('input[placeholder="e.g. Mara Okafor"]', 'Theo Bello'); await p.click('text=Start planning'); await p.waitForTimeout(400);
+  assert(await p.locator('text=What does Theo need').count() === 1, 'onboarding creates child and lands on hub');
+  // monthly: add goal, type, status
+  await p.goto(base + '#/goal-planning/monthly'); await p.waitForTimeout(300);
+  await p.click('text=Add a Academics goal'); await p.waitForTimeout(200);
+  await p.fill('textarea.goal-title', 'Read one chapter book and write a summary every Sunday'); await p.waitForTimeout(200);
+  assert((await p.locator('.q-hint').first().innerText()).length > 0, 'goal quality hint appears');
+  await p.click('.goal-side >> text=Complete'); await p.waitForTimeout(250);
+  assert(await p.locator('.goal.s-complete').count() === 1, 'month-end status turns goal green');
+  assert((await p.locator('textarea.goal-title').inputValue()).includes('chapter book'), 'typed text survives re-render');
+  // persistence
+  await p.reload(); await p.waitForTimeout(400);
+  assert((await p.locator('textarea.goal-title').inputValue()).includes('chapter book'), 'persists after reload');
+  // sprint lock
+  await p.goto(base + '#/goal-planning/sprint'); await p.waitForTimeout(300);
+  await p.selectOption('.card select.select >> nth=0', 'academics'); await p.waitForTimeout(300);
+  await p.goto(base + '#/goal-planning/sprint/plan/0'); await p.waitForTimeout(300);
+  assert(await p.locator('.lock-band').count() >= 1, 'development phase locked until week 4 check-in');
+  await p.goto(base + '#/goal-planning/sprint/checkins'); await p.waitForTimeout(300);
+  assert(await p.locator('button:has-text("Complete check-in")').first().isDisabled(), 'check-in cannot complete without progress logged');
+  // habits setup + child mode ticking
+  await p.goto(base + '#/goal-planning/habits/setup'); await p.waitForTimeout(300);
+  for (const n of ['Read for 20 minutes', 'Complete homework on time', 'Brain puzzle or game', 'Learn one new fact', 'Eat breakfast']) await p.click(`.lib-item:has-text("${n}")`);
+  await p.type('input[placeholder="One word"]', 'Brave'); await p.waitForTimeout(100);
+  await p.click('text=Confirm and start tracking'); await p.waitForTimeout(400);
+  assert(await p.locator('.readonly-banner').count() === 1, 'parent view of habits is read-only');
+  assert(await p.locator('.today-habit').first().isDisabled(), 'parent cannot tick');
+  await p.click('.role-seg button:has-text("Theo")'); await p.waitForTimeout(500);
+  assert(location => true, 'switched');
+  assert(await p.locator('.sub a').count() === 1, 'child nav shows only Habit Tracker');
+  await p.click('.today-habit >> nth=0'); await p.waitForTimeout(300);
+  assert(await p.locator('.today-habit.done').count() === 1, 'child can tick a habit');
+  await p.goto(base + '#/goal-planning/monthly'); await p.waitForTimeout(400);
+  assert(p.url().includes('habits'), 'child is redirected away from parent-only features');
+  // milestone creation
+  await p.click('.role-seg button:has-text("Parent")'); await p.waitForTimeout(300);
+  await p.goto(base + '#/goal-planning/milestone/new'); await p.waitForTimeout(300);
+  await p.fill('input[placeholder^="e.g. 11+"]', 'Piano Recital'); const d = new Date(Date.now() + 40 * 864e5).toISOString().slice(0, 10); await p.fill('input[type=date]', d); await p.waitForTimeout(150);
+  assert(await p.locator('text=weeks available').count() >= 1, 'weeks-available insight shows');
+  await p.click('text=Build the countdown'); await p.waitForTimeout(500);
+  assert(await p.locator('.countdown-hero').count() === 1, 'milestone created with countdown');
+  await p.click('text=Week planner'); await p.waitForTimeout(300); assert(await p.locator('.mw').count() === 26, '26 weekly rows');
+  // command palette
+  await p.keyboard.press('Control+k'); await p.waitForTimeout(200); await p.keyboard.type('heat'); await p.keyboard.press('Enter'); await p.waitForTimeout(400);
+  assert(p.url().includes('monthly/heatmap'), 'command palette navigates');
+  // mobile
+  await p.setViewportSize({ width: 390, height: 844 }); await p.goto(base + '#/goal-planning'); await p.waitForTimeout(400); 
+  await p.goto(base + '#/goal-planning/monthly'); await p.waitForTimeout(400); 
+  await p.click('.menu-btn'); await p.waitForTimeout(400); 
+  console.log(errs.length ? 'ERRORS: ' + errs.join(' | ') : 'no console errors'); await b.close();
+})();

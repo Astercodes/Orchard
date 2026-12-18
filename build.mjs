@@ -7,3 +7,4 @@ for (const file of ["index.html", "features.html", "life-areas.html", "mission.h
 cpSync("assets", "dist/assets", { recursive: true });
 copyFileSync("portal/portal.html", "dist/portal/index.html");
 for (const file of ["portal.css", "portal-client.js"]) copyFileSync(`portal/${file}`, `dist/portal/${file}`);
+cpSync("app", "dist/app", { recursive: true });
