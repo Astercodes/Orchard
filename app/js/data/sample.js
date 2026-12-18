@@ -8,6 +8,7 @@ import { seedAcademic } from './sample-academic.js';
 import { seedLearning, seedJournals } from './sample-learning.js';
 import { seedCognitive } from './sample-cognitive.js';
 import { seedRoutine } from './sample-routine.js';
+import { seedHealth } from './sample-health.js';
 import { defaultFocus, FOCUS_TASKS, DAY_LISTS } from './prompts.js';
 
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -70,5 +71,6 @@ export function seedSample() {
   seedJournals(d);
   seedCognitive(d);
   seedRoutine(d);
+  seedHealth(d, child);
   store.save();
 }
