@@ -74,7 +74,7 @@ const assert = (c, m) => { if (!c) { console.log('FAIL:', m); process.exitCode =
     await p.goto(base + '#/learning/' + r); await p.waitForTimeout(350);
     assert(await p.locator('h1').count() >= 1, 'learning/' + r + ' renders');
   }
-  for (const r of ['ctread','ctread/log','ctread/analysis','ctread/questions','ctread/bands','style','style/assess','style/env','style/stages','style/notes','style/take','style/guide','readlevel','readlevel/levels','readlevel/books','readlevel/fluency','readlevel/milestones','readlevel/genres','awards','awards/awards','awards/yearbook']) {
+  for (const r of ['style','style/assess','style/env','style/stages','style/notes','style/take','style/guide','readlevel','readlevel/levels','readlevel/books','readlevel/fluency','readlevel/milestones','readlevel/genres','awards','awards/awards','awards/yearbook']) {
     await p.goto(base + '#/learning/' + r); await p.waitForTimeout(350);
     assert(await p.locator('h1').count() >= 1, 'learning/' + r + ' renders');
   }
@@ -82,6 +82,16 @@ const assert = (c, m) => { if (!c) { console.log('FAIL:', m); process.exitCode =
   for (let i = 0; i < 10; i++) { await p.locator('.flashcard button').first().click(); await p.waitForTimeout(150); }
   await p.click('text=Save this assessment'); await p.waitForTimeout(500);
   assert(await p.locator('text=Latest profile').count() >= 1, 'learning style quiz saves an assessment');
+  for (const r of ['brain','brain/calendar','brain/skills','brain/review','brain/library','brain/index','curiosity','curiosity/entries','curiosity/open','science','science/experiments','problem','problem/log','problem/reflect','problem/patterns','problem/skills','problem/frameworks','creative','creative/projects','maths','maths/d1','maths/d4','maths/d6','maths/review','memory','memory/sessions','memory/plan','memory/subjects','memory/checks','memory/techniques','ctread','ctread/log','ctread/analysis','ctread/questions','ctread/bands']) {
+    await p.goto(base + '#/cognitive/' + r); await p.waitForTimeout(350);
+    assert(await p.locator('h1').count() >= 1, 'cognitive/' + r + ' renders');
+  }
+  await p.goto(base + '#/cognitive/brain/today'); await p.waitForTimeout(400); await p.click('text=Mark complete'); await p.waitForTimeout(400);
+  assert(await p.locator('text=Mark as not done').count() >= 1, 'brain challenge completes');
+  await p.goto(base + '#/cognitive/curiosity/entries'); await p.waitForTimeout(400);
+  const nc = await p.locator('.j-row').count(); await p.fill('.card textarea >> nth=0', 'Why is the sky blue?'); await p.click('text=Save entry'); await p.waitForTimeout(500);
+  assert(await p.locator('.j-row').count() === nc + 1, 'curiosity entry saves');
+  await p.goto(base + '#/cognitive/maths/d1'); await p.waitForTimeout(400); await p.locator('details.j-row summary').first().click(); await p.click('text=Developing >> nth=0'); await p.waitForTimeout(300);
   await p.goto(base + '#/learning/vocab/words'); await p.waitForTimeout(400);
   const nw = await p.locator('.j-row').count(); await p.fill('.card input >> nth=0', 'Zephyr'); await p.click('text=Save entry'); await p.waitForTimeout(500);
   assert(await p.locator('.j-row').count() === nw + 1, 'journal entry saves');

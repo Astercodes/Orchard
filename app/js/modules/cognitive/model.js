@@ -1,0 +1,9 @@
+// Cognitive Growth Lab: data container.
+export function cog(data) {
+  const c = data.cognitive || (data.cognitive = {});
+  if (!c.journals) c.journals = {};
+  if (!c.brain) c.brain = { done: {}, months: {} };
+  if (!c.maths) c.maths = { c: {}, reviews: [] };
+  return c;
+}
+export const MOD = { learning: { name: 'Knowledge & Learning OS', base: 'learning' }, cognitive: { name: 'Cognitive Growth Lab', base: 'cognitive' } };
