@@ -6,6 +6,7 @@ import { AREAS, GOAL_BANK } from './areas.js';
 import { HABIT_LIBRARY } from './habits.js';
 import { seedAcademic } from './sample-academic.js';
 import { seedLearning, seedJournals } from './sample-learning.js';
+import { seedCognitive } from './sample-cognitive.js';
 import { defaultFocus, FOCUS_TASKS, DAY_LISTS } from './prompts.js';
 
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -66,5 +67,6 @@ export function seedSample() {
   seedAcademic(d, rnd);
   seedLearning(d, rnd);
   seedJournals(d);
+  seedCognitive(d);
   store.save();
 }

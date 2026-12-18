@@ -3,6 +3,7 @@ import { h, icon, pageHead, bindText, callout, emptyState, field, selectEl, toas
 import { line, bars } from '../../lib/charts.js';
 import { today, iso, parse, fmt, fmtLong, diffDays, addDays, mondayOf } from '../../lib/dates.js';
 import { stat, sectionCard, featureLayout } from '../goal-planning/common.js';
+import { cog, MOD } from '../cognitive/model.js';
 import { learn, GENRES, mean, r1, yearOf } from './model.js';
 import { DEBATE_TOPICS, GK_PLANNER, GK_QUESTIONS } from './starters.js';
 
@@ -90,13 +91,13 @@ const drafts = {};
 
 export function make(key) { return ctx => renderJournal(ctx, key); }
 function renderJournal(ctx, key) {
-  const cfg = CFG[key], l = learn(ctx.data), J = l.journals || (l.journals = {}), X = J[key] || (J[key] = { cols: {} }); Object.keys(cfg.cols).forEach(c => { if (!X.cols[c]) X.cols[c] = cfg.cols[c].seed ? cfg.cols[c].seed() : []; });
+  const cfg = CFG[key], mod = MOD[cfg.mod || 'learning'], l = cfg.mod === 'cognitive' ? cog(ctx.data) : learn(ctx.data), J = l.journals || (l.journals = {}), X = J[key] || (J[key] = { cols: {} }); Object.keys(cfg.cols).forEach(c => { if (!X.cols[c]) X.cols[c] = cfg.cols[c].seed ? cfg.cols[c].seed() : []; });
   const [sec = 'overview', sub] = ctx.parts, save = () => { ctx.store.save(); ctx.rerender(); }, colIds = Object.keys(cfg.cols), views = cfg.views || {};
   const steps = [{ id: 'overview', label: 'Overview', group: 'Overview' }, ...colIds.map((c, i) => ({ id: c, label: cfg.cols[c].label, group: i === 0 ? 'The record' : null, badge: X.cols[c].length || null })), ...Object.entries(views).map(([id, v], i) => ({ id, label: v.label, group: i === 0 ? 'Practice' : null }))];
   const cur = steps.some(s => s.id === sec) ? sec : 'overview';
-  const content = cur === 'overview' ? h('div', { class: 'stack-lg' }, cfg.guide ? cfg.guide(ctx) : null, cfg.overview(ctx, X), colIds.length ? h('div', null, h('a', { class: 'btn gold', href: `#/learning/${key}/${colIds[0]}` }, icon('plus', 16), cfg.cols[colIds[0]].add || 'Open the log')) : null)
+  const content = cur === 'overview' ? h('div', { class: 'stack-lg' }, cfg.guide ? cfg.guide(ctx) : null, cfg.overview(ctx, X), colIds.length ? h('div', null, h('a', { class: 'btn gold', href: `#/${mod.base}/${key}/${colIds[0]}` }, icon('plus', 16), cfg.cols[colIds[0]].add || 'Open the log')) : null)
     : views[cur] ? views[cur].fn(ctx, X, cfg, save) : collection(ctx, key, cfg, X, cur, save);
-  return h('div', null, pageHead({ eyebrow: `Knowledge & Learning OS · ${cfg.eyebrow}`, title: cfg.title, sub: cfg.sub }), featureLayout({ base: `learning/${key}`, steps, current: cur, content }));
+  return h('div', null, pageHead({ eyebrow: `${mod.name} · ${cfg.eyebrow}`, title: cfg.title, sub: cfg.sub }), featureLayout({ base: `${mod.base}/${key}`, steps, current: cur, content }));
 }
 
 function collection(ctx, key, cfg, X, colId, save) {

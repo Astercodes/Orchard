@@ -843,3 +843,12 @@ a.gt-row.lv-green::before{background:#12945A}a.gt-row.lv-amber::before{backgroun
 .flashcard{padding:40px 28px;border-radius:24px;background:linear-gradient(135deg,#fff,var(--gold-50));border:1px solid var(--gold-100);text-align:center;display:grid;gap:18px;justify-items:center;box-shadow:0 24px 50px -30px rgba(245,35,144,.5);animation:rise .5s var(--ease) both}
 .fc-word{font-family:var(--serif,'Fraunces',serif);font-size:48px;font-weight:600;line-height:1.1;background:var(--brand-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .fc-def{font-size:18px;color:var(--ink-2);max-width:520px}
+
+/* MODULE 4: COGNITIVE GROWTH LAB */
+.brain-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.brain-day{display:flex;flex-direction:column;gap:3px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface);transition:transform .2s var(--ease),box-shadow .2s var(--ease)}
+.brain-day:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(245,120,30,.12)}
+.brain-day.done{background:var(--gold-50);border-color:var(--orange)}
+.brain-day.done b{color:var(--orange)}
+.brain-day.now{box-shadow:0 0 0 2px var(--pink)}
+.challenge{border-top:3px solid transparent;border-image:var(--brand-grad) 1}

@@ -40,16 +40,29 @@ export const MODULES = [
       { id: 'podcast', name: 'Podcast & Audiobook Tracker', icon: 'music', color: '#F74C5E', childOk: true, tags: ['Ongoing', 'Insights', 'Follow-ups'], blurb: 'Every episode and audiobook, one insight each, and the curiosity follow-ups they open.', loader: () => import('./learning/j-podcast.js') },
       { id: 'dive', name: 'Topic Deep-Dive Planner', icon: 'rocket', color: '#F52390', tags: ['Per topic', '6 weeks', 'Output'], blurb: 'Turn a childhood obsession into six weeks of reading, media, hands-on work and a final output.', loader: () => import('./learning/j-dive.js') },
       { id: 'gk', name: 'General Knowledge Quiz Planner', icon: 'bulb', color: '#F5781E', childOk: true, tags: ['Monthly', 'Question bank', 'Scores'], blurb: 'A monthly plan, a growing question bank, scored quizzes and a log of the gaps that need work.', loader: () => import('./learning/j-gk.js') },
-      { id: 'ctread', name: 'Reading & Critical Thinking Tracker', icon: 'bulb', color: '#F52390', childOk: true, tags: ['Per book', 'Ages 8–18', 'Also Cognitive Growth Lab'], blurb: 'Take a stance on every book: evidence quality, what was missing, a question for the author, and a critical thinking score over time.', loader: () => import('./learning/j-ctread.js') },
       { id: 'readlevel', name: 'Reading Level Progression Log', icon: 'rocket', color: '#F5781E', childOk: true, tags: ['10 stages', 'Fluency', 'Milestones'], blurb: 'Where the child is on the ladder from pre-reading to complex literature, with levels, words per minute and reading milestones.', loader: () => import('./learning/j-readlevel.js') },
       { id: 'style', name: 'Learning Style Assessment', icon: 'compass', color: '#F74C5E', childOk: true, tags: ['VARK', '10 questions', 'Every 1–2 years'], blurb: 'A ten-question VARK profile, the environment that suits the child and study methods for each learning style.', loader: () => import('./learning/j-style.js') },
       { id: 'awards', name: 'Academic Awards Journal', icon: 'medal', color: '#F52390', childOk: true, tags: ['Per award', 'Yearbook', 'Vault'], blurb: 'Every award with the work behind it and a parent note written to be read at twenty-five.', loader: () => import('./learning/j-awards.js') },
       { id: 'showcase', name: 'Talent Showcase Planner', icon: 'flag', color: '#101013', tags: ['Per performance', '12 weeks', '7 sheets'], blurb: 'A 12-week countdown, prep log, material heat map, mental preparation, equipment list and debrief.', loader: () => import('./learning/showcase.js') },
     ],
   },
+  {
+    id: 'cognitive', n: 4, name: 'Cognitive Growth Lab', live: true, blurb: 'Building the thinking mind: curiosity, creativity, memory, problem-solving and scientific reasoning.',
+    hub: () => import('./cognitive/hub.js'),
+    features: [
+      { id: 'brain', name: 'Monthly Brain Challenge Calendar', icon: 'brain', color: '#F52390', childOk: true, tags: ['Daily','10 skills','Ages 2–12'], blurb: 'One cognitive challenge a day across ten skills, in three age bands, with a skill balance chart and monthly review.', loader: () => import('./cognitive/brain.js') },
+      { id: 'curiosity', name: 'Curiosity Journal', icon: 'bulb', color: '#F5781E', childOk: true, tags: ['Ongoing','10 domains','Ages 5–18'], blurb: 'Start from a real question: theory, discovery, and the new questions each entry opens.', loader: () => import('./cognitive/j-curiosity.js') },
+      { id: 'science', name: 'Science Experiment Planner', icon: 'flask', color: '#F74C5E', childOk: true, tags: ['Per experiment','9 sections','Ages 4–16'], blurb: 'Question, hypothesis, method, results and the surprise field, across ten scientific domains.', loader: () => import('./cognitive/j-science.js') },
+      { id: 'problem', name: 'Problem-Solving Challenge Log', icon: 'puzzle', color: '#F52390', childOk: true, tags: ['Ongoing','8 frameworks','Ages 6–18'], blurb: 'Every problem worked through: first instinct, framework, outcome and what to do differently.', loader: () => import('./cognitive/j-problem.js') },
+      { id: 'creative', name: 'Creativity Project Log', icon: 'palette', color: '#F5781E', childOk: true, tags: ['Per project','8 prompts','Ages 3–18'], blurb: 'Ten creative categories, the origin of each idea, and the next idea every project opens.', loader: () => import('./cognitive/j-creative.js') },
+      { id: 'maths', name: 'Maths Concept Progression Map', icon: 'grid', color: '#F74C5E', tags: ['96 concepts','6 domains','Mastery map'], blurb: 'Conceptual understanding across number, pattern, space, proportion, logic and algebra.', loader: () => import('./cognitive/maths.js') },
+      { id: 'memory', name: 'Memory & Retention Planner', icon: 'clock', color: '#F52390', childOk: true, tags: ['2–3 per week','10 techniques','Retention checks'], blurb: 'Plan sessions with the right technique, then run 1-day, 1-week and 1-month recall checks.', loader: () => import('./cognitive/j-memory.js') },
+      { id: 'ctread', name: 'Reading & Critical Thinking Tracker', icon: 'bulb', color: '#F52390', childOk: true, tags: ['Per book', 'Ages 8–18', 'Critical thinking'], blurb: 'Take a stance on every book: evidence quality, what was missing, a question for the author, and a critical thinking score over time.', loader: () => import('./learning/j-ctread.js') },
+    ],
+  },
   ...[
-    'Cognitive Growth Lab', 'Routine & Discipline Hub', 'Health Vault',
+    'Routine & Discipline Hub', 'Health Vault',
     'Nutrition & Growth Center', 'Social Life & Friendship', 'Character & Values OS', 'Financial Literacy & Future Planning OS', 'Memory & Legacy Vault', 'Parent-Child Review System',
-  ].map((name, i) => ({ id: 'm' + (i + 4), n: i + 4, name, live: false, features: [] })),
+  ].map((name, i) => ({ id: 'm' + (i + 5), n: i + 5, name, live: false, features: [] })),
 ];
 export const findFeature = (mid, fid) => { const m = MODULES.find(x => x.id === mid); return m && { module: m, feature: m.features.find(f => f.id === fid) }; };
