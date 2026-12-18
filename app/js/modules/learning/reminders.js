@@ -1,0 +1,20 @@
+import { today, iso, parse, diffDays } from '../../lib/dates.js';
+import { learn, mentorFlags, booksOf, readStats } from './model.js';
+
+export function learningReminders(data, role) {
+  if (!data.learning) return [];
+  const l = learn(data), out = [], t = today(), y = t.getFullYear();
+  if (role === 'child') {
+    const last = [...l.books].sort((a, b) => (b.finished || '').localeCompare(a.finished || ''))[0];
+    if (last && last.finished && diffDays(t, parse(last.finished)) > 21) out.push({ k: 'rd', tone: 'blue', icon: 'book', title: 'What are you reading next?', text: 'It has been a few weeks since you finished a book. Add the next one to your log.', href: '#/learning/reading/log' });
+    return out;
+  }
+  if (!l.interest.some(i => i.year === y) && l.interest.length) out.push({ k: 'iv' + y, tone: 'blue', icon: 'compass', title: `${y} Interest Inventory not started`, text: 'Run it on or near the birthday, after a week of watching free-choice behaviour.', href: '#/learning/interest/new' });
+  l.mentors.forEach(m => { const f = mentorFlags(m)[0]; if (f && m.status === 'active' && (m.quality || []).length >= 2) out.push({ k: 'mn' + m.id, tone: 'amber', icon: 'users', title: `Mentor check: ${m.name}`, text: f, href: `#/learning/mentors/${m.id}/quality` }); });
+  l.shows.forEach(s => { const d = diffDays(parse(s.date), t);
+    if (d >= 0 && d <= 14) out.push({ k: 'sh' + s.id, tone: d <= 3 ? 'red' : 'amber', icon: 'flag', title: `${s.name}: ${d} day${d === 1 ? '' : 's'} to go`, text: 'Check the readiness scores, the equipment list and the mental preparation log.', href: `#/learning/showcase/${s.id}/${d <= 2 ? 'ready' : 'countdown'}` });
+    if (d < 0 && d >= -2 && !s.debrief.well) out.push({ k: 'sd' + s.id, tone: 'blue', icon: 'edit', title: `Debrief ${s.name}`, text: 'Complete the post-event debrief within 48 hours, while it is fresh.', href: `#/learning/showcase/${s.id}/ready` }); });
+  l.events.forEach(e => { const d = diffDays(t, parse(e.date)); if (!e.upcoming && d >= 0 && d <= 2 && !e.well) out.push({ k: 'ev' + e.id, tone: 'amber', icon: 'clock', title: `Reflect on ${e.name}`, text: 'The first 24 hours decide whether an event becomes a lesson. Complete the reflection and journal.', href: `#/learning/performance/${e.id}/reflection` }); });
+  const rs = readStats(booksOf(l, y)); if (l.books.length && t.getMonth() >= 5 && rs.n < 4) out.push({ k: 'rlow', tone: 'blue', icon: 'book', title: 'Reading has been quiet this year', text: `${rs.n} book${rs.n === 1 ? '' : 's'} logged so far. A library visit could restart it.`, href: '#/learning/reading/dashboard' });
+  return out;
+}

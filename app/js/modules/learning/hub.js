@@ -1,0 +1,24 @@
+import { h, icon, callout } from '../../lib/dom.js';
+import { today, diffDays, parse } from '../../lib/dates.js';
+import { MODULES } from '../registry.js';
+import { reminders } from '../goal-planning/reminders.js';
+import { learn, DOMAINS, domain, suggestTop3, booksOf, readStats, enrichStats, perfStats, showDays, mentorFlags } from './model.js';
+
+export function render({ child, data, role }) {
+  const l = learn(data), y = new Date().getFullYear(), first = child.name.split(' ')[0], rs = readStats(booksOf(l, y)), es = enrichStats(l.enrich.filter(i => i.date.startsWith(y))), ps = perfStats(l);
+  const iv = [...l.interest].sort((a, b) => b.year - a.year)[0], top = iv ? (iv.top.filter(t => t.d).map(t => t.d).length ? iv.top.filter(t => t.d).map(t => t.d) : suggestTop3(iv)).map(domain).filter(Boolean) : [];
+  const nextShow = l.shows.map(s => ({ s, d: showDays(s) })).filter(x => x.d >= 0).sort((a, b) => a.d - b.d)[0];
+  const mod = MODULES.find(m => m.id === 'learning'), rem = reminders(child.id).filter(r => /^#\/learning/.test(r.href)).slice(0, 3), feats = mod.features.filter(f => role !== 'child' || f.childOk);
+  const info = { interest: iv ? `${iv.year}: ${top[0] ? top[0].name : 'in progress'}` : 'Not started', reading: `${rs.n} books in ${y}`, enrichment: `${es.n} activities, ${es.h}h`, mentors: `${l.mentors.filter(m => m.status === 'active').length} active mentors`, performance: `${ps.n} events, ${ps.pbs} PBs`, showcase: nextShow ? `${nextShow.d} days to ${nextShow.s.name}` : 'Nothing planned' };
+  return h('div', null,
+    h('div', { class: 'hero' }, h('div', { class: 'eyebrow' }, h('i'), 'Module 3 · Knowledge & Learning OS'),
+      h('h1', null, role === 'child' ? 'Everything you read, learn and discover.' : `What is ${first} drawn to?`),
+      h('p', null, role === 'child' ? 'Log every book you finish and every museum, course and project that taught you something outside school.' : 'Interests, reading, enrichment, mentors and performance, the intellectual life beyond the curriculum, kept as a record that grows with your child.'),
+      h('div', { class: 'hero-meta' }, role === 'child' ? [h('div', null, h('b', null, rs.n), h('span', null, `BOOKS IN ${y}`)), h('div', null, h('b', null, es.n), h('span', null, 'ACTIVITIES'))] : [h('div', null, h('b', null, top[0] ? top[0].name.split(' ')[0] : '·'), h('span', null, 'TOP INTEREST')), h('div', null, h('b', null, rs.n), h('span', null, `BOOKS IN ${y}`)), h('div', null, h('b', null, es.h), h('span', null, 'ENRICHMENT HOURS')), h('div', null, h('b', null, nextShow ? nextShow.d + 'd' : '·'), h('span', null, 'NEXT SHOWCASE'))])),
+    top.length && role !== 'child' ? h('div', { class: 'card pad', style: { marginBottom: '22px' } }, h('div', { class: 'row between wrap' }, h('div', null, h('div', { class: 'h3' }, `${first}'s strongest pulls (${iv.year})`), h('p', { class: 'muted small' }, 'From the latest Interest Inventory')), h('div', { class: 'row wrap' }, top.map(d => h('a', { href: `#/learning/interest/${iv.id}/d-${d.id}`, class: 'badge', style: { borderColor: d.color, color: d.color, padding: '6px 12px', fontSize: '13px' } }, d.name))))) : null,
+    rem.length ? h('div', { class: 'stack-sm', style: { marginBottom: '22px' } }, rem.map(r => h('a', { href: r.href }, callout(r.tone, r.icon, r.title, r.text, h('div', { style: { alignSelf: 'center', color: 'var(--ink-2)' } }, icon('arrowR', 16)))))) : null,
+    h('div', { class: 'row between', style: { marginBottom: '14px' } }, h('h2', { class: 'h2' }, 'Features')),
+    h('div', { class: 'grid g3' }, feats.map(f => h('a', { class: 'card feat-card', href: `#/learning/${f.id}` }, h('div', { class: 'row between' }, h('div', { class: 'fc-ico', style: { background: f.color } }, icon(f.icon, 20)), h('span', { class: 'badge gold' }, info[f.id])), h('div', null, h('h3', null, f.name), h('p', { class: 'muted small', style: { marginTop: '4px' } }, f.blurb)), h('div', { class: 'tags' }, f.tags.map(x => h('span', { class: 'badge' }, x))), h('div', { class: 'go' }, 'Open', icon('arrowR', 15))))),
+    role === 'child' ? null : h('div', { class: 'card pad', style: { marginTop: '22px' } }, h('div', { class: 'h3', style: { marginBottom: '4px' } }, 'How the features connect'), h('p', { class: 'muted small', style: { marginBottom: '14px' } }, 'Discovery points enrichment; enrichment builds skills; performance tests them; mentors develop them.'),
+      h('div', { class: 'flow' }, ...[['Interest Inventory', 'What the child is drawn to'], ['Reading and Enrichment', 'Feeding that curiosity'], ['Mentors and Coaches', 'The people who develop it'], ['Showcase Planner', 'Preparing to perform'], ['Performance Record', 'Learning from every event']].flatMap((n, i, arr) => [h('div', { class: 'node' }, h('b', null, n[0]), h('span', null, n[1])), i < arr.length - 1 ? h('div', { class: 'arrow' }, icon('arrowR', 18)) : null]))));
+}

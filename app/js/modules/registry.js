@@ -23,9 +23,21 @@ export const MODULES = [
     ],
     hub: () => import('./academic/hub.js'),
   },
+  {
+    id: 'learning', n: 3, name: 'Knowledge & Learning OS', live: true, blurb: 'Intellectual life beyond the curriculum: interests, reading, enrichment, mentors and performance.',
+    hub: () => import('./learning/hub.js'),
+    features: [
+      { id: 'interest', name: 'Interest Inventory', icon: 'compass', color: '#F52390', tags: ['Annual', '12 domains', 'Ages 5–18'], blurb: 'Map what your child is drawn to across 12 domains, age-adapted, then watch the pattern year on year.', loader: () => import('./learning/interest.js') },
+      { id: 'reading', name: 'Annual Reading Tracker', icon: 'book', color: '#F5781E', childOk: true, tags: ['Ongoing', 'Genres', 'Literacy record'], blurb: 'Every book with rating and takeaway, a live dashboard, genre spread and a year-in-reading summary.', loader: () => import('./learning/reading.js') },
+      { id: 'enrichment', name: 'Enrichment Tracker', icon: 'sparkles', color: '#F74C5E', childOk: true, tags: ['Ongoing', '10 categories', 'Portfolio'], blurb: 'Courses, museums, clubs, experiments and competitions, with skills tags and an annual portfolio.', loader: () => import('./learning/enrichment.js') },
+      { id: 'mentors', name: 'Mentor & Coach Log', icon: 'users', color: '#F52390', tags: ['Ongoing', 'Profiles', 'Session notes'], blurb: 'A card for every mentor who shaped your child, with session notes, quality ratings and a legacy sentence.', loader: () => import('./learning/mentors.js') },
+      { id: 'performance', name: 'Competition & Performance Record', icon: 'trophy', color: '#F5781E', tags: ['Per event', 'Emotional journal', 'Patterns'], blurb: 'Results plus the full story: preparation, mindset, reflection, personal bests and preparation-versus-result patterns.', loader: () => import('./learning/performance.js') },
+      { id: 'showcase', name: 'Talent Showcase Planner', icon: 'flag', color: '#101013', tags: ['Per performance', '12 weeks', '7 sheets'], blurb: 'A 12-week countdown, prep log, material heat map, mental preparation, equipment list and debrief.', loader: () => import('./learning/showcase.js') },
+    ],
+  },
   ...[
-    'Knowledge & Learning OS', 'Cognitive Growth Lab', 'Routine & Discipline Hub', 'Health Vault',
+    'Cognitive Growth Lab', 'Routine & Discipline Hub', 'Health Vault',
     'Nutrition & Growth Center', 'Social Life & Friendship', 'Character & Values OS', 'Financial Literacy & Future Planning OS', 'Memory & Legacy Vault', 'Parent-Child Review System',
-  ].map((name, i) => ({ id: 'm' + (i + 3), n: i + 3, name, live: false, features: [] })),
+  ].map((name, i) => ({ id: 'm' + (i + 4), n: i + 4, name, live: false, features: [] })),
 ];
 export const findFeature = (mid, fid) => { const m = MODULES.find(x => x.id === mid); return m && { module: m, feature: m.features.find(f => f.id === fid) }; };
