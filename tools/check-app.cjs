@@ -57,6 +57,19 @@ const assert = (c, m) => { if (!c) { console.log('FAIL:', m); process.exitCode =
     await p.goto(base + '#/academic/' + r); await p.waitForTimeout(350);
     assert(await p.locator('.main h1, h1').count() >= 1, 'academic/' + r + ' renders');
   }
+  // module 3
+  await p.goto(base + '#/learning'); await p.waitForTimeout(500);
+  assert(await p.locator('text=Knowledge & Learning OS').count() >= 1, 'learning hub renders');
+  for (const r of ['interest','interest/new','reading/dashboard','reading/log','reading/shelf','reading/authors','reading/genres','reading/goals','reading/years','reading/highlights','enrichment/dashboard','enrichment/log','enrichment/skills','enrichment/portfolio','mentors','mentors/new','mentors/log','mentors/comms','mentors/review','performance/overview','performance/events','performance/new','performance/pbs','performance/prep','performance/pattern','showcase','showcase/new']) {
+    await p.goto(base + '#/learning/' + r); await p.waitForTimeout(350);
+    assert(await p.locator('h1').count() >= 1, 'learning/' + r + ' renders');
+  }
+  await p.goto(base + '#/learning/reading/log'); await p.waitForTimeout(400);
+  await p.fill('input[placeholder="Book title"]', 'Test Book'); await p.fill('input[placeholder="Author"]', 'A. Author'); await p.fill('input[placeholder="0"]', '120'); await p.click('text=Add to log'); await p.waitForTimeout(500);
+  assert(await p.locator('.book-row:has-text("Test Book")').count() === 1, 'reading log adds a book');
+  await p.goto(base + '#/learning/interest/new'); await p.waitForTimeout(400); await p.click('text=Begin with Performing Arts'); await p.waitForTimeout(300);
+  await p.click('.rate-dot >> nth=4'); await p.waitForTimeout(300);
+  assert(await p.locator('.rate-dot.on').count() >= 1, 'interest rating registers');
   // command palette
   await p.keyboard.press('Control+k'); await p.waitForTimeout(200); await p.keyboard.type('heat'); await p.keyboard.press('Enter'); await p.waitForTimeout(400);
   assert(p.url().includes('monthly/heatmap'), 'command palette navigates');
