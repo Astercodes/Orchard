@@ -88,8 +88,21 @@ export const MODULES = [
       { id: 'contacts', name: 'Insurance & Provider Contacts', icon: 'phone', color: '#101013', tags: ['Wallet card','Insurance','Emergency'], blurb: 'Every provider, policy and emergency contact, with a printable wallet-size emergency card.', loader: () => import('./health/j-contacts.js') },
     ],
   },
+  {
+    id: 'nutrition', n: 7, name: 'Nutrition & Growth Center', live: true, blurb: 'Growth, first foods, allergies, lunchboxes, meal plans, family recipes and supplements.',
+    hub: () => import('./nutrition/hub.js'),
+    features: [
+      { id: 'growth', name: 'Growth Percentile Chart', icon: 'activity', color: '#F52390', tags: ['WHO bands','Birth to 18','Flags'], blurb: 'Height, weight and head circumference plotted against reference bands, with trend flags and expected adult height.', loader: () => import('./nutrition/j-growth.js') },
+      { id: 'food', name: 'Food Introduction Log', icon: 'leaf', color: '#F5781E', tags: ['Top 14 allergens','3-day rule','Textures'], blurb: 'Every new food, the three-day allergen watch, texture milestones and dietitian notes.', loader: () => import('./nutrition/j-food.js') },
+      { id: 'intolerance', name: 'Allergy & Intolerance Tracker', icon: 'alert', color: '#F74C5E', tags: ['Avoid list','Safe foods','School plan'], blurb: 'Allergens and intolerances, reactions, safe foods, a printable healthcare plan and Health Vault sync.', loader: () => import('./nutrition/j-intolerance.js') },
+      { id: 'lunchbox', name: 'Lunchbox Planner', icon: 'gift', color: '#F52390', tags: ['Weekly','Variety','Seasonal'], blurb: 'Plan the school lunchbox, rotate variety, record what was eaten and use what is in season.', loader: () => import('./nutrition/j-lunchbox.js') },
+      { id: 'meals', name: 'Weekly Meal Planner', icon: 'calendar', color: '#F5781E', tags: ['5 age bands','Batch cook','Shopping list'], blurb: 'Every meal and snack for the week by age band, batch cooking and a shopping list.', loader: () => import('./nutrition/j-meals.js') },
+      { id: 'recipes', name: 'Family Recipe Database', icon: 'book', color: '#F74C5E', tags: ['Ratings','Ingredient finder','Tried & rejected'], blurb: 'The recipes the family loves, tagged and rated, plus the failures you will not repeat.', loader: () => import('./nutrition/j-recipes.js') },
+      { id: 'supps', name: 'Vitamins & Supplements', icon: 'pill', color: '#101013', tags: ['Daily log','Stock','Cost'], blurb: 'Daily supplement log, stock and reorder alerts, annual cost and how the child responded.', loader: () => import('./nutrition/j-supps.js') },
+    ],
+  },
   ...[
-    'Nutrition & Growth Center', 'Social Life & Friendship', 'Character & Values OS', 'Financial Literacy & Future Planning OS', 'Memory & Legacy Vault', 'Parent-Child Review System',
-  ].map((name, i) => ({ id: 'm' + (i + 7), n: i + 7, name, live: false, features: [] })),
+    'Social Life & Friendship', 'Character & Values OS', 'Financial Literacy & Future Planning OS', 'Memory & Legacy Vault', 'Parent-Child Review System',
+  ].map((name, i) => ({ id: 'm' + (i + 8), n: i + 8, name, live: false, features: [] })),
 ];
 export const findFeature = (mid, fid) => { const m = MODULES.find(x => x.id === mid); return m && { module: m, feature: m.features.find(f => f.id === fid) }; };
