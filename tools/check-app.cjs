@@ -115,6 +115,14 @@ const assert = (c, m) => { if (!c) { console.log('FAIL:', m); process.exitCode =
   await p.goto(base + '#/nutrition/food/reactions'); await p.waitForTimeout(400);
   const nn = await p.locator('.j-row').count(); await p.fill('.card input[type=text] >> nth=0', 'Kiwi'); await p.click('text=Save entry'); await p.waitForTimeout(500);
   assert(await p.locator('.j-row').count() === nn + 1, 'food reaction saves');
+  for (const r of ['hub','circle','circle/people','circle/map','circle/redraw','circle/read','circle/ages','skills','skills/skills','skills/practice','skills/monthly','skills/coach','confidence','confidence/rate','confidence/trend','confidence/annual','peer','peer/entries','peer/scripts','peer/bank','peer/identity','peer/parent','group','group/projects','group/dims','group/export','leadership','leadership/roles','leadership/decisions','leadership/mentoring','leadership/styles','leadership/styles','leadership/export']) {
+    await p.goto(base + '#/social' + (r === 'hub' ? '' : '/' + r)); await p.waitForTimeout(300);
+    assert(await p.locator('h1').count() >= 1, 'social/' + r + ' renders');
+  }
+  await p.goto(base + '#/social/peer/bank'); await p.waitForTimeout(400); await p.locator('.enrich-row button.btn.sm').first().click(); await p.waitForTimeout(600);
+  assert(await p.locator('.j-row').count() >= 1, 'peer scenario journals');
+  await p.goto(base + '#/social/confidence/rate'); await p.waitForTimeout(400); await p.locator('select').nth(1).selectOption('7'); await p.waitForTimeout(400);
+  assert(await p.locator('h1').count() >= 1, 'confidence rating accepts a value');
   await p.goto(base + '#/learning/vocab/words'); await p.waitForTimeout(400);
   const nw = await p.locator('.j-row').count(); await p.fill('.card input >> nth=0', 'Zephyr'); await p.click('text=Save entry'); await p.waitForTimeout(500);
   assert(await p.locator('.j-row').count() === nw + 1, 'journal entry saves');
