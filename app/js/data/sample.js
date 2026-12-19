@@ -22,10 +22,18 @@ import { defaultFocus, FOCUS_TASKS, DAY_LISTS } from './prompts.js';
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const pick = a => a[Math.floor(rnd() * a.length)];
 
+export const SAMPLE_V = 4;
+// Browsers that saved an older demo (one child, no version stamp) get the current four-child family automatically.
+export function refreshStaleSample() {
+  const st = store.state, old = st.children.length === 1 && st.children[0].name === 'Mara Okafor' && st.children[0].parent === 'Ada Okafor';
+  if (st.children.length && (st.sampleV ? st.sampleV < SAMPLE_V : old)) { store.reset(); seedSample(); return true; }
+  return false;
+}
+
 export function seedSample() {
   FAMILY.forEach(p => seedOne(p));
   const mara = store.state.children.find(c => c.name.startsWith('Mara'));
-  store.commit(s => { s.activeChildId = mara.id; });
+  store.commit(s => { s.activeChildId = mara.id; s.sampleV = SAMPLE_V; });
 }
 
 function seedOne(prof) {
