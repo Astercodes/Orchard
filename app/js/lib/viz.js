@@ -18,19 +18,21 @@ export function donut(rows, { size = 190, center, unit = '' } = {}) {
 }
 
 export function columns({ labels, series, w = 520, h: ht = 230, max, unit = '', stacked = false }) {
+  if (labels.length > 16) { const o = labels.length - 16; labels = labels.slice(o); series = series.map(x => ({ ...x, values: x.values.slice(o) })); }
   const pad = { l: 34, r: 8, t: 14, b: 34 }, iw = w - pad.l - pad.r, ih = ht - pad.t - pad.b, n = labels.length || 1;
   const tot = labels.map((_, i) => stacked ? series.reduce((s, x) => s + (+x.values[i] || 0), 0) : Math.max(...series.map(x => +x.values[i] || 0)));
   const m = max || Math.max(1, ...tot), s = svg('svg', { viewBox: `0 0 ${w} ${ht}`, width: '100%' });
   for (let i = 0; i <= 4; i++) { const y = pad.t + ih - ih * i / 4; s.append(svg('line', { x1: pad.l, x2: w - pad.r, y1: y, y2: y, stroke: '#EEF0F4' }), tx(pad.l - 6, y + 3, fmtN(m * i / 4), { anchor: 'end', size: 9.5 })); }
-  const gw = iw / n, bw = stacked ? Math.min(40, gw - 10) : Math.min(30, (gw - 10) / series.length);
+  const gw = iw / n, bw = Math.max(5, stacked ? Math.min(40, gw - 10) : Math.min(30, (gw - 10) / series.length));
   labels.forEach((l, i) => { let acc = 0;
     series.forEach((ser, j) => { const v = +ser.values[i] || 0, bh = v / m * ih, x = stacked ? pad.l + gw * i + (gw - bw) / 2 : pad.l + gw * i + (gw - bw * series.length) / 2 + bw * j, y = pad.t + ih - bh - (stacked ? acc / m * ih : 0);
-      if (v) { s.append(svg('rect', { x, y, width: bw - 2, height: bh, rx: 5, fill: ser.color || PAL[j % PAL.length] }, svg('title', {}, `${ser.name || ''} ${l}: ${v}${unit}`))); if (!stacked && series.length < 3 && n < 14) s.append(tx(x + (bw - 2) / 2, y - 4, fmtN(v), { size: 9.5, weight: 700, fill: '#344054' })); } acc += v; });
+      if (v) { s.append(svg('rect', { x, y, width: Math.max(2, bw - 2), height: Math.max(0, bh), rx: 5, fill: ser.color || PAL[j % PAL.length] }, svg('title', {}, `${ser.name || ''} ${l}: ${v}${unit}`))); if (!stacked && series.length < 3 && n < 14) s.append(tx(x + (bw - 2) / 2, y - 4, fmtN(v), { size: 9.5, weight: 700, fill: '#344054' })); } acc += v; });
     s.append(tx(pad.l + gw * i + gw / 2, ht - 14, String(l).length > 9 ? String(l).slice(0, 8) + '…' : l, { size: 10, weight: 600, fill: '#344054' })); });
   return h('div', { class: 'stack-sm' }, s, series.length > 1 || series[0].name ? legend(series.map((x, j) => [x.name || '', x.color || PAL[j % PAL.length]])) : null);
 }
 
 export function lines({ labels, series, w = 520, h: ht = 230, max, min = 0, unit = '', area = true }) {
+  if (labels.length > 40) { const o = labels.length - 40; labels = labels.slice(o); series = series.map(x => ({ ...x, values: x.values.slice(o) })); }
   const pad = { l: 34, r: 12, t: 14, b: 30 }, iw = w - pad.l - pad.r, ih = ht - pad.t - pad.b, all = series.flatMap(x => x.values.filter(v => v != null)), M = max || Math.max(1, ...all) * 1.1, n = labels.length;
   const X = i => pad.l + (n > 1 ? iw * i / (n - 1) : iw / 2), Y = v => pad.t + ih - ih * (v - min) / ((M - min) || 1), s = svg('svg', { viewBox: `0 0 ${w} ${ht}`, width: '100%' });
   const gid = 'g' + Math.random().toString(36).slice(2, 7);

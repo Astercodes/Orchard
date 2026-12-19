@@ -16,15 +16,23 @@ import { seedFinance } from './sample-finance.js';
 import { seedTalents } from './sample-talents.js';
 import { seedMemory } from './sample-memory.js';
 import { seedReview } from './sample-review.js';
+import { FAMILY, personalise, deepen } from './sample-family.js';
 import { defaultFocus, FOCUS_TASKS, DAY_LISTS } from './prompts.js';
 
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const pick = a => a[Math.floor(rnd() * a.length)];
 
 export function seedSample() {
+  FAMILY.forEach(p => seedOne(p));
+  const mara = store.state.children.find(c => c.name.startsWith('Mara'));
+  store.commit(s => { s.activeChildId = mara.id; });
+}
+
+function seedOne(prof) {
+  seed = prof.seed;
   const t = today(), y = t.getFullYear();
-  const dob = new Date(t.getFullYear() - 9, t.getMonth() - 3, 14);
-  const child = store.addChild({ name: 'Mara Okafor', dob: iso(dob), parent: 'Ada Okafor' });
+  const dob = prof.dob ? new Date(t.getFullYear() - prof.dob[0], t.getMonth() - prof.dob[1], t.getDate() - prof.dob[2]) : new Date(t.getFullYear() - 9, t.getMonth() - 3, 14);
+  const child = store.addChild({ name: prof.first + ' ' + prof.last, dob: iso(dob), parent: 'Ada Okafor' });
   const d = store.data(child.id);
 
   // ---- Monthly: five closed months + current
@@ -86,5 +94,6 @@ export function seedSample() {
   seedMemory(d);
   seedTalents(d);
   seedReview(d);
+  const p2 = { ...prof, dobISO: iso(dob) }; store.state.data[child.id] = deepen(personalise(d, p2), p2, rnd);
   store.save();
 }
