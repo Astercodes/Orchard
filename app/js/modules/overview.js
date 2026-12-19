@@ -28,7 +28,7 @@ const hbar = (rows, color, unit = '', fixed) => { const m = fixed || Math.max(1,
 const tile = (k, v, d, ic) => h('div', { class: 'card pad stat' }, h('div', { class: 'row between' }, h('span', { class: 'small muted' }, k), icon(ic, 16)), h('div', { class: 'big-num' }, v), h('div', { class: 'small muted' }, d));
 const empty = t => h('p', { class: 'muted small' }, t);
 
-export function render({ child, data }) {
+function overall({ child, data }) {
   const first = child.name.split(' ')[0], t = today(), recs = gather(data), dated = recs.filter(r => r.date);
   const wk0 = mondayOf(t), weeks = Array.from({ length: 12 }, (_, i) => iso(addDays(wk0, -7 * (11 - i))));
   const wkOf = d => iso(mondayOf(parse(d)));
@@ -62,11 +62,10 @@ export function render({ child, data }) {
   const heat = Object.entries(LABELS).filter(([k]) => recs.some(r => r.mod === k)).map(([k, l]) => [l, weeks.slice(-8).map(w => dated.filter(r => r.mod === k && wkOf(r.date) === w).length)]);
   const hmax = Math.max(1, ...heat.flatMap(r => r[1]));
 
-  return h('div', null,
-    h('div', { class: 'hero' }, h('div', { class: 'eyebrow' }, h('i'), 'ORCHARD parent portal · Dashboard'), h('h1', null, `Dashboard: how ${first} is doing.`),
+  const hero = h('div', { class: 'hero' }, h('div', { class: 'eyebrow' }, h('i'), 'ORCHARD parent portal · Dashboard'), h('h1', null, `Dashboard: how ${first} is doing.`),
       h('p', null, 'Every chart below is built from what you have recorded across everything you have recorded. Each one says what it shows and how to read it, so the numbers become decisions.'),
-      h('div', { class: 'hero-meta' }, h('div', null, h('b', null, recs.length), h('span', null, 'RECORDS')), h('div', null, h('b', null, dated.filter(r => diffDays(t, parse(r.date)) <= 30 && diffDays(t, parse(r.date)) >= 0).length), h('span', null, 'THIS MONTH')), h('div', null, h('b', null, streak), h('span', null, 'WEEK STREAK')))),
-    h('div', { class: 'stack-lg' },
+      h('div', { class: 'hero-meta' }, h('div', null, h('b', null, recs.length), h('span', null, 'RECORDS')), h('div', null, h('b', null, dated.filter(r => diffDays(t, parse(r.date)) <= 30 && diffDays(t, parse(r.date)) >= 0).length), h('span', null, 'THIS MONTH')), h('div', null, h('b', null, streak), h('span', null, 'WEEK STREAK'))));
+  const body = h('div', { class: 'stack-lg' },
       h('div', { class: 'grid g4' }, tile('Records this week', week7, 'entries across every module', 'activity'), tile('Weekly streak', streak, streak === 1 ? 'week in a row with a record' : 'weeks in a row with a record', 'flame'), tile('Areas with records', byMod.length, 'parts of life captured so far', 'grid'), tile('Skills tracked', doms.length, `${doms.reduce((s, d) => s + d.levels.filter(l => l.date).length, 0)} levels reached`, 'rocket')),
       card('Insights: what the platform notices', 'Plain-language readings of your own numbers, generated from the charts below.', 'Amber items are worth a conversation or a small action this week.', h('div', { class: 'stack-sm' }, ins.map(i => h('div', { class: 'callout ' + i[0] }, icon(i[1], 18), h('div', null, h('b', null, i[2]), h('div', { class: 'small' }, i[3])))))),
       h('div', { class: 'grid g2' },
@@ -79,6 +78,19 @@ export function render({ child, data }) {
       h('div', { class: 'grid g2' },
         card('Interest profile', 'The twelve interest domains from the latest Interest Inventory, as rated by the parent.', 'Outer points are strong, repeated, self-directed interests. Compare with the child ratings inside the feature.', inv ? radar({ labels: DOMAINS.map(d => d.name.split(/[ &,]/)[0]), values: DOMAINS.map(d => nf(inv['p_' + d.id]) / 5), size: 330, fill: '#F52390' }) : empty('Complete the Interest Inventory to see this.')),
         card('Goals by life area', `Goals set for ${mk || 'this month'}, grouped by area.`, 'Even coverage is not the aim, but an area with none is a choice worth making on purpose.', goalRows.length ? hbar(goalRows) : empty('Set monthly goals in the Goal Planner.'))),
-      doms.length ? card('Skill ladders', 'How far up each ladder the child has climbed.', 'Full bar means every level reached. Check any that have not moved for three months.', hbar(doms.map(d => [d.name.split(':')[0], Math.round(100 * d.levels.filter(l => l.date).length / d.levels.length)]), 'linear-gradient(90deg,#F52390,#F5781E)', '%', 100)) : null
-    ));
+      doms.length ? card('Skill ladders', 'How far up each ladder the child has climbed.', 'Full bar means every level reached. Check any that have not moved for three months.', hbar(doms.map(d => [d.name.split(':')[0], Math.round(100 * d.levels.filter(l => l.date).length / d.levels.length)]), 'linear-gradient(90deg,#F52390,#F5781E)', '%', 100)) : null);
+  return { hero, body };
+}
+
+import { goals, academic, learning, cognitive, routine, health } from './dash/dash1.js';
+import { nutrition, social, character, finance, memory, review, talents } from './dash/dash2.js';
+const TABS = [['all', 'Whole child', null], ['goals', 'Goal Planner', goals], ['academic', 'Academic', academic], ['learning', 'Knowledge & Learning', learning], ['cognitive', 'Cognitive Growth', cognitive], ['routine', 'Routine & Discipline', routine], ['health', 'Health', health], ['nutrition', 'Nutrition & Growth', nutrition], ['social', 'Social Life', social], ['character', 'Character & Values', character], ['finance', 'Financial Literacy', finance], ['memory', 'Memory Vault', memory], ['review', 'Reviews', review], ['talents', 'Talents & Interests', talents]];
+
+export function render(ctx) {
+  const { child, data, store } = ctx, st = store.state.settings, tab = TABS.find(t => t[0] === st.dashTab) || TABS[0], { hero, body } = overall(ctx);
+  const bar = h('div', { class: 'row', style: { gap: '8px', overflowX: 'auto', padding: '4px 2px 10px', flexWrap: 'nowrap' } }, TABS.map((t, i) => h('button', { class: 'pill-btn' + (t[0] === tab[0] ? ' on' : ''), style: { flex: 'none', whiteSpace: 'nowrap' }, onclick: () => { st.dashTab = t[0]; store.save(); ctx.rerender(); } }, i ? `${i}. ${t[1]}` : t[1])));
+  let content = body;
+  if (tab[2]) { let sec; try { sec = tab[2](data, child); } catch (e) { console.warn('dashboard', tab[0], e); sec = { tiles: [], insights: [], cards: [h('p', { class: 'muted' }, 'This section could not be drawn yet.')] }; }
+    content = h('div', { class: 'stack-lg' }, h('div', { class: 'grid g4' }, sec.tiles), (sec.insights || []).filter(Boolean).length ? h('div', { class: 'stack-sm' }, sec.insights.filter(Boolean)) : null, h('div', { class: 'grid g2' }, sec.cards)); }
+  return h('div', null, hero, h('div', { class: 'stack-lg' }, bar, content));
 }
