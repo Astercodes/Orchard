@@ -1,19 +1,90 @@
-import { h, icon, pageHead } from '../lib/dom.js';
+import { h, icon } from '../lib/dom.js';
 import { MODULES } from './registry.js';
+import { AREAS } from '../data/areas.js';
+import { today, iso, parse, addDays, mondayOf, diffDays } from '../lib/dates.js';
+import { line, radar } from '../lib/charts.js';
+import { CATS } from './review/bank.js';
+import { DOMAINS } from './talents/bank.js';
 
-export function render({ child, go }) {
-  const first = child.name.split(' ')[0];
+const LABELS = { learning: 'Knowledge & Learning', cognitive: 'Cognitive Growth', routine: 'Routine & Discipline', health: 'Health Vault', nutrition: 'Nutrition & Growth', social: 'Social Life', character: 'Character & Values', finance: 'Financial Literacy', memory: 'Memory Vault', review: 'Reviews', talents: 'Talents & Interests' };
+const COLORS = ['#F5781E', '#F52390', '#F74C5E', '#F56537', '#F53677', '#101013'];
+const nf = x => +x || 0;
+
+// Every dated record in every module, gathered generically so new features join the dashboard automatically.
+function gather(data) {
+  const recs = [];
+  Object.entries(LABELS).forEach(([k, label]) => {
+    const J = (data[k] || {}).journals || {};
+    Object.values(J).forEach(j => Object.values(j.cols || {}).forEach(arr => Array.isArray(arr) && arr.forEach(x => {
+      const d = x && (x.date || x.week || x.start || x.set || x.created), ok = typeof d === 'string' && /^\d{4}-\d{2}-\d{2}/.test(d);
+      recs.push({ mod: k, label, date: ok ? d.slice(0, 10) : null });
+    })));
+  });
+  return recs;
+}
+
+const card = (title, what, read, body, cls = '') => h('div', { class: 'card pad stack ' + cls },
+  h('div', null, h('h3', { class: 'h3', style: { margin: 0 } }, title), h('p', { class: 'small', style: { margin: '4px 0 0', color: 'var(--ink-2)' } }, h('b', null, 'What it shows: '), what), h('p', { class: 'small muted', style: { margin: '2px 0 0' } }, h('b', null, 'How to read it: '), read)), body);
+const hbar = (rows, color, unit = '', fixed) => { const m = fixed || Math.max(1, ...rows.map(r => r[1])); return h('div', { class: 'stack-sm' }, rows.map((r, i) => h('div', { class: 'row', style: { gap: '10px' } }, h('span', { class: 'small', style: { width: '150px', flex: 'none' } }, r[0]), h('div', { style: { flex: 1, background: '#F1F2F5', borderRadius: '8px', height: '12px', overflow: 'hidden' } }, h('div', { style: { width: (100 * r[1] / m) + '%', height: '100%', background: color || 'linear-gradient(90deg,#F5781E,#F52390)', borderRadius: '8px', transition: 'width .8s' } })), h('span', { class: 'small strong', style: { width: '44px', textAlign: 'right' } }, r[1] + unit)))); };
+const tile = (k, v, d, ic) => h('div', { class: 'card pad stat' }, h('div', { class: 'row between' }, h('span', { class: 'small muted' }, k), icon(ic, 16)), h('div', { class: 'big-num' }, v), h('div', { class: 'small muted' }, d));
+const empty = t => h('p', { class: 'muted small' }, t);
+
+export function render({ child, data }) {
+  const first = child.name.split(' ')[0], t = today(), recs = gather(data), dated = recs.filter(r => r.date);
+  const wk0 = mondayOf(t), weeks = Array.from({ length: 12 }, (_, i) => iso(addDays(wk0, -7 * (11 - i))));
+  const wkOf = d => iso(mondayOf(parse(d)));
+  const perWeek = weeks.map(w => dated.filter(r => wkOf(r.date) === w).length);
+  const byMod = Object.entries(LABELS).map(([k, l]) => [l, recs.filter(r => r.mod === k).length, k]).filter(r => r[1]).sort((a, b) => b[1] - a[1]);
+  const last = {}; dated.forEach(r => { if (!last[r.mod] || r.date > last[r.mod]) last[r.mod] = r.date; });
+  const quiet = Object.keys(LABELS).filter(k => recs.some(r => r.mod === k) && last[k] && diffDays(t, parse(last[k])) > 30).map(k => LABELS[k]);
+  const active = Object.keys(LABELS).filter(k => last[k] && diffDays(t, parse(last[k])) <= 30).length;
+  let streak = 0; for (let i = 11; i >= 0 && perWeek[i] > 0; i--) streak++;
+  const week7 = dated.filter(r => diffDays(t, parse(r.date)) <= 7 && diffDays(t, parse(r.date)) >= 0).length;
+
+  const J = k => ((data[k] || {}).journals) || {}, cols = (k, j, c) => (((J(k)[j] || {}).cols || {})[c]) || [];
+  const Q = [...cols('review', 'quarterly', 'quarters')].sort((a, b) => (a.year + a.q).localeCompare(b.year + b.q)), lq = Q[Q.length - 1];
+  const lifeVals = lq ? CATS.map(c => nf(lq['r' + c[0]])) : [];
+  const W = [...cols('review', 'weekly', 'weeks')].sort((a, b) => a.week.localeCompare(b.week)).slice(-12).filter(w => nf(w.rating));
+  const inv = [...cols('talents', 'inventory', 'years')].sort((a, b) => b.date.localeCompare(a.date))[0];
+  const doms = (J('talents').ladders || {}).dom || [];
+  const mk = Object.keys(data.monthly || {}).sort().pop(), goals = mk ? (data.monthly[mk].goals || []) : [];
+  const goalRows = AREAS.map(a => [a.name, goals.filter(g => g.area === a.id).length]).filter(r => r[1]);
+
+  // Intelligent reading of the numbers.
+  const ins = [];
+  if (byMod.length) ins.push(['gold', 'star', `${byMod[0][0]} is where most of the record lives`, `${byMod[0][1]} entries so far. That is where the family is most engaged.`]);
+  if (quiet.length) ins.push(['amber', 'clock', 'Gone quiet for over a month', `${quiet.join(', ')}. A short entry this week keeps the record continuous.`]);
+  if (lq) { const r = CATS.map((c, i) => [c[1], lifeVals[i]]).sort((a, b) => b[1] - a[1]); ins.push(['blue', 'activity', `Strongest area: ${r[0][0]} (${r[0][1]}/5). Needs most care: ${r[r.length - 1][0]} (${r[r.length - 1][1]}/5)`, `From the ${lq.q} ${lq.year} quarterly review. A low area is a conversation to have, not a grade.`]); }
+  if (W.length > 2) { const a = W.slice(0, Math.ceil(W.length / 2)).map(w => nf(w.rating)), b = W.slice(Math.ceil(W.length / 2)).map(w => nf(w.rating)), m = x => x.reduce((s, y) => s + y, 0) / x.length, dlt = m(b) - m(a); ins.push([dlt < -0.5 ? 'amber' : 'gold', 'heart', dlt > 0.5 ? 'Weeks are getting better' : dlt < -0.5 ? 'Weeks are getting harder' : 'Weeks are steady', `Average weekly rating moved from ${m(a).toFixed(1)} to ${m(b).toFixed(1)} out of 10.`]); }
+  const stuck = doms.filter(d => { const dn = d.levels.filter(l => l.date).sort((x, y) => y.date.localeCompare(x.date))[0], s = dn ? dn.date : d.start; return d.levels.some(l => !l.date) && s && diffDays(t, parse(s)) >= 91; });
+  if (stuck.length) ins.push(['amber', 'alert', 'A skill may have plateaued', `${stuck.map(d => d.name).join(', ')}: three months or more at the same level. Open the Skill Progression Tracker to diagnose.`]);
+  if (!ins.length) ins.push(['blue', 'sparkles', 'Insights appear as you record', 'Add entries in any module and this panel starts reading them for you.']);
+
+  const heat = Object.entries(LABELS).filter(([k]) => recs.some(r => r.mod === k)).map(([k, l]) => [l, weeks.slice(-8).map(w => dated.filter(r => r.mod === k && wkOf(r.date) === w).length)]);
+  const hmax = Math.max(1, ...heat.flatMap(r => r[1]));
+
   return h('div', null,
-    h('div', { class: 'hero' }, h('div', { class: 'eyebrow' }, h('i'), 'ORCHARD parent portal'), h('h1', null, `Raising ${first} with intention.`),
-      h('p', null, 'Thirteen operating modules, ten life areas, one whole-child record. We are building the platform one module at a time, starting with the planning backbone.'),
-      h('div', { class: 'hero-meta' }, h('div', null, h('b', null, '13'), h('span', null, 'MODULES')), h('div', null, h('b', null, '10'), h('span', null, 'LIFE AREAS')), h('div', null, h('b', null, String(MODULES.reduce((t, m) => t + m.features.length, 0))), h('span', null, 'FEATURES LIVE')))),
-    h('div', { class: 'row between', style: { marginBottom: '14px' } }, h('h2', { class: 'h2' }, 'Modules')),
-    h('div', { class: 'grid g3' }, MODULES.map(m => {
-      const el = h(m.live ? 'a' : 'div', { class: 'card mod-card ' + (m.live ? 'live feat-card' : 'off'), href: m.live ? '#/' + m.id : null },
+    h('div', { class: 'hero' }, h('div', { class: 'eyebrow' }, h('i'), 'ORCHARD parent portal · Dashboard'), h('h1', null, `Dashboard: how ${first} is doing.`),
+      h('p', null, 'Every chart below is built from what you have recorded across all thirteen modules. Each one says what it shows and how to read it, so the numbers become decisions.'),
+      h('div', { class: 'hero-meta' }, h('div', null, h('b', null, recs.length), h('span', null, 'RECORDS')), h('div', null, h('b', null, active), h('span', null, 'MODULES ACTIVE THIS MONTH')), h('div', null, h('b', null, String(MODULES.reduce((s, m) => s + m.features.length, 0))), h('span', null, 'FEATURES LIVE')))),
+    h('div', { class: 'stack-lg' },
+      h('div', { class: 'grid g4' }, tile('Records this week', week7, 'entries across every module', 'activity'), tile('Weekly streak', streak, streak === 1 ? 'week in a row with a record' : 'weeks in a row with a record', 'flame'), tile('Modules in use', byMod.length, 'of 13 have records', 'grid'), tile('Skills tracked', doms.length, `${doms.reduce((s, d) => s + d.levels.filter(l => l.date).length, 0)} levels reached`, 'rocket')),
+      card('Insights: what the platform notices', 'Plain-language readings of your own numbers, generated from the charts below.', 'Amber items are worth a conversation or a small action this week.', h('div', { class: 'stack-sm' }, ins.map(i => h('div', { class: 'callout ' + i[0] }, icon(i[1], 18), h('div', null, h('b', null, i[2]), h('div', { class: 'small' }, i[3])))))),
+      h('div', { class: 'grid g2' },
+        card('Activity over 12 weeks', 'How many records were added each week, across all modules.', 'A rising line means the habit of recording is growing. Dips usually line up with holidays or busy weeks.', perWeek.some(Boolean) ? line({ values: perWeek, labels: weeks.map(w => w.slice(5)), max: Math.max(5, ...perWeek), markEvery: 2 }) : empty('No dated records yet.')),
+        card('Life-area balance', 'The latest quarterly review: each life area rated 1 to 5.', 'A round shape is a balanced child. Dents mark areas needing attention, spikes mark strengths.', lq ? radar({ labels: CATS.map(c => c[1].split(' ')[0]), values: lifeVals.map(v => v / 5), size: 330 }) : empty('Complete a Quarterly Review to see this chart.'))),
+      h('div', { class: 'grid g2' },
+        card('Records by module', 'How many entries each module holds.', 'Longer bars are where most attention goes. Missing modules are untouched.', byMod.length ? hbar(byMod.map(r => [r[0], r[1]])) : empty('No records yet.')),
+        card('Weekly mood and rating', 'The 1 to 10 rating from each Weekly Review.', 'Look at direction, not single weeks. Two low weeks in a row deserve a talk.', W.length > 1 ? line({ values: W.map(w => nf(w.rating)), labels: W.map(w => w.week.slice(5)), max: 10, markEvery: 2 }) : empty('Do two Weekly Reviews to see a trend.'))),
+      card('Consistency heatmap', 'Records per module for each of the last 8 weeks.', 'Darker orange is busier. A row that fades to white is a module going quiet.', heat.length ? h('div', { class: 'stack-sm', style: { overflowX: 'auto' } }, heat.map(r => h('div', { class: 'row', style: { gap: '4px' } }, h('span', { class: 'small', style: { width: '150px', flex: 'none' } }, r[0]), r[1].map(v => h('div', { title: v + ' records', style: { width: '34px', height: '22px', borderRadius: '6px', background: v ? `rgba(245,120,30,${0.18 + 0.82 * v / hmax})` : '#F1F2F5' } }))))) : empty('Nothing to chart yet.')),
+      h('div', { class: 'grid g2' },
+        card('Interest profile', 'The twelve interest domains from the latest Interest Inventory, as rated by the parent.', 'Outer points are strong, repeated, self-directed interests. Compare with the child ratings inside the feature.', inv ? radar({ labels: DOMAINS.map(d => d.name.split(/[ &,]/)[0]), values: DOMAINS.map(d => nf(inv['p_' + d.id]) / 5), size: 330, fill: '#F52390' }) : empty('Complete the Interest Inventory to see this.')),
+        card('Goals by life area', `Goals set for ${mk || 'this month'}, grouped by area.`, 'Even coverage is not the aim, but an area with none is a choice worth making on purpose.', goalRows.length ? hbar(goalRows) : empty('Set monthly goals in the Goal Planner.'))),
+      doms.length ? card('Skill ladders', 'How far up each ladder the child has climbed.', 'Full bar means every level reached. Check any that have not moved for three months.', hbar(doms.map(d => [d.name.split(':')[0], Math.round(100 * d.levels.filter(l => l.date).length / d.levels.length)]), 'linear-gradient(90deg,#F52390,#F5781E)', '%', 100)) : null,
+      h('div', { class: 'row between' }, h('h2', { class: 'h2' }, 'Modules')),
+      h('div', { class: 'grid g3' }, MODULES.map(m => h(m.live ? 'a' : 'div', { class: 'card mod-card ' + (m.live ? 'live feat-card' : 'off'), href: m.live ? '#/' + m.id : null },
         h('div', { class: 'mod-num' }, m.n),
         h('div', { class: 'grow' }, h('div', { class: 'row between' }, h('h3', { class: 'h3' }, m.name), m.live ? h('span', { class: 'badge gold' }, 'Live') : h('span', { class: 'badge' }, 'Planned')),
           h('p', { class: 'muted small', style: { marginTop: '6px' } }, m.live ? m.blurb : 'Built next, feature by feature.'),
-          m.live ? h('div', { class: 'tags', style: { marginTop: '10px' } }, m.features.map(f => h('span', { class: 'badge' }, f.name))) : null));
-      return el;
-    })));
+          m.live ? h('div', { class: 'tags', style: { marginTop: '10px' } }, m.features.map(f => h('span', { class: 'badge' }, f.name))) : null))))));
 }

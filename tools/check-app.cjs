@@ -164,6 +164,8 @@ const assert = (c, m) => { if (!c) { console.log('FAIL:', m); process.exitCode =
   assert(await p.locator('.j-row').count() >= 1, 'activity saves');
   await p.goto(base + '#/talents/ladders/domains'); await p.waitForTimeout(400); await p.click('text=Use template'); await p.waitForTimeout(500);
   assert(await p.locator('text=Achieve and advance').count() >= 1, 'ladder template adds');
+  await p.goto(base); await p.waitForTimeout(600);
+  assert(await p.locator('text=Life-area balance').count() >= 1 && await p.locator('text=What it shows:').count() >= 6, 'dashboard charts explained');
   await p.goto(base + '#/social/peer/bank'); await p.waitForTimeout(400); await p.locator('.enrich-row button.btn.sm').first().click(); await p.waitForTimeout(600);
   assert(await p.locator('.j-row').count() >= 1, 'peer scenario journals');
   await p.goto(base + '#/social/confidence/rate'); await p.waitForTimeout(400); await p.locator('select').nth(1).selectOption('7'); await p.waitForTimeout(400);
