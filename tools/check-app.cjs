@@ -119,6 +119,20 @@ const assert = (c, m) => { if (!c) { console.log('FAIL:', m); process.exitCode =
     await p.goto(base + '#/social' + (r === 'hub' ? '' : '/' + r)); await p.waitForTimeout(300);
     assert(await p.locator('h1').count() >= 1, 'social/' + r + ' renders');
   }
+  for (const r of ['hub','virtue','virtue/weeks','virtue/daily','virtue/sunday','virtue/parent','virtue/bank','virtue/archive','gratitude','gratitude/daily','gratitude/weekly','gratitude/letters','gratitude/annual','gratitude/parent','gratitude/challenges','gratitude/why','kindness','kindness/acts','kindness/annual','kindness/insight','service','service/log','service/monthly','service/map','service/depth','service/annual','faith','faith/worldview','faith/texts','faith/wonder','faith/community','faith/interfaith','faith/profile','faith/practices','faith/questions','faith/guide','integrity','integrity/shared','integrity/guide','letter','letter/write','letter/archive','letter/witness']) {
+    await p.goto(base + '#/character' + (r === 'hub' ? '' : '/' + r)); await p.waitForTimeout(300);
+    assert(await p.locator('h1').count() >= 1, 'character/' + r + ' renders');
+  }
+  await p.goto(base + '#/character/virtue/bank'); await p.waitForTimeout(400); await p.locator('button.vbtn').first().click(); await p.waitForTimeout(600);
+  assert(await p.locator('.j-row').count() >= 1, 'virtue week starts from the bank');
+  await p.goto(base + '#/character/kindness/acts'); await p.waitForTimeout(400); await p.fill('.card textarea >> nth=0', 'Held the door'); await p.click('text=Save entry'); await p.waitForTimeout(500);
+  assert(await p.locator('.j-row').count() >= 1, 'kindness act saves');
+  await p.goto(base + '#/character/integrity/entries'); await p.waitForTimeout(400);
+  assert(await p.locator('textarea').count() === 0, 'integrity entries hidden from parent');
+  await p.click('.role-seg button:has-text("Theo")'); await p.waitForTimeout(500);
+  await p.goto(base + '#/character/integrity/entries'); await p.waitForTimeout(400); await p.fill('.card textarea >> nth=0', 'Told a small lie'); await p.click('text=Save entry'); await p.waitForTimeout(500);
+  assert(await p.locator('.j-row').count() >= 1, 'integrity entry saves');
+  await p.click('.role-seg button:has-text("Parent")'); await p.waitForTimeout(300);
   await p.goto(base + '#/social/peer/bank'); await p.waitForTimeout(400); await p.locator('.enrich-row button.btn.sm').first().click(); await p.waitForTimeout(600);
   assert(await p.locator('.j-row').count() >= 1, 'peer scenario journals');
   await p.goto(base + '#/social/confidence/rate'); await p.waitForTimeout(400); await p.locator('select').nth(1).selectOption('7'); await p.waitForTimeout(400);

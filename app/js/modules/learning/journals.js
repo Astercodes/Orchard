@@ -8,6 +8,7 @@ import { rou } from '../routine/model.js';
 import { hea } from '../health/model.js';
 import { nut } from '../nutrition/model.js';
 import { soc } from '../social/model.js';
+import { chr } from '../character/model.js';
 import { learn, GENRES, mean, r1, yearOf } from './model.js';
 import { DEBATE_TOPICS, GK_PLANNER, GK_QUESTIONS } from './starters.js';
 
@@ -95,11 +96,11 @@ const drafts = {};
 
 export function make(key) { return ctx => renderJournal(ctx, key); }
 function renderJournal(ctx, key) {
-  const cfg = CFG[key], mod = MOD[cfg.mod || 'learning'], l = cfg.mod === 'cognitive' ? cog(ctx.data) : cfg.mod === 'routine' ? rou(ctx.data) : cfg.mod === 'health' ? hea(ctx.data) : cfg.mod === 'nutrition' ? nut(ctx.data) : cfg.mod === 'social' ? soc(ctx.data) : learn(ctx.data), J = l.journals || (l.journals = {}), X = J[key] || (J[key] = { cols: {} }); Object.keys(cfg.cols).forEach(c => { if (!X.cols[c]) X.cols[c] = cfg.cols[c].seed ? cfg.cols[c].seed() : []; });
+  const cfg = CFG[key], mod = MOD[cfg.mod || 'learning'], l = cfg.mod === 'cognitive' ? cog(ctx.data) : cfg.mod === 'routine' ? rou(ctx.data) : cfg.mod === 'health' ? hea(ctx.data) : cfg.mod === 'nutrition' ? nut(ctx.data) : cfg.mod === 'social' ? soc(ctx.data) : cfg.mod === 'character' ? chr(ctx.data) : learn(ctx.data), J = l.journals || (l.journals = {}), X = J[key] || (J[key] = { cols: {} }); Object.keys(cfg.cols).forEach(c => { if (!X.cols[c]) X.cols[c] = cfg.cols[c].seed ? cfg.cols[c].seed() : []; });
   const [sec = 'overview', sub] = ctx.parts, save = () => { ctx.store.save(); ctx.rerender(); }, colIds = Object.keys(cfg.cols), views = cfg.views || {};
-  const steps = [{ id: 'overview', label: 'Overview', group: 'Overview' }, ...colIds.map((c, i) => ({ id: c, label: cfg.cols[c].label, group: i === 0 ? 'The record' : null, badge: X.cols[c].length || null })), ...Object.entries(views).map(([id, v], i) => ({ id, label: v.label, group: i === 0 ? 'Practice' : null }))];
+  const vis = o => !o || o === ctx.role, vCols = colIds.filter(c => vis(cfg.cols[c].only)), vViews = Object.entries(views).filter(([, v]) => vis(v.only)), steps = [{ id: 'overview', label: 'Overview', group: 'Overview' }, ...vCols.map((c, i) => ({ id: c, label: cfg.cols[c].label, group: i === 0 ? 'The record' : null, badge: X.cols[c].length || null })), ...vViews.map(([id, v], i) => ({ id, label: v.label, group: i === 0 ? 'Practice' : null }))];
   const cur = steps.some(s => s.id === sec) ? sec : 'overview';
-  const content = cur === 'overview' ? h('div', { class: 'stack-lg' }, cfg.guide ? cfg.guide(ctx) : null, cfg.overview(ctx, X), colIds.length ? h('div', null, h('a', { class: 'btn gold', href: `#/${mod.base}/${key}/${colIds[0]}` }, icon('plus', 16), cfg.cols[colIds[0]].add || 'Open the log')) : null)
+  const content = cur === 'overview' ? h('div', { class: 'stack-lg' }, cfg.guide ? cfg.guide(ctx) : null, cfg.overview(ctx, X), vCols.length ? h('div', null, h('a', { class: 'btn gold', href: `#/${mod.base}/${key}/${vCols[0]}` }, icon('plus', 16), cfg.cols[vCols[0]].add || 'Open the log')) : null)
     : views[cur] ? views[cur].fn(ctx, X, cfg, save) : collection(ctx, key, cfg, X, cur, save);
   return h('div', null, pageHead({ eyebrow: `${mod.name} · ${cfg.eyebrow}`, title: cfg.title, sub: cfg.sub }), featureLayout({ base: `${mod.base}/${key}`, steps, current: cur, content }));
 }
