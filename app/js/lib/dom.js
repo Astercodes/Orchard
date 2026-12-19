@@ -185,3 +185,8 @@ export function callout(kind, ic, title, desc, extra) {
 export function emptyState(ic, title, text, action) {
   return h('div', { class: 'empty' }, h('div', { class: 'em-ico' }, icon(ic, 24)), h('h3', null, title), h('p', null, text), action ? h('div', { style: { marginTop: '16px' } }, action) : null);
 }
+
+// Child avatar: the child's photo when there is one, otherwise their initials.
+export const childAvatar = (c, cls = '') => c && c.photo
+  ? h('div', { class: 'avatar photo ' + cls, style: { backgroundImage: `url(${c.photo})` }, title: c.name })
+  : h('div', { class: 'avatar ' + cls }, initials(c ? c.name : ''));

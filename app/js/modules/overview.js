@@ -1,4 +1,4 @@
-import { h, icon } from '../lib/dom.js';
+import { h, icon, childAvatar } from '../lib/dom.js';
 import { AREAS } from '../data/areas.js';
 import { today, iso, parse, addDays, mondayOf, diffDays } from '../lib/dates.js';
 import { line, radar } from '../lib/charts.js';
@@ -62,7 +62,7 @@ function overall({ child, data }) {
   const heat = Object.entries(LABELS).filter(([k]) => recs.some(r => r.mod === k)).map(([k, l]) => [l, weeks.slice(-8).map(w => dated.filter(r => r.mod === k && wkOf(r.date) === w).length)]);
   const hmax = Math.max(1, ...heat.flatMap(r => r[1]));
 
-  const hero = h('div', { class: 'hero' }, h('div', { class: 'eyebrow' }, h('i'), 'ORCHARD · Dashboard'), h('h1', null, `Dashboard: how ${first} is doing.`),
+  const hero = h('div', { class: 'hero' }, h('div', { class: 'eyebrow' }, h('i'), 'ORCHARD · Dashboard'), h('div', { class: 'row', style: { gap: '16px', alignItems: 'center' } }, childAvatar(child, 'xl'), h('h1', { style: { margin: 0 } }, `Dashboard: how ${first} is doing.`)),
       h('p', null, 'Every chart below is built from what you have recorded across everything you have recorded. Each one says what it shows and how to read it, so the numbers become decisions.'),
       h('div', { class: 'hero-meta' }, h('div', null, h('b', null, recs.length), h('span', null, 'RECORDS')), h('div', null, h('b', null, dated.filter(r => diffDays(t, parse(r.date)) <= 30 && diffDays(t, parse(r.date)) >= 0).length), h('span', null, 'THIS MONTH')), h('div', null, h('b', null, streak), h('span', null, 'WEEK STREAK'))));
   const body = h('div', { class: 'stack-lg' },

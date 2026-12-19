@@ -22,7 +22,7 @@ import { defaultFocus, FOCUS_TASKS, DAY_LISTS } from './prompts.js';
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const pick = a => a[Math.floor(rnd() * a.length)];
 
-export const SAMPLE_V = 4;
+export const SAMPLE_V = 5;
 // Browsers that saved an older demo (one child, no version stamp) get the current four-child family automatically.
 export function refreshStaleSample() {
   const st = store.state, fam = new Set(FAMILY.map(f => f.first)), old = st.children.length > 0 && st.children.every(c => c.parent === 'Ada Okafor' && fam.has(c.name.split(' ')[0]));
@@ -40,7 +40,7 @@ function seedOne(prof) {
   seed = prof.seed;
   const t = today(), y = t.getFullYear();
   const dob = prof.dob ? new Date(t.getFullYear() - prof.dob[0], t.getMonth() - prof.dob[1], t.getDate() - prof.dob[2]) : new Date(t.getFullYear() - 9, t.getMonth() - 3, 14);
-  const child = store.addChild({ name: prof.first + ' ' + prof.last, dob: iso(dob), parent: 'Ada Okafor' });
+  const child = store.addChild({ name: prof.first + ' ' + prof.last, dob: iso(dob), parent: 'Ada Okafor', photo: prof.photo });
   const d = store.data(child.id);
 
   // ---- Monthly: five closed months + current

@@ -4,10 +4,10 @@ import { uid } from '../lib/dom.js';
 import { today, iso, addDays, parse, shiftMonth, curMonthKey, quarterOf, quarterKey } from '../lib/dates.js';
 
 export const FAMILY = [
-  { first: 'Ife', last: 'Okafor', dob: [12, 5, 3], boy: false, years: 3.5, lift: 0.5, mk: 1.04, seed: 11, drop: 0, cat: { acad: 1, soc: 1, creat: -1, phys: -1, indep: 1 }, year: 'Year 8', school: 'Riverside Academy', exam: 'Year 8 Mock Exams', inst: 'Piano', mentor: 'Mr Adeyemi', book: 'Percy Jackson', sport: 'Netball' },
-  { first: 'Mara', last: 'Okafor', dob: null, boy: false, years: 3, lift: 0, mk: 1, seed: 7, drop: 0.1, cat: {} },
-  { first: 'Kayode', last: 'Okafor', dob: [6, 8, 21], boy: true, years: 2.5, lift: -0.2, mk: .94, seed: 23, drop: 0.25, cat: { phys: 1, creat: 1, acad: -1, indep: -1, conf: 1 }, year: 'Year 2', school: 'Riverside Primary', exam: 'Year 2 Reading Assessment', inst: 'Drum', mentor: 'Mr Bello', book: 'The Gruffalo', sport: 'Football' },
-  { first: 'Tobi', last: 'Okafor', dob: [5, 2, 9], boy: true, years: 1.6, lift: -0.4, mk: .9, seed: 41, drop: 0.4, cat: { creat: 1, emo: -1, indep: -1, acad: -1, fam: 1, soc: 1 }, year: 'Reception', school: 'Riverside Primary', exam: 'Reception Class Show', inst: 'Recorder', mentor: 'Mrs Kane', book: 'Dear Zoo', sport: 'Swimming' },
+  { first: 'Kayode', last: 'Okafor', photo: 'img/kids/kayode.jpg', dob: [13, 4, 12], boy: true, years: 3.5, lift: 0.5, mk: 1.04, seed: 11, drop: 0, cat: { acad: 1, soc: 1, creat: -1, phys: -1, indep: 1 }, year: 'Year 9', school: 'Riverside Academy', exam: 'Year 9 Mock Exams', inst: 'Piano', mentor: 'Mr Adeyemi', book: 'Percy Jackson', sport: 'Football' },
+  { first: 'Ife', last: 'Okafor', photo: 'img/kids/ife.jpg', dob: [11, 6, 3], boy: false, years: 3, lift: 0.2, mk: 1.02, seed: 23, drop: 0.1, cat: { phys: 1, creat: 1, acad: -1, indep: -1, conf: 1 }, year: 'Year 7', school: 'Riverside Academy', exam: 'Year 7 Mock Exams', inst: 'Violin', mentor: 'Mr Bello', book: 'Wonder', sport: 'Netball' },
+  { first: 'Mara', last: 'Okafor', photo: 'img/kids/mara.jpg', dob: null, boy: false, years: 3, lift: 0, mk: 1, seed: 7, drop: 0.2, cat: {} },
+  { first: 'Temi', last: 'Okafor', photo: 'img/kids/temi.jpg', dob: [5, 2, 9], boy: false, years: 1.6, lift: -0.4, mk: .9, seed: 41, drop: 0.4, cat: { creat: 1, emo: -1, indep: -1, acad: -1, fam: 1, soc: 1 }, year: 'Reception', school: 'Riverside Primary', exam: 'Reception Class Show', inst: 'Recorder', mentor: 'Mrs Kane', book: 'Dear Zoo', sport: 'Swimming' },
 ];
 
 export function personalise(d, p) {
