@@ -12,6 +12,7 @@ import { seedHealth } from './sample-health.js';
 import { seedNutrition } from './sample-nutrition.js';
 import { seedSocial } from './sample-social.js';
 import { seedCharacter } from './sample-character.js';
+import { seedFinance } from './sample-finance.js';
 import { defaultFocus, FOCUS_TASKS, DAY_LISTS } from './prompts.js';
 
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -78,5 +79,6 @@ export function seedSample() {
   seedNutrition(d, child);
   seedSocial(d);
   seedCharacter(d);
+  seedFinance(d);
   store.save();
 }
