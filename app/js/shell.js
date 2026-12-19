@@ -3,7 +3,7 @@ import { store } from './lib/store.js';
 import { ageOn, today, iso } from './lib/dates.js';
 import { MODULES, findFeature } from './modules/registry.js';
 import { reminders } from './modules/goal-planning/reminders.js';
-import { seedSample } from './data/sample.js';
+import { seedSample, refreshStaleSample } from './data/sample.js';
 
 let ctxState = { feature: null, mod: null, parts: [] };
 const mount = () => document.getElementById('app');
@@ -14,6 +14,7 @@ function parseHash() { return (location.hash.replace(/^#\/?/, '') || '').split('
 
 export async function render({ keepScroll = false } = {}) {
   const app = mount(); app.classList.remove('boot');
+  refreshStaleSample();
   if (!store.hasChildren()) { app.replaceChildren(onboarding()); return; }
   const parts = parseHash(), role = store.state.settings.role;
   let [mid, fid, ...rest] = parts;
