@@ -925,3 +925,6 @@ a.gt-row.lv-green::before{background:#12945A}a.gt-row.lv-amber::before{backgroun
 .big-num{font-size:30px}
 .card.pad.stat .row.between{margin-bottom:2px}
 @media (max-width:1180px){.stat .v{font-size:22px!important}}
+
+/* No eyebrow labels inside hero banners */
+.hero .eyebrow{display:none!important}
