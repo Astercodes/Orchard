@@ -139,8 +139,25 @@ export const MODULES = [
       { id: 'career', name: 'Future Career Exploration Worksheet', icon: 'flag', color: '#F74C5E', childOk: true, tags: ['Annual', 'Income reality', 'Year-on-year'], blurb: 'An annual worksheet linking interests, values and real salaries to possible futures.', loader: () => import('./finance/j-career.js') },
     ],
   },
-  ...[
-    'Memory & Legacy Vault', 'Parent-Child Review System',
-  ].map((name, i) => ({ id: 'm' + (i + 11), n: i + 11, name, live: false, features: [] })),
+  {
+    id: 'memory', n: 11, name: 'Memory & Legacy Vault', live: true, blurb: 'A yearly portrait from age 2 to 18, twenty-five letters for the moments that mattered, and the Legacy Letter written before the 18th birthday.',
+    hub: () => import('./memory/hub.js'),
+    features: [
+      { id: 'favourites', name: 'Favourite Things at Every Age', icon: 'star', color: '#F5781E', childOk: true, tags: ['Ages 2 to 18','20 answers a year','Compare'], blurb: 'One page a year with twenty small answers and the one thing that surprised you. Compare any favourite across the years.', loader: () => import('./memory/j-favourites.js') },
+      { id: 'milestones', name: 'Milestone Letters from Parent', icon: 'mail', color: '#F52390', tags: ['25 milestones','Five parts','Sealed until the day'], blurb: 'Write within 48 hours of the moment, seal it and give it on the right day. Parent only until delivery.', loader: () => import('./memory/j-milestones.js') },
+      { id: 'legacy', name: 'Legacy Letter', icon: 'pen', color: '#F74C5E', tags: ['Eleven sections','Evidence log','Parent only'], blurb: 'The final output of the system: an honest, evidence-based letter written before the 18th birthday and read last.', loader: () => import('./memory/j-legacy.js') },
+    ],
+  },
+  {
+    id: 'review', n: 12, name: 'Parent-Child Review System', live: true, blurb: 'Five reviews across the same ten life areas: weekly, monthly, quarterly, annual and the whole-family annual review.',
+    hub: () => import('./review/hub.js'),
+    features: [
+      { id: 'weekly', name: 'Weekly Review', icon: 'calendar', color: '#F5781E', childOk: true, tags: ['10 minutes','10 areas','Mood and rating'], blurb: 'One honest sentence per life area, the best and hardest of the week, and one intention.', loader: () => import('./review/j-weekly.js') },
+      { id: 'monthly', name: 'Monthly Review', icon: 'clock', color: '#F52390', childOk: true, tags: ['30 to 45 minutes','Two questions per area','Intention carry-over'], blurb: 'Two questions for each area, the big picture and the previous intention reviewed.', loader: () => import('./review/j-monthly.js') },
+      { id: 'quarterly', name: 'Quarterly Review', icon: 'layers', color: '#F74C5E', childOk: true, tags: ['60 to 90 minutes','Ratings 1 to 5','Heatmap'], blurb: 'End-of-term ratings and four questions per area, with patterns to break and build.', loader: () => import('./review/j-quarterly.js') },
+      { id: 'annual', name: 'Annual Child Review', icon: 'trophy', color: '#F5781E', childOk: true, tags: ['2 to 3 hours','Six questions per area','Year on year'], blurb: 'The most comprehensive review of the year, archived in the Memory Vault.', loader: () => import('./review/j-annual.js') },
+      { id: 'family', name: 'Family Annual Review', icon: 'home', color: '#101013', tags: ['Every child','Family theme','Annual report'], blurb: 'Every child across all ten areas, then wins, growth, theme and vision for the whole family.', loader: () => import('./review/j-family.js') },
+    ],
+  },
 ];
 export const findFeature = (mid, fid) => { const m = MODULES.find(x => x.id === mid); return m && { module: m, feature: m.features.find(f => f.id === fid) }; };

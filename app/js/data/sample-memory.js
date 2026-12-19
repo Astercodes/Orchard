@@ -1,0 +1,12 @@
+// Demo data for the Memory & Legacy Vault, relative to today. Fictional.
+import { uid } from '../lib/dom.js';
+import { today, iso, addDays } from '../lib/dates.js';
+import '../modules/memory/journals16.js';
+import { mem } from '../modules/memory/model.js';
+
+export function seedMemory(d) {
+  const X = mem(d), J = X.journals, t = today(), D2 = n => iso(addDays(t, n)), u = () => uid('v'), mk = (k, cols, extra) => { J[k] = { ...(J[k] || {}), ...(extra || {}), cols: { ...((J[k] || {}).cols || {}), ...cols } }; };
+  const yr = (age, by, surprise, o) => ({ id: u(), age: String(age), date: D2(-365 * (9 - age) - 20), by, surprise, extra: '', ...o });
+  mk('favourites', { years: [yr(7, 'Child with parent', 'She spent a whole week making a field guide to the garden insects.', { food: 'Pancakes with lemon', colour: 'Purple', song: 'Here Comes the Sun', book: 'The Wild Robot', animal: 'Otter', toy: 'Magnetic tiles', place: 'The woods behind Gran\'s house', word: 'Actually', unexpected: 'Brussels sprouts' }), yr(8, 'Child with parent', 'She asked for a microscope instead of a party.', { food: 'Jollof rice', colour: 'Teal', song: 'Dancing Queen', book: 'Charlotte\'s Web', animal: 'Octopus', toy: 'Clay', place: 'The science museum', word: 'Fascinating', unexpected: 'Poetry' }), yr(9, 'Child alone', 'She started leaving notes for the family on the fridge.', { food: 'Grilled cheese', colour: 'Orange', song: 'Let It Be', book: 'Matilda', animal: 'Dog', toy: 'Sketchbook', place: 'The library', word: 'Brilliant', unexpected: 'Crosswords' })] }, { pat: { surprise: 'Seven: the insect field guide.', constant: 'Animals and making things.' } });
+  mk('milestones', { letters: [{ id: u(), ms: '1. The Day You Were Born', status: 'Sealed', date: D2(-3300), age: 0, what: 'You arrived at 4:12 on a wet Tuesday morning.', felt: 'Terrified, then calm.', tells: 'You were alert from the first minute.', hope: 'That you stay curious.', know: 'You were wanted before you were known.', give: 'On their 18th birthday' }, { id: u(), ms: '8. Learning to Ride a Bike', status: 'Draft', date: D2(-1500), age: 6, what: 'The third Saturday of trying, you let go of the wall.', felt: 'Proud and a bit teary.', tells: 'You come back after falling.', hope: 'That you trust your balance.', know: 'You are braver than you think.', give: 'Driving test' }] }, { l: { head: { to: 'Mara', from: 'Mum' }, s1: 'Dear Mara, you are the most curious person I know and I have watched it since you could crawl towards the garden door.' } });
+}

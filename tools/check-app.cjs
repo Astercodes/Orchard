@@ -142,6 +142,20 @@ const assert = (c, m) => { if (!c) { console.log('FAIL:', m); process.exitCode =
   assert(await p.locator('.j-row').count() >= 1, 'allowance week saves');
   await p.goto(base + '#/finance/hustle/log'); await p.waitForTimeout(400); await p.fill('.card input[type=text] >> nth=0', 'Lemonade stall'); await p.click('text=Save entry'); await p.waitForTimeout(500);
   assert(await p.locator('.j-row').count() >= 1, 'hustle event saves');
+  for (const r of ['hub','favourites','favourites/years','favourites/compare','favourites/patterns','milestones','milestones/letters','milestones/map','legacy','legacy/notes','legacy/sources','legacy/letter','legacy/read']) {
+    await p.goto(base + '#/memory' + (r === 'hub' ? '' : '/' + r)); await p.waitForTimeout(300);
+    assert(await p.locator('h1').count() >= 1, 'memory/' + r + ' renders');
+  }
+  for (const r of ['hub','weekly','weekly/weeks','weekly/trend','monthly','monthly/months','monthly/intentions','quarterly','quarterly/quarters','quarterly/heat','annual','annual/years','annual/heat','family','family/children','family/family','family/report']) {
+    await p.goto(base + '#/review' + (r === 'hub' ? '' : '/' + r)); await p.waitForTimeout(300);
+    assert(await p.locator('h1').count() >= 1, 'review/' + r + ' renders');
+  }
+  await p.goto(base + '#/memory/favourites/years'); await p.waitForTimeout(400); await p.fill('.card textarea >> nth=0', 'Loved a new bug book'); await p.click('text=Save entry'); await p.waitForTimeout(500);
+  assert(await p.locator('.j-row').count() >= 1, 'favourite year saves');
+  await p.goto(base + '#/review/weekly/weeks'); await p.waitForTimeout(400); await p.fill('.card input[type=text] >> nth=0', 'Steady'); await p.click('text=Save entry'); await p.waitForTimeout(500);
+  assert(await p.locator('.j-row').count() >= 1, 'weekly review saves');
+  await p.goto(base + '#/memory/legacy'); await p.waitForTimeout(300);
+  assert(await p.locator('h1').count() >= 1, 'legacy visible to parent');
   await p.goto(base + '#/social/peer/bank'); await p.waitForTimeout(400); await p.locator('.enrich-row button.btn.sm').first().click(); await p.waitForTimeout(600);
   assert(await p.locator('.j-row').count() >= 1, 'peer scenario journals');
   await p.goto(base + '#/social/confidence/rate'); await p.waitForTimeout(400); await p.locator('select').nth(1).selectOption('7'); await p.waitForTimeout(400);
