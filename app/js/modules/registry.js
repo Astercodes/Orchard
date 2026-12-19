@@ -126,8 +126,21 @@ export const MODULES = [
       { id: 'letter', name: 'A Letter to My Future Self', icon: 'mail', color: '#F5781E', childOk: true, tags: ['Sealed until opened', 'Annual', 'Parent witness letter'], blurb: 'One honest letter a year, sealed and opened on a chosen date, with a parent witness letter beside it.', loader: () => import('./character/j-letter.js') },
     ],
   },
+  {
+    id: 'finance', n: 10, name: 'Financial Literacy & Future Planning OS', live: true, blurb: 'Allowance, saving, earning, investing, needs and wants, the long-term fund and the careers a child might choose.',
+    hub: () => import('./finance/hub.js'),
+    features: [
+      { id: 'allowance', name: 'Weekly Allowance Tracker', icon: 'layers', color: '#F5781E', childOk: true, tags: ['4 jars', 'Chore chart', '52 weeks'], blurb: 'Earn, save, give, spend: every pound directed on purpose, with a chore chart, jar balances and an annual review.', loader: () => import('./finance/j-allowance.js') },
+      { id: 'savings', name: 'Savings Goal Planner', icon: 'target', color: '#F52390', childOk: true, tags: ['Up to 5 goals', 'Milestone reflections', '5-year stretch'], blurb: 'Name the goal, track every deposit and reflect at 25, 50, 75 and 100 percent.', loader: () => import('./finance/j-savings.js') },
+      { id: 'hustle', name: 'Side Hustle Income Log', icon: 'rocket', color: '#F74C5E', childOk: true, tags: ['Revenue vs profit', 'Pricing lab', 'Rankings'], blurb: 'A real business record: revenue, costs, profit, hourly rate, what worked and what to change.', loader: () => import('./finance/j-hustle.js') },
+      { id: 'fund', name: 'College & Future Fund Planner', icon: 'trophy', color: '#101013', tags: ['Parent only', 'Calculators', 'Growth projections'], blurb: 'Long-horizon planning for the fund behind a child\'s future, with contribution calculators and growth projections.', loader: () => import('./finance/j-fund.js') },
+      { id: 'invest', name: 'Investing Concepts Journal', icon: 'activity', color: '#F5781E', childOk: true, tags: ['12 concepts', '3 levels', 'Ages 10-18'], blurb: 'One investing idea a month: research, exercise, reflection, vocabulary and a question for a parent.', loader: () => import('./finance/j-invest.js') },
+      { id: 'wants', name: 'Wants vs Needs Worksheet', icon: 'compass', color: '#F52390', childOk: true, tags: ['Ages 5-16', 'Grey areas', 'Spending audit'], blurb: 'Classify, justify and debate, then audit what spending says about values.', loader: () => import('./finance/j-wants.js') },
+      { id: 'career', name: 'Future Career Exploration Worksheet', icon: 'flag', color: '#F74C5E', childOk: true, tags: ['Annual', 'Income reality', 'Year-on-year'], blurb: 'An annual worksheet linking interests, values and real salaries to possible futures.', loader: () => import('./finance/j-career.js') },
+    ],
+  },
   ...[
-    'Financial Literacy & Future Planning OS', 'Memory & Legacy Vault', 'Parent-Child Review System',
-  ].map((name, i) => ({ id: 'm' + (i + 10), n: i + 10, name, live: false, features: [] })),
+    'Memory & Legacy Vault', 'Parent-Child Review System',
+  ].map((name, i) => ({ id: 'm' + (i + 11), n: i + 11, name, live: false, features: [] })),
 ];
 export const findFeature = (mid, fid) => { const m = MODULES.find(x => x.id === mid); return m && { module: m, feature: m.features.find(f => f.id === fid) }; };
