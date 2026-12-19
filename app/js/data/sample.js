@@ -13,6 +13,7 @@ import { seedNutrition } from './sample-nutrition.js';
 import { seedSocial } from './sample-social.js';
 import { seedCharacter } from './sample-character.js';
 import { seedFinance } from './sample-finance.js';
+import { seedTalents } from './sample-talents.js';
 import { seedMemory } from './sample-memory.js';
 import { seedReview } from './sample-review.js';
 import { defaultFocus, FOCUS_TASKS, DAY_LISTS } from './prompts.js';
@@ -83,6 +84,7 @@ export function seedSample() {
   seedCharacter(d);
   seedFinance(d);
   seedMemory(d);
+  seedTalents(d);
   seedReview(d);
   store.save();
 }

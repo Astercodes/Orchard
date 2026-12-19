@@ -159,5 +159,19 @@ export const MODULES = [
       { id: 'family', name: 'Family Annual Review', icon: 'home', color: '#101013', tags: ['Every child','Family theme','Annual report'], blurb: 'Every child across all ten areas, then wins, growth, theme and vision for the whole family.', loader: () => import('./review/j-family.js') },
     ],
   },
+  {
+    id: 'talents', n: 13, name: 'Talents & Interests Discovery', live: true, blurb: 'Find what your child is drawn to, track the skills, auditions, performances and mentors that follow, and keep the wall of achievements.',
+    hub: () => import('./talents/hub.js'),
+    features: [
+      { id: 'inventory', name: 'Interest Inventory Assessment', icon: 'compass', color: '#F5781E', childOk: true, tags: ['Annual','12 domains','Parent and child'], blurb: 'Twelve interest domains rated by parent and child once a year, with top three interests and age-banded prompts.', loader: () => import('./talents/j-inventory.js') },
+      { id: 'activities', name: 'Extracurricular Activity Log', icon: 'layers', color: '#F52390', childOk: true, tags: ['Ongoing','Cost and skills','Annual patterns'], blurb: 'Every activity tried, kept or dropped, with cost, skills built and the reasons behind each decision.', loader: () => import('./talents/j-activities.js') },
+      { id: 'ladders', name: 'Skill Progression Tracker', icon: 'rocket', color: '#F74C5E', childOk: true, tags: ['Per skill','Level ladders','Plateau alerts'], blurb: 'A named ladder for each skill with the date each level was reached and a warning when progress stalls.', loader: () => import('./talents/j-ladders.js') },
+      { id: 'auditions', name: 'Audition and Tryout Tracker', icon: 'flag', color: '#F5781E', childOk: true, tags: ['Per audition','Prep score','Feedback'], blurb: 'Every audition and tryout with preparation, outcome, feedback and a resilience journal.', loader: () => import('./talents/j-auditions.js') },
+      { id: 'performances', name: 'Competition and Performance Record', icon: 'medal', color: '#F52390', childOk: true, tags: ['Per event','Personal bests','Reflection'], blurb: 'Every competition and performance with preparation, personal bests and the childs own emotional account.', loader: () => import('./talents/j-performances.js') },
+      { id: 'showcase', name: 'Talent Showcase Preparation Planner', icon: 'calendar', color: '#F74C5E', childOk: true, tags: ['12 weeks','Rehearsals','Checklist'], blurb: 'A twelve-week countdown with rehearsals, material, mental preparation, equipment and a debrief.', loader: () => import('./talents/j-showcase.js') },
+      { id: 'coaches', name: 'Mentor and Coach Log', icon: 'users', color: '#101013', tags: ['Per mentor','Ratings','The sentences'], blurb: 'Profiles, quarterly ratings, session notes and the sentences that changed something.', loader: () => import('./talents/j-coaches.js') },
+      { id: 'wall', name: 'Awards and Achievements Wall', icon: 'trophy', color: '#F5781E', childOk: true, tags: ['Per award','12 categories','Annual wall'], blurb: 'Every award and achievement with evidence, reflection, an annual wall and a portfolio view.', loader: () => import('./talents/j-wall.js') },
+    ],
+  },
 ];
 export const findFeature = (mid, fid) => { const m = MODULES.find(x => x.id === mid); return m && { module: m, feature: m.features.find(f => f.id === fid) }; };
