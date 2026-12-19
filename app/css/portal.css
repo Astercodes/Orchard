@@ -928,3 +928,4 @@ a.gt-row.lv-green::before{background:#12945A}a.gt-row.lv-amber::before{backgroun
 
 /* No eyebrow labels inside hero banners */
 .hero .eyebrow{display:none!important}
+.page-head .eyebrow{display:none!important}
