@@ -1,4 +1,4 @@
-import { h, $, $$, icon, modal, toast, drawer, field, selectEl, uid, initials } from './lib/dom.js';
+import { h, svg, $, $$, icon, modal, toast, drawer, field, selectEl, uid, initials } from './lib/dom.js';
 import { store } from './lib/store.js';
 import { ageOn, today, iso } from './lib/dates.js';
 import { MODULES, findFeature } from './modules/registry.js';
@@ -18,7 +18,7 @@ export async function render({ keepScroll = false } = {}) {
   if (!store.hasChildren()) { app.replaceChildren(onboarding()); return; }
   const parts = parseHash(), role = store.state.settings.role;
   let [mid, fid, ...rest] = parts;
-  let main, crumbs = [h('b', null, 'Portal')];
+  let main, crumbs = [h('b', null, 'Dashboard')];
   const child = store.child();
   const M = MODULES.find(x => x.id === mid && x.live);
   if (M && fid) {
@@ -32,7 +32,7 @@ export async function render({ keepScroll = false } = {}) {
   } else if (M) {
     const mod = await M.hub();
     main = mod.render({ child, data: store.data(), role, go: nav, rerender: () => render({ keepScroll: true }) });
-    crumbs = [h('span', { class: 'hide-m' }, 'Portal'), icon('chevR', 14), h('b', null, M.name)];
+    crumbs = [h('span', { class: 'hide-m' }, 'ORCHARD'), icon('chevR', 14), h('b', null, M.name)];
   } else {
     const mod = await import('./modules/overview.js');
     main = mod.render({ child, role, data: store.data(), go: nav, store, rerender: () => render({ keepScroll: true }) });
@@ -56,7 +56,7 @@ function buildShell() {
     h('div', { class: 'scrim', onclick: () => $('.shell').classList.remove('nav-open') }),
     h('div', { class: 'main-col' }, h('header', { class: 'topbar', id: 'topbar' }), h('main', { class: 'content', id: 'content' })));
 }
-const logoMark = (s = 20) => h('svg', { viewBox: '0 0 32 32', width: s, height: s, html: '<circle cx="16" cy="13" r="7.5" fill="#fff"/><rect x="14.6" y="18" width="2.8" height="9" rx="1.4" fill="#fff"/><circle cx="12.2" cy="11.5" r="1.4" fill="#F5781E"/><circle cx="19.4" cy="14" r="1.2" fill="#F52390"/>' });
+const logoMark = (s = 30) => svg('svg', { viewBox: '0 0 40 40', width: s, height: s }, svg('path', { fill: '#f5236c', d: 'M20 15C19 6 25 2 35 3c-1 9-7 13-15 12Z' }), svg('path', { fill: '#f5781e', d: 'M20 15C11 9 3 16 3 25c0 8 6 13 13 13 2 0 3-1 4-1s2 1 4 1c7 0 13-5 13-13 0-9-8-16-17-10Z' }), svg('path', { fill: '#ffffff', d: 'M14 20a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z' }));
 
 function updateShell(shell, parts, crumbs) {
   const child = store.child(), role = store.state.settings.role, [mid, fid] = parts;
@@ -64,7 +64,7 @@ function updateShell(shell, parts, crumbs) {
   const open = store.state.settings.openModule;
   const age = ageOn(child.dob);
   sb.replaceChildren(
-    h('a', { class: 'brand', href: '#/' }, h('div', { class: 'brand-mark' }, logoMark()), h('div', null, h('div', { class: 'brand-name' }, 'ORCHARD'), h('div', { class: 'brand-sub' }, 'Parent portal'))),
+    h('a', { class: 'brand', href: '#/' }, h('div', { class: 'brand-mark' }, logoMark()), h('div', null, h('div', { class: 'brand-name' }, 'ORCHARD'))),
     h('button', { class: 'child-switch', onclick: childModal }, h('div', { class: 'avatar' }, initials(child.name)), h('div', { class: 'grow' }, h('div', { class: 'cs-name' }, child.name), h('div', { class: 'cs-meta' }, age != null ? `Age ${age}` : 'Child', store.state.children.length > 1 ? ` · ${store.state.children.length} children` : '')), icon('chevD', 16)),
     h('nav', { class: 'nav' },
       h('div', { class: 'nav-label' }, 'Platform'),
@@ -172,7 +172,7 @@ function onboarding() {
     h('div', { class: 'card pad-lg onb-card', style: { maxWidth: '480px', width: '100%', boxShadow: 'var(--shadow-3)' } },
       h('div', { class: 'row', style: { marginBottom: '18px' } }, h('div', { class: 'brand-mark' }, logoMark()), h('div', { class: 'brand-name', style: { color: 'var(--navy-900)' } }, 'ORCHARD')),
       h('h1', { class: 'page-title', style: { fontSize: '28px' } }, 'Welcome. Let\'s plant the first tree.'),
-      h('p', { class: 'muted', style: { margin: '8px 0 20px' } }, 'The parent portal for raising a whole child with intention. Start with one child. You can add more later.'),
+      h('p', { class: 'muted', style: { margin: '8px 0 20px' } }, 'Raising a whole child, with intention. Start with one child. You can add more later.'),
       h('div', { class: 'stack' },
         field("Child's full name", h('input', { class: 'input', placeholder: 'e.g. Mara Okafor', oninput: e => f.name = e.target.value })),
         field('Date of birth', h('input', { class: 'input', type: 'date', max: iso(today()), oninput: e => f.dob = e.target.value })),
