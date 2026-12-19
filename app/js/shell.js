@@ -32,7 +32,7 @@ export async function render({ keepScroll = false } = {}) {
   } else if (M) {
     const mod = await M.hub();
     main = mod.render({ child, data: store.data(), role, go: nav, rerender: () => render({ keepScroll: true }) });
-    crumbs = [h('span', { class: 'hide-m' }, 'ORCHARD'), icon('chevR', 14), h('b', null, M.name)];
+    crumbs = [h('span', { class: 'hide-m' }, 'ORCHARDS'), icon('chevR', 14), h('b', null, M.name)];
   } else {
     const mod = await import('./modules/overview.js');
     main = mod.render({ child, role, data: store.data(), go: nav, store, rerender: () => render({ keepScroll: true }) });
@@ -47,7 +47,7 @@ export async function render({ keepScroll = false } = {}) {
   content.replaceChildren(main);
   if (keepScroll) window.scrollTo(0, sy); else window.scrollTo(0, 0);
   shell.classList.remove('nav-open');
-  document.title = (crumbs.at(-1).textContent || 'Portal') + ' · ORCHARD';
+  document.title = (crumbs.at(-1).textContent || 'Portal') + ' · ORCHARDS';
 }
 
 function buildShell() {
@@ -64,7 +64,7 @@ function updateShell(shell, parts, crumbs) {
   const stg = store.state.settings; if (mid && stg.navMod !== mid) { stg.openModule = mid; stg.navMod = mid; } else if (!mid) stg.navMod = null;
   const age = ageOn(child.dob);
   sb.replaceChildren(
-    h('a', { class: 'brand', href: '#/' }, h('div', { class: 'brand-mark' }, logoMark()), h('div', null, h('div', { class: 'brand-name' }, 'ORCHARD'))),
+    h('a', { class: 'brand', href: '#/' }, h('div', { class: 'brand-mark' }, logoMark()), h('div', null, h('div', { class: 'brand-name' }, 'ORCHARDS'))),
     h('button', { class: 'child-switch', onclick: childModal }, childAvatar(child), h('div', { class: 'grow' }, h('div', { class: 'cs-name' }, child.name), h('div', { class: 'cs-meta' }, age != null ? `Age ${age}` : 'Child', store.state.children.length > 1 ? ` · ${store.state.children.length} children` : '')), icon('chevD', 16)),
     h('nav', { class: 'nav' },
       h('div', { class: 'nav-label' }, 'Platform'),
@@ -178,7 +178,7 @@ function onboarding() {
   const f = { name: '', dob: '', parent: '' };
   return h('div', { class: 'onb', style: { minHeight: '100vh', display: 'grid', placeItems: 'center', padding: '24px', background: 'radial-gradient(900px 500px at 80% -10%,rgba(245,120,30,.28),transparent 60%),radial-gradient(700px 500px at 0% 110%,rgba(245,35,144,.2),transparent 60%),var(--navy-900)' } },
     h('div', { class: 'card pad-lg onb-card', style: { maxWidth: '480px', width: '100%', boxShadow: 'var(--shadow-3)' } },
-      h('div', { class: 'row', style: { marginBottom: '18px' } }, h('div', { class: 'brand-mark' }, logoMark()), h('div', { class: 'brand-name', style: { color: 'var(--navy-900)' } }, 'ORCHARD')),
+      h('div', { class: 'row', style: { marginBottom: '18px' } }, h('div', { class: 'brand-mark' }, logoMark()), h('div', { class: 'brand-name', style: { color: 'var(--navy-900)' } }, 'ORCHARDS')),
       h('h1', { class: 'page-title', style: { fontSize: '28px' } }, 'Welcome. Let\'s plant the first tree.'),
       h('p', { class: 'muted', style: { margin: '8px 0 20px' } }, 'Raising a whole child, with intention. Start with one child. You can add more later.'),
       h('div', { class: 'stack' },
