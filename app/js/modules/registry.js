@@ -113,8 +113,21 @@ export const MODULES = [
       { id: 'leadership', name: 'Leadership Activity Log', icon: 'flag', color: '#101013', childOk: true, tags: ['Roles','Decision diary','Mentoring'], blurb: 'Every leadership role, decision and mentoring session, with style ratings and an application export.', loader: () => import('./social/j-leadership.js') },
     ],
   },
+  {
+    id: 'character', n: 9, name: 'Character & Values OS', live: true, blurb: 'Virtues, gratitude, kindness, service, faith, integrity and the letters a child writes to who they will become.',
+    hub: () => import('./character/hub.js'),
+    features: [
+      { id: 'virtue', name: 'Weekly Virtue Focus Journal', icon: 'compass', color: '#F5781E', childOk: true, tags: ['52 virtues', '3 daily prompts', 'Sunday review'], blurb: 'One virtue a week for a year, three short prompts a day and an honest Sunday reflection.', loader: () => import('./character/j-virtue.js') },
+      { id: 'gratitude', name: 'Gratitude Journal', icon: 'sparkles', color: '#F52390', childOk: true, tags: ['Be specific', 'Mental subtraction', 'Monthly letter'], blurb: 'Specific, honest gratitude: what you would miss, who you will tell and one hard thing worth valuing.', loader: () => import('./character/j-gratitude.js') },
+      { id: 'kindness', name: 'Acts of Kindness Log', icon: 'gift', color: '#F74C5E', childOk: true, tags: ['Anonymous first', 'Unseen goodness', 'Annual highlights'], blurb: 'A private record of kindness nobody asked for, with the anonymous acts as the gold standard.', loader: () => import('./character/j-kindness.js') },
+      { id: 'service', name: 'Community Service Tracker', icon: 'heart', color: '#F5781E', childOk: true, tags: ['Hours and reflection', '7 service areas', 'University evidence'], blurb: 'Every act of service beyond the family: hours, what was noticed, what shifted and what comes next.', loader: () => import('./character/j-service.js') },
+      { id: 'faith', name: 'Faith & Spiritual Growth Planner', icon: 'moon', color: '#F52390', childOk: true, tags: ['Any tradition or none', 'Big questions', 'Worldview journal'], blurb: 'Spiritual practice, big-question conversations, texts of meaning and the child\'s own worldview, for any tradition or none.', loader: () => import('./character/j-faith.js') },
+      { id: 'integrity', name: 'Integrity Challenge Log', icon: 'lock', color: '#101013', childOk: true, tags: ['Private', 'Child-owned', 'Shared by choice'], blurb: 'The child\'s private moral ledger for hard moments. Parents see only what the child chooses to share.', loader: () => import('./character/j-integrity.js') },
+      { id: 'letter', name: 'A Letter to My Future Self', icon: 'mail', color: '#F5781E', childOk: true, tags: ['Sealed until opened', 'Annual', 'Parent witness letter'], blurb: 'One honest letter a year, sealed and opened on a chosen date, with a parent witness letter beside it.', loader: () => import('./character/j-letter.js') },
+    ],
+  },
   ...[
-    'Character & Values OS', 'Financial Literacy & Future Planning OS', 'Memory & Legacy Vault', 'Parent-Child Review System',
-  ].map((name, i) => ({ id: 'm' + (i + 9), n: i + 9, name, live: false, features: [] })),
+    'Financial Literacy & Future Planning OS', 'Memory & Legacy Vault', 'Parent-Child Review System',
+  ].map((name, i) => ({ id: 'm' + (i + 10), n: i + 10, name, live: false, features: [] })),
 ];
 export const findFeature = (mid, fid) => { const m = MODULES.find(x => x.id === mid); return m && { module: m, feature: m.features.find(f => f.id === fid) }; };
