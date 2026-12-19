@@ -156,6 +156,14 @@ const assert = (c, m) => { if (!c) { console.log('FAIL:', m); process.exitCode =
   assert(await p.locator('.j-row').count() >= 1, 'weekly review saves');
   await p.goto(base + '#/memory/legacy'); await p.waitForTimeout(300);
   assert(await p.locator('h1').count() >= 1, 'legacy visible to parent');
+  for (const r of ['hub','inventory','inventory/years','inventory/profile','inventory/compare','inventory/domains','activities','activities/log','activities/cost','activities/skills','activities/active','activities/patterns','ladders','ladders/domains','auditions','auditions/log','auditions/prep','auditions/feedback','auditions/journal','auditions/patterns','performances','performances/log','performances/prep','performances/pbs','performances/journal','performances/patterns','showcase','showcase/events','showcase/sessions','showcase/material','showcase/mental','showcase/checklist','showcase/debrief','showcase/countdown','coaches','coaches/profiles','coaches/ratings','coaches/sessions','coaches/comms','coaches/sentences','coaches/review','wall','wall/log','wall/annual','wall/domains','wall/portfolio']) {
+    await p.goto(base + '#/talents' + (r === 'hub' ? '' : '/' + r)); await p.waitForTimeout(250);
+    assert(await p.locator('h1').count() >= 1, 'talents/' + r + ' renders');
+  }
+  await p.goto(base + '#/talents/activities/log'); await p.waitForTimeout(400); await p.fill('.card input[type=text] >> nth=0', 'Chess club'); await p.click('text=Save entry'); await p.waitForTimeout(500);
+  assert(await p.locator('.j-row').count() >= 1, 'activity saves');
+  await p.goto(base + '#/talents/ladders/domains'); await p.waitForTimeout(400); await p.click('text=Use template'); await p.waitForTimeout(500);
+  assert(await p.locator('text=Achieve and advance').count() >= 1, 'ladder template adds');
   await p.goto(base + '#/social/peer/bank'); await p.waitForTimeout(400); await p.locator('.enrich-row button.btn.sm').first().click(); await p.waitForTimeout(600);
   assert(await p.locator('.j-row').count() >= 1, 'peer scenario journals');
   await p.goto(base + '#/social/confidence/rate'); await p.waitForTimeout(400); await p.locator('select').nth(1).selectOption('7'); await p.waitForTimeout(400);

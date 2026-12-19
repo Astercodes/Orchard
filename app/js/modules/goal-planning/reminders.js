@@ -6,6 +6,7 @@ import { nutritionReminders } from '../nutrition/reminders.js';
 import { socialReminders } from '../social/reminders.js';
 import { characterReminders } from '../character/reminders.js';
 import { financeReminders } from '../finance/reminders.js';
+import { talentReminders } from '../talents/reminders.js';
 import { memoryReminders } from '../memory/reminders.js';
 import { reviewReminders } from '../review/reminders.js';
 // Computes in-app reminders from live data (stand-in for push notifications).
@@ -50,6 +51,7 @@ export function reminders(childId) {
   try { out.push(...characterReminders(d, store.state.settings.role)); } catch (e) { console.warn('character reminders', e); }
   try { out.push(...financeReminders(d, store.state.settings.role, store.state.children.find(c => c.id === childId))); } catch (e) { console.warn('finance reminders', e); }
   try { out.push(...memoryReminders(d, store.state.settings.role, store.state.children.find(c => c.id === childId))); } catch (e) { console.warn('memory reminders', e); }
+  try { out.push(...talentReminders(d, store.state.settings.role, store.state.children.find(c => c.id === childId))); } catch (e) { console.warn('talent reminders', e); }
   try { out.push(...reviewReminders(d, store.state.settings.role, store.state.children.find(c => c.id === childId))); } catch (e) { console.warn('review reminders', e); }
   try { out.push(...cognitiveReminders(d, store.state.settings.role)); } catch (e) { console.warn('cognitive reminders', e); }
   try { out.push(...learningReminders(d, store.state.settings.role)); } catch (e) { console.warn('learning reminders', e); }
