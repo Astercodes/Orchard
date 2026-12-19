@@ -1,5 +1,4 @@
 import { h, icon } from '../lib/dom.js';
-import { MODULES } from './registry.js';
 import { AREAS } from '../data/areas.js';
 import { today, iso, parse, addDays, mondayOf, diffDays } from '../lib/dates.js';
 import { line, radar } from '../lib/charts.js';
@@ -65,10 +64,10 @@ export function render({ child, data }) {
 
   return h('div', null,
     h('div', { class: 'hero' }, h('div', { class: 'eyebrow' }, h('i'), 'ORCHARD parent portal · Dashboard'), h('h1', null, `Dashboard: how ${first} is doing.`),
-      h('p', null, 'Every chart below is built from what you have recorded across all thirteen modules. Each one says what it shows and how to read it, so the numbers become decisions.'),
-      h('div', { class: 'hero-meta' }, h('div', null, h('b', null, recs.length), h('span', null, 'RECORDS')), h('div', null, h('b', null, active), h('span', null, 'MODULES ACTIVE THIS MONTH')), h('div', null, h('b', null, String(MODULES.reduce((s, m) => s + m.features.length, 0))), h('span', null, 'FEATURES LIVE')))),
+      h('p', null, 'Every chart below is built from what you have recorded across everything you have recorded. Each one says what it shows and how to read it, so the numbers become decisions.'),
+      h('div', { class: 'hero-meta' }, h('div', null, h('b', null, recs.length), h('span', null, 'RECORDS')), h('div', null, h('b', null, dated.filter(r => diffDays(t, parse(r.date)) <= 30 && diffDays(t, parse(r.date)) >= 0).length), h('span', null, 'THIS MONTH')), h('div', null, h('b', null, streak), h('span', null, 'WEEK STREAK')))),
     h('div', { class: 'stack-lg' },
-      h('div', { class: 'grid g4' }, tile('Records this week', week7, 'entries across every module', 'activity'), tile('Weekly streak', streak, streak === 1 ? 'week in a row with a record' : 'weeks in a row with a record', 'flame'), tile('Modules in use', byMod.length, 'of 13 have records', 'grid'), tile('Skills tracked', doms.length, `${doms.reduce((s, d) => s + d.levels.filter(l => l.date).length, 0)} levels reached`, 'rocket')),
+      h('div', { class: 'grid g4' }, tile('Records this week', week7, 'entries across every module', 'activity'), tile('Weekly streak', streak, streak === 1 ? 'week in a row with a record' : 'weeks in a row with a record', 'flame'), tile('Areas with records', byMod.length, 'parts of life captured so far', 'grid'), tile('Skills tracked', doms.length, `${doms.reduce((s, d) => s + d.levels.filter(l => l.date).length, 0)} levels reached`, 'rocket')),
       card('Insights: what the platform notices', 'Plain-language readings of your own numbers, generated from the charts below.', 'Amber items are worth a conversation or a small action this week.', h('div', { class: 'stack-sm' }, ins.map(i => h('div', { class: 'callout ' + i[0] }, icon(i[1], 18), h('div', null, h('b', null, i[2]), h('div', { class: 'small' }, i[3])))))),
       h('div', { class: 'grid g2' },
         card('Activity over 12 weeks', 'How many records were added each week, across all modules.', 'A rising line means the habit of recording is growing. Dips usually line up with holidays or busy weeks.', perWeek.some(Boolean) ? line({ values: perWeek, labels: weeks.map(w => w.slice(5)), max: Math.max(5, ...perWeek), markEvery: 2 }) : empty('No dated records yet.')),
@@ -80,11 +79,6 @@ export function render({ child, data }) {
       h('div', { class: 'grid g2' },
         card('Interest profile', 'The twelve interest domains from the latest Interest Inventory, as rated by the parent.', 'Outer points are strong, repeated, self-directed interests. Compare with the child ratings inside the feature.', inv ? radar({ labels: DOMAINS.map(d => d.name.split(/[ &,]/)[0]), values: DOMAINS.map(d => nf(inv['p_' + d.id]) / 5), size: 330, fill: '#F52390' }) : empty('Complete the Interest Inventory to see this.')),
         card('Goals by life area', `Goals set for ${mk || 'this month'}, grouped by area.`, 'Even coverage is not the aim, but an area with none is a choice worth making on purpose.', goalRows.length ? hbar(goalRows) : empty('Set monthly goals in the Goal Planner.'))),
-      doms.length ? card('Skill ladders', 'How far up each ladder the child has climbed.', 'Full bar means every level reached. Check any that have not moved for three months.', hbar(doms.map(d => [d.name.split(':')[0], Math.round(100 * d.levels.filter(l => l.date).length / d.levels.length)]), 'linear-gradient(90deg,#F52390,#F5781E)', '%', 100)) : null,
-      h('div', { class: 'row between' }, h('h2', { class: 'h2' }, 'Modules')),
-      h('div', { class: 'grid g3' }, MODULES.map(m => h(m.live ? 'a' : 'div', { class: 'card mod-card ' + (m.live ? 'live feat-card' : 'off'), href: m.live ? '#/' + m.id : null },
-        h('div', { class: 'mod-num' }, m.n),
-        h('div', { class: 'grow' }, h('div', { class: 'row between' }, h('h3', { class: 'h3' }, m.name), m.live ? h('span', { class: 'badge gold' }, 'Live') : h('span', { class: 'badge' }, 'Planned')),
-          h('p', { class: 'muted small', style: { marginTop: '6px' } }, m.live ? m.blurb : 'Built next, feature by feature.'),
-          m.live ? h('div', { class: 'tags', style: { marginTop: '10px' } }, m.features.map(f => h('span', { class: 'badge' }, f.name))) : null))))));
+      doms.length ? card('Skill ladders', 'How far up each ladder the child has climbed.', 'Full bar means every level reached. Check any that have not moved for three months.', hbar(doms.map(d => [d.name.split(':')[0], Math.round(100 * d.levels.filter(l => l.date).length / d.levels.length)]), 'linear-gradient(90deg,#F52390,#F5781E)', '%', 100)) : null
+    ));
 }
