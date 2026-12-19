@@ -3,7 +3,7 @@ import { store } from './lib/store.js';
 import { ageOn, today, iso } from './lib/dates.js';
 import { MODULES, findFeature } from './modules/registry.js';
 import { reminders } from './modules/goal-planning/reminders.js';
-import { seedSample, refreshStaleSample } from './data/sample.js';
+import { seedSample, refreshStaleSample, SAMPLE_V } from './data/sample.js';
 
 let ctxState = { feature: null, mod: null, parts: [] };
 const mount = () => document.getElementById('app');
@@ -78,7 +78,7 @@ function updateShell(shell, parts, crumbs) {
           h('a', { href: '#/' + m.id, class: 'mod-head' + (isOpen ? ' open' : '') + (mid === m.id && !fid ? ' active' : ''), onclick: () => { store.state.settings.openModule = m.id; store.save(); } }, h('span', { class: 'num' }, m.n), m.name, icon('chevR', 14, 'chev')),
           isOpen ? h('div', { class: 'sub' }, feats.map(f => h('a', { href: `#/${m.id}/${f.id}`, class: mid === m.id && fid === f.id ? 'active' : '' }, icon(f.icon, 16), f.name))) : null);
       })),
-    h('div', { class: 'side-foot' }, h('button', { class: 'btn ghost sm', style: { color: '#9FB0CA', padding: '0 8px' }, onclick: settingsModal }, icon('download', 15), 'Data & settings'), h('div', { style: { marginTop: '10px' } }, 'A Clanor Group company. ', h('br'), 'Confidential internal build.')));
+    h('div', { class: 'side-foot' }, h('button', { class: 'btn ghost sm', style: { color: '#9FB0CA', padding: '0 8px' }, onclick: settingsModal }, icon('download', 15), 'Data & settings'), h('div', { style: { marginTop: '10px' } }, 'A Clanor Group company. ', h('br'), 'Confidential internal build.', h('br'), `Build ${SAMPLE_V} · ${store.state.children.length} ${store.state.children.length === 1 ? 'child' : 'children'}`)));
 
   const rem = reminders(child.id);
   const an = store.data().annual[today().getFullYear()];
@@ -160,7 +160,7 @@ function settingsModal() {
     h('div', { class: 'row wrap' },
       h('button', { class: 'btn', onclick: () => { const b = new Blob([store.exportJSON()], { type: 'application/json' }); const a = h('a', { href: URL.createObjectURL(b), download: `orchard-backup-${iso(today())}.json` }); a.click(); } }, icon('download', 16), 'Export backup'),
       h('button', { class: 'btn', onclick: () => { const i = h('input', { type: 'file', accept: '.json', onchange: async e => { try { store.importJSON(await e.target.files[0].text()); toast('Backup restored'); render(); } catch (x) { toast('Could not read that file', 'info'); } } }); i.click(); } }, icon('upload', 16), 'Import backup'),
-      h('button', { class: 'btn', onclick: () => { seedSample(); toast('Sample family loaded'); go('goal-planning'); render(); } }, icon('sparkles', 16), 'Load sample family')),
+      h('button', { class: 'btn', onclick: () => { store.reset(); seedSample(); toast('Sample family loaded'); go(''); render(); } }, icon('sparkles', 16), 'Reload sample family')),
     h('div', { class: 'divider' }),
     h('button', { class: 'btn danger', onclick: () => { if (confirm('Erase all data in this browser?')) { store.reset(); render(); } } }, icon('trash', 16), 'Erase all data')),
     actions: [{ label: 'Done' }] });

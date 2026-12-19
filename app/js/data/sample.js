@@ -25,7 +25,7 @@ const pick = a => a[Math.floor(rnd() * a.length)];
 export const SAMPLE_V = 4;
 // Browsers that saved an older demo (one child, no version stamp) get the current four-child family automatically.
 export function refreshStaleSample() {
-  const st = store.state, old = st.children.length === 1 && st.children[0].name === 'Mara Okafor' && st.children[0].parent === 'Ada Okafor';
+  const st = store.state, fam = new Set(FAMILY.map(f => f.first)), old = st.children.length > 0 && st.children.every(c => c.parent === 'Ada Okafor' && fam.has(c.name.split(' ')[0]));
   if (st.children.length && (st.sampleV ? st.sampleV < SAMPLE_V : old)) { store.reset(); seedSample(); return true; }
   return false;
 }
