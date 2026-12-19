@@ -1011,3 +1011,32 @@ html[data-theme="dark"] i[style*="rgb(16, 16, 19)"]{background:#E6E6F0!important
 .brand-mark svg{width:44px;height:44px}
 .brand-name{font-size:23px!important;letter-spacing:.14em!important;font-weight:800}
 .sidebar .brand,.nav-brand{padding-top:4px}
+
+/* ---- Dark theme readability pass: no light-on-light, no dark-on-dark ---- */
+html[data-theme="dark"] .seg button.on,html[data-theme="dark"] .seg a.on,html[data-theme="dark"] .role-seg button.on{background:#2B2B3A!important;color:#F3F3F8!important;box-shadow:none}
+html[data-theme="dark"] .seg.status button.on.gold{background:var(--gold);color:#101013}
+html[data-theme="dark"] .big-ring>div,html[data-theme="dark"] .cellb,html[data-theme="dark"] .flow .node,html[data-theme="dark"] .week-row,html[data-theme="dark"] .mat-heat,html[data-theme="dark"] .chk-btn,html[data-theme="dark"] .cg-c{background:var(--surface-2);color:var(--ink)}
+html[data-theme="dark"] .cellb,html[data-theme="dark"] .chk-btn,html[data-theme="dark"] .cg-c{border-color:var(--grey-line)}
+html[data-theme="dark"] .alert-col.green,html[data-theme="dark"] .sess.st-done{background:var(--green-bg);border-color:var(--green-line);color:var(--ink)}
+html[data-theme="dark"] .badge.green,html[data-theme="dark"] .select.st-done{background-color:var(--green-bg);color:#5BE3AE}
+html[data-theme="dark"] .select.st-blocked{background-color:#3A3A4A;color:#fff}
+html[data-theme="dark"] .word-big,html[data-theme="dark"] .feat-card .go{color:var(--ink)}
+html[data-theme="dark"] .btn.primary,html[data-theme="dark"] .pill-btn.on,html[data-theme="dark"] .badge.navy{background:linear-gradient(135deg,#F5781E,#F52390);border-color:transparent;color:#fff}
+html[data-theme="dark"] .btn.primary:hover{background:linear-gradient(135deg,#FF8A35,#FF3AA0);border-color:transparent}
+html[data-theme="dark"] .ph-4,html[data-theme="dark"] .ph-w{background:#4A4A5E}
+html[data-theme="dark"] .trend.flat,html[data-theme="dark"] .sv.green{color:#5BE3AE}
+html[data-theme="dark"] svg text[fill="#101013"]{fill:#F3F3F8}
+html[data-theme="dark"] svg :not(text)[fill="#101013"]{fill:#D9D9E6}
+html[data-theme="dark"] svg [stroke="#101013"]{stroke:#D9D9E6}
+html[data-theme="dark"] [style*="background: rgb(16, 16, 19)"],html[data-theme="dark"] [style*="background-color: rgb(16, 16, 19)"]{background-color:#4A4A5E!important;color:#fff}
+html[data-theme="dark"] [style^="color: rgb(16, 16, 19)"],html[data-theme="dark"] [style*="; color: rgb(16, 16, 19)"]{color:#F3F3F8!important}
+html[data-theme="dark"] [style*="border-color: rgb(16, 16, 19)"],html[data-theme="dark"] [style*="border: 1px solid rgb(16, 16, 19)"]{border-color:#D9D9E6!important}
+html[data-theme="dark"] [style*="background: rgb(255, 255, 255)"],html[data-theme="dark"] [style*="background-color: rgb(255, 255, 255)"],html[data-theme="dark"] [style*="background: white"]{background:var(--surface-2)!important;color:var(--ink)}
+html[data-theme="dark"] .i-dark,html[data-theme="dark"] .sidebar .badge{color:inherit}
+html[data-theme="dark"] .goal-side{background:rgba(255,255,255,.03);border-left-color:var(--line)}
+html[data-theme="dark"] .cellb.we{background:#20202B}
+html[data-theme="dark"] .crayon,html[data-theme="dark"] .letter{background:linear-gradient(135deg,rgba(245,120,30,.12),rgba(245,35,144,.12));border-color:var(--line);color:var(--ink)}
+html[data-theme="dark"] .textarea,html[data-theme="dark"] .input,html[data-theme="dark"] .select{background-color:var(--surface-2);color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] .seg button.on{background:#383850!important}
+html[data-theme="dark"] .habit-hero{color:var(--ink)}
+html[data-theme="dark"] .habit-hero,html[data-theme="dark"] [style*="rgb(255, 243, 233)"]{background:linear-gradient(135deg,rgba(245,120,30,.14),rgba(245,35,144,.14))!important;border-color:var(--line);color:var(--ink)}
