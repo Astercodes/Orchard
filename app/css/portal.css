@@ -886,3 +886,7 @@ a.gt-row.lv-green::before{background:#12945A}a.gt-row.lv-amber::before{backgroun
 /* Brand: the landing-page mark, unframed */
 .brand-mark{background:none!important;box-shadow:none!important;animation:none!important;width:34px;height:34px;border-radius:0}
 .brand-name{letter-spacing:.18em;font-family:var(--display,inherit);font-weight:800}
+
+.avatar.photo{background-size:cover;background-position:center 20%;color:transparent;border:2px solid rgba(255,255,255,.85)}
+.avatar.xl{width:84px;height:84px;font-size:28px;border:3px solid #fff;box-shadow:0 10px 30px -8px rgba(16,16,19,.45)}
+.child-switch .avatar{width:42px;height:42px}

@@ -1,4 +1,4 @@
-import { h, svg, $, $$, icon, modal, toast, drawer, field, selectEl, uid, initials } from './lib/dom.js';
+import { h, svg, childAvatar, $, $$, icon, modal, toast, drawer, field, selectEl, uid, initials } from './lib/dom.js';
 import { store } from './lib/store.js';
 import { ageOn, today, iso } from './lib/dates.js';
 import { MODULES, findFeature } from './modules/registry.js';
@@ -65,7 +65,7 @@ function updateShell(shell, parts, crumbs) {
   const age = ageOn(child.dob);
   sb.replaceChildren(
     h('a', { class: 'brand', href: '#/' }, h('div', { class: 'brand-mark' }, logoMark()), h('div', null, h('div', { class: 'brand-name' }, 'ORCHARD'))),
-    h('button', { class: 'child-switch', onclick: childModal }, h('div', { class: 'avatar' }, initials(child.name)), h('div', { class: 'grow' }, h('div', { class: 'cs-name' }, child.name), h('div', { class: 'cs-meta' }, age != null ? `Age ${age}` : 'Child', store.state.children.length > 1 ? ` · ${store.state.children.length} children` : '')), icon('chevD', 16)),
+    h('button', { class: 'child-switch', onclick: childModal }, childAvatar(child), h('div', { class: 'grow' }, h('div', { class: 'cs-name' }, child.name), h('div', { class: 'cs-meta' }, age != null ? `Age ${age}` : 'Child', store.state.children.length > 1 ? ` · ${store.state.children.length} children` : '')), icon('chevD', 16)),
     h('nav', { class: 'nav' },
       h('div', { class: 'nav-label' }, 'Platform'),
       h('a', { href: '#/', class: !mid ? 'active' : '' }, icon('home', 17), 'Dashboard'),
@@ -143,7 +143,7 @@ function childModal() {
   const s = store.state;
   const close = modal({ title: 'Children', wide: false, body: h('div', { class: 'stack' },
     s.children.map(c => h('button', { class: 'btn', style: { justifyContent: 'flex-start', height: '56px', width: '100%' }, onclick: () => { store.setActive(c.id); close(); render(); } },
-      h('div', { class: 'avatar' }, initials(c.name)), h('div', { style: { textAlign: 'left' } }, h('div', null, c.name), h('div', { class: 'muted tiny' }, ageOn(c.dob) != null ? `Age ${ageOn(c.dob)}` : '')), c.id === s.activeChildId ? h('span', { class: 'badge green', style: { marginLeft: 'auto' } }, 'Active') : null)),
+      childAvatar(c), h('div', { style: { textAlign: 'left' } }, h('div', null, c.name), h('div', { class: 'muted tiny' }, ageOn(c.dob) != null ? `Age ${ageOn(c.dob)}` : '')), c.id === s.activeChildId ? h('span', { class: 'badge green', style: { marginLeft: 'auto' } }, 'Active') : null)),
     h('button', { class: 'btn gold', onclick: () => { close(); addChildModal(); } }, icon('plus', 16), 'Add a child')) });
 }
 function addChildModal(first) {
