@@ -25,7 +25,7 @@ function list(ctx, a) {
   return h('div', null, pageHead({ eyebrow: 'Academic Command Center · School Project Planner', title: 'School Project Planner', sub: 'Teaches children to plan, track and finish any school project, from the brief to submission, in four phases.', actions: [h('a', { class: 'btn gold', href: '#/academic/projects/new' }, icon('plus', 16), 'New project')] }),
     ps.length ? h('div', { class: 'grid g2' }, ps.map(p => { const s = projectStats(p);
       return h('a', { class: 'card feat-card', href: `#/academic/projects/${p.id}` }, h('div', { class: 'row between' }, h('span', { class: 'badge gold' }, p.subject), h('span', { class: 'badge ' + (s.days < 0 ? 'red' : s.days <= 7 ? 'amber' : '') }, s.days < 0 ? 'Past due' : `${s.days} days left`)), h('h3', { class: 'h2' }, p.title), h('div', { class: 'progress' }, h('i', { style: { width: s.pct + '%' } })), h('div', { class: 'tiny muted' }, `${s.done} of ${s.total} tasks done${s.overdue ? ` · ${s.overdue} overdue` : ''}${s.blocked ? ` · ${s.blocked} blocked` : ''}`), h('div', { class: 'go' }, 'Open', icon('arrowR', 15))); }))
-      : h('div', { class: 'card' }, emptyState('layers', 'No projects yet', 'Enter the brief and the deadline. ORCHARD splits the work into Research, Planning, Execution and Review, with starter tasks for each.', h('a', { class: 'btn gold', href: '#/academic/projects/new' }, icon('plus', 16), 'Start a project'))));
+      : h('div', { class: 'card' }, emptyState('layers', 'No projects yet', 'Enter the brief and the deadline. ORCHARDS splits the work into Research, Planning, Execution and Review, with starter tasks for each.', h('a', { class: 'btn gold', href: '#/academic/projects/new' }, icon('plus', 16), 'Start a project'))));
 }
 
 function newPage(ctx, a) {

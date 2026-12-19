@@ -1,4 +1,4 @@
-// Canonical 10 life areas (from the ORCHARD Platform Reference, Section 03).
+// Canonical 10 life areas (from the ORCHARDS Platform Reference, Section 03).
 // NOTE: the source workbooks vary slightly (Health/Habits/Talent). Edit this one list to change them everywhere.
 export const AREAS = [
   { id: 'academics', name: 'Academics', color: '#F5781E', icon: 'book', blurb: 'School performance, grades, study habits, homework discipline, reading level and subject mastery.' },

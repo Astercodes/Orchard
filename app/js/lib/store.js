@@ -37,7 +37,7 @@ export const store = {
   },
   setActive(id) { store.commit(s => { s.activeChildId = id; }); },
   exportJSON() { return JSON.stringify(state, null, 2); },
-  importJSON(txt) { const o = JSON.parse(txt); if (!o || !o.children) throw new Error('Not an ORCHARD export'); state = o; adapter.save(state); subs.forEach(f => f()); },
+  importJSON(txt) { const o = JSON.parse(txt); if (!o || !o.children) throw new Error('Not an ORCHARDS export'); state = o; adapter.save(state); subs.forEach(f => f()); },
   reset() { adapter.clear(); state = blank(); subs.forEach(f => f()); },
   replace(s) { state = s; adapter.save(state); subs.forEach(f => f()); },
 };

@@ -1,4 +1,4 @@
-// Dashboard chart primitives: dependency-free SVG/HTML, ORCHARD palette only (orange, pink and their tints, plus ink).
+// Dashboard chart primitives: dependency-free SVG/HTML, ORCHARDS palette only (orange, pink and their tints, plus ink).
 import { h, svg } from './dom.js';
 export const PAL = ['#F5781E', '#F52390', '#101013', '#FFB27A', '#FF8FC4', '#F74C5E', '#8A8F9C', '#F9A25B'];
 const tx = (x, y, t, o = {}) => svg('text', { x, y, 'font-size': o.size || 10.5, fill: o.fill || '#667085', 'text-anchor': o.anchor || 'middle', 'font-weight': o.weight || 500 }, t);
