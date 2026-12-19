@@ -890,3 +890,12 @@ a.gt-row.lv-green::before{background:#12945A}a.gt-row.lv-amber::before{backgroun
 .avatar.photo{background-size:cover;background-position:center 20%;color:transparent;border:2px solid rgba(255,255,255,.85)}
 .avatar.xl{width:84px;height:84px;font-size:28px;border:3px solid #fff;box-shadow:0 10px 30px -8px rgba(16,16,19,.45)}
 .child-switch .avatar{width:42px;height:42px}
+
+/* Collapsible categories: one open at a time, spreading out vertically */
+.nav .mod-head{cursor:pointer;user-select:none}
+.nav .sub-wrap{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .38s cubic-bezier(.2,.8,.2,1),opacity .3s}
+.nav .mod-block.open .sub-wrap{grid-template-rows:1fr;opacity:1}
+.nav .sub-wrap>.sub{overflow:hidden;min-height:0;margin-bottom:0}
+.nav .mod-block.open .sub-wrap>.sub{margin:2px 0 6px 21px}
+.nav .mod-block .sub a{transform:translateY(-6px);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.nav .mod-block.open .sub a{transform:none}

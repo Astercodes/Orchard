@@ -61,7 +61,7 @@ const logoMark = (s = 30) => svg('svg', { viewBox: '0 0 40 40', width: s, height
 function updateShell(shell, parts, crumbs) {
   const child = store.child(), role = store.state.settings.role, [mid, fid] = parts;
   const sb = $('#sidebar', shell);
-  const open = store.state.settings.openModule;
+  const stg = store.state.settings; if (mid && stg.navMod !== mid) { stg.openModule = mid; stg.navMod = mid; } else if (!mid) stg.navMod = null;
   const age = ageOn(child.dob);
   sb.replaceChildren(
     h('a', { class: 'brand', href: '#/' }, h('div', { class: 'brand-mark' }, logoMark()), h('div', null, h('div', { class: 'brand-name' }, 'ORCHARD'))),
@@ -72,11 +72,19 @@ function updateShell(shell, parts, crumbs) {
       h('div', { class: 'nav-label' }, 'Modules'),
       MODULES.map(m => {
         if (!m.live) return h('div', { class: 'nav-item locked' }, h('span', { class: 'num' }, m.n), h('span', { style: { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } }, m.name), h('span', { class: 'tag' }, 'Soon'));
-        const isOpen = open === m.id || mid === m.id;
+        const isOpen = store.state.settings.openModule === m.id;
         const feats = role === 'child' ? m.features.filter(f => f.childOk) : m.features;
-        return h('div', null,
-          h('a', { href: '#/' + m.id, class: 'mod-head' + (isOpen ? ' open' : '') + (mid === m.id && !fid ? ' active' : ''), onclick: () => { store.state.settings.openModule = m.id; store.save(); } }, h('span', { class: 'num' }, m.n), m.name, icon('chevR', 14, 'chev')),
-          isOpen ? h('div', { class: 'sub' }, feats.map(f => h('a', { href: `#/${m.id}/${f.id}`, class: mid === m.id && fid === f.id ? 'active' : '' }, icon(f.icon, 16), f.name))) : null);
+        const block = h('div', { class: 'mod-block' + (isOpen ? ' open' : '') });
+        const head = h('a', { role: 'button', tabindex: 0, class: 'mod-head' + (isOpen ? ' open' : '') + (mid === m.id && !fid ? ' active' : ''), onclick: () => {
+          const was = block.classList.contains('open'), nav = block.closest('.nav');
+          nav.querySelectorAll('.mod-block.open').forEach(b => { b.classList.remove('open'); b.firstChild.classList.remove('open'); });
+          if (!was) { block.classList.add('open'); head.classList.add('open'); }
+          store.state.settings.openModule = was ? null : m.id; store.save();
+        }, onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); head.click(); } } }, h('span', { class: 'num' }, m.n), m.name, icon('chevR', 14, 'chev'));
+        block.append(head, h('div', { class: 'sub-wrap' }, h('div', { class: 'sub' },
+          h('a', { href: '#/' + m.id, class: mid === m.id && !fid ? 'active' : '' }, icon('grid', 16), 'Module overview'),
+          feats.map(f => h('a', { href: `#/${m.id}/${f.id}`, class: mid === m.id && fid === f.id ? 'active' : '' }, icon(f.icon, 16), f.name)))));
+        return block;
       })),
     h('div', { class: 'side-foot' }, h('button', { class: 'btn ghost sm', style: { color: '#9FB0CA', padding: '0 8px' }, onclick: settingsModal }, icon('download', 15), 'Data & settings'), h('div', { style: { marginTop: '10px' } }, 'A Clanor Group company. ', h('br'), 'Confidential internal build.', h('br'), `Build ${SAMPLE_V} · ${store.state.children.length} ${store.state.children.length === 1 ? 'child' : 'children'}`)));
 
