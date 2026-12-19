@@ -1040,3 +1040,5 @@ html[data-theme="dark"] .textarea,html[data-theme="dark"] .input,html[data-theme
 html[data-theme="dark"] .seg button.on{background:#383850!important}
 html[data-theme="dark"] .habit-hero{color:var(--ink)}
 html[data-theme="dark"] .habit-hero,html[data-theme="dark"] [style*="rgb(255, 243, 233)"]{background:linear-gradient(135deg,rgba(245,120,30,.14),rgba(245,35,144,.14))!important;border-color:var(--line);color:var(--ink)}
+html[data-theme="dark"] .badge[style*="rgb(34, 34, 34)"]{color:var(--ink)!important}
+html[data-theme="dark"] [style*="background: rgb(17, 17, 20)"],html[data-theme="dark"] [style*="background-color: rgb(17, 17, 20)"],html[data-theme="dark"] [style*="rgb(17, 17, 20)"]{background-color:#4A4A5E!important;color:#fff}
