@@ -34,7 +34,7 @@ export async function render({ keepScroll = false } = {}) {
     crumbs = [h('span', { class: 'hide-m' }, 'Portal'), icon('chevR', 14), h('b', null, M.name)];
   } else {
     const mod = await import('./modules/overview.js');
-    main = mod.render({ child, role, go: nav });
+    main = mod.render({ child, role, data: store.data(), go: nav });
   }
   const f = ctxState.focus; // preserve focus
   const sy = keepScroll ? window.scrollY : 0;
@@ -67,7 +67,7 @@ function updateShell(shell, parts, crumbs) {
     h('button', { class: 'child-switch', onclick: childModal }, h('div', { class: 'avatar' }, initials(child.name)), h('div', { class: 'grow' }, h('div', { class: 'cs-name' }, child.name), h('div', { class: 'cs-meta' }, age != null ? `Age ${age}` : 'Child', store.state.children.length > 1 ? ` · ${store.state.children.length} children` : '')), icon('chevD', 16)),
     h('nav', { class: 'nav' },
       h('div', { class: 'nav-label' }, 'Platform'),
-      h('a', { href: '#/', class: !mid ? 'active' : '' }, icon('home', 17), 'Overview'),
+      h('a', { href: '#/', class: !mid ? 'active' : '' }, icon('home', 17), 'Dashboard'),
       h('div', { class: 'nav-label' }, 'Modules'),
       MODULES.map(m => {
         if (!m.live) return h('div', { class: 'nav-item locked' }, h('span', { class: 'num' }, m.n), h('span', { style: { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } }, m.name), h('span', { class: 'tag' }, 'Soon'));
@@ -113,7 +113,7 @@ function bell(rem) {
 }
 
 function palette() {
-  const items = [{ t: 'Portal overview', s: 'Platform', href: '#/', ic: 'home' }];
+  const items = [{ t: 'Dashboard', s: 'Platform', href: '#/', ic: 'home' }];
   MODULES.filter(m => m.live).forEach(m => { items.push({ t: m.name, s: 'Module ' + m.n, href: '#/' + m.id, ic: 'layers' }); m.features.forEach(f => items.push({ t: f.name, s: m.name, href: `#/${m.id}/${f.id}`, ic: f.icon })); });
   items.push(
     { t: 'Annual vision', s: 'Annual Goal Planner', href: '#/goal-planning/annual/vision', ic: 'target' },
