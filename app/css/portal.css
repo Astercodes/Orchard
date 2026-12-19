@@ -882,3 +882,7 @@ a.gt-row.lv-green::before{background:#12945A}a.gt-row.lv-amber::before{backgroun
 
 /* MODULE 7: NUTRITION & GROWTH */
 .flip{transform:scaleX(-1)}
+
+/* Brand: the landing-page mark, unframed */
+.brand-mark{background:none!important;box-shadow:none!important;animation:none!important;width:34px;height:34px;border-radius:0}
+.brand-name{letter-spacing:.18em;font-family:var(--display,inherit);font-weight:800}
