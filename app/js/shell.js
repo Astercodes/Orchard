@@ -34,7 +34,7 @@ export async function render({ keepScroll = false } = {}) {
     crumbs = [h('span', { class: 'hide-m' }, 'Portal'), icon('chevR', 14), h('b', null, M.name)];
   } else {
     const mod = await import('./modules/overview.js');
-    main = mod.render({ child, role, data: store.data(), go: nav });
+    main = mod.render({ child, role, data: store.data(), go: nav, store, rerender: () => render({ keepScroll: true }) });
   }
   const f = ctxState.focus; // preserve focus
   const sy = keepScroll ? window.scrollY : 0;

@@ -166,6 +166,7 @@ const assert = (c, m) => { if (!c) { console.log('FAIL:', m); process.exitCode =
   assert(await p.locator('text=Achieve and advance').count() >= 1, 'ladder template adds');
   await p.goto(base); await p.waitForTimeout(600);
   assert(await p.locator('text=Life-area balance').count() >= 1 && await p.locator('text=What it shows:').count() >= 6, 'dashboard charts explained');
+  for (let i = 1; i <= 13; i++) { await p.goto(base + '#/'); await p.waitForTimeout(250); await p.locator('.pill-btn').nth(i).click(); await p.waitForTimeout(250); assert(await p.locator('.card.pad.stack').count() >= 3 && await p.locator('text=could not be drawn').count() === 0, 'dashboard tab ' + i + ' draws charts'); }
   await p.goto(base + '#/social/peer/bank'); await p.waitForTimeout(400); await p.locator('.enrich-row button.btn.sm').first().click(); await p.waitForTimeout(600);
   assert(await p.locator('.j-row').count() >= 1, 'peer scenario journals');
   await p.goto(base + '#/social/confidence/rate'); await p.waitForTimeout(400); await p.locator('select').nth(1).selectOption('7'); await p.waitForTimeout(400);
