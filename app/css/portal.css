@@ -929,3 +929,9 @@ a.gt-row.lv-green::before{background:#12945A}a.gt-row.lv-amber::before{backgroun
 /* No eyebrow labels inside hero banners */
 .hero .eyebrow{display:none!important}
 .page-head .eyebrow{display:none!important}
+
+/* Pure white workspace */
+:root{--canvas:#FFFFFF}
+html,body,.shell,.main,.content{background:#FFFFFF}
+body::before,body::after{display:none!important}
+.topbar{background:rgba(255,255,255,.92)}
