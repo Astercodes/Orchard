@@ -101,8 +101,20 @@ export const MODULES = [
       { id: 'supps', name: 'Vitamins & Supplements', icon: 'pill', color: '#101013', tags: ['Daily log','Stock','Cost'], blurb: 'Daily supplement log, stock and reorder alerts, annual cost and how the child responded.', loader: () => import('./nutrition/j-supps.js') },
     ],
   },
+  {
+    id: 'social', n: 8, name: 'Social Life & Friendship', live: true, blurb: 'Friendships, confidence, collaboration, leadership, peer pressure and the social skills that carry a child through life.',
+    hub: () => import('./social/hub.js'),
+    features: [
+      { id: 'circle', name: 'Friendship Circle Map', icon: 'heart', color: '#F52390', childOk: true, tags: ['4 rings','Annual redraw','Red flags'], blurb: 'A map of who is in a child\'s social world, how close and how healthy, redrawn every year.', loader: () => import('./social/j-circle.js') },
+      { id: 'skills', name: 'Social Skills Goal Tracker', icon: 'target', color: '#F5781E', tags: ['41 skills','Up to 3 at a time','Coaching'], blurb: 'Pick up to three social skills, practise deliberately, review monthly and graduate them.', loader: () => import('./social/j-skills.js') },
+      { id: 'confidence', name: 'Social Confidence Level Chart', icon: 'activity', color: '#F74C5E', tags: ['8 contexts','Child vs parent','Quarterly'], blurb: 'Rate confidence across eight social contexts each quarter and watch where child and parent differ.', loader: () => import('./social/j-confidence.js') },
+      { id: 'peer', name: 'Peer Pressure Journal', icon: 'shield', color: '#F52390', childOk: true, tags: ['40 scenarios','Scripts','Ages 7-18'], blurb: 'Pre-think difficult scenarios, write the exact words and notice the gap between what you should and would do.', loader: () => import('./social/j-peer.js') },
+      { id: 'group', name: 'Group Project Collaboration Log', icon: 'users', color: '#F5781E', childOk: true, tags: ['Per project','Self-rating','Application notes'], blurb: 'Reflect on every group project: roles, conflict, support and an honest collaboration rating.', loader: () => import('./social/j-group.js') },
+      { id: 'leadership', name: 'Leadership Activity Log', icon: 'flag', color: '#101013', childOk: true, tags: ['Roles','Decision diary','Mentoring'], blurb: 'Every leadership role, decision and mentoring session, with style ratings and an application export.', loader: () => import('./social/j-leadership.js') },
+    ],
+  },
   ...[
-    'Social Life & Friendship', 'Character & Values OS', 'Financial Literacy & Future Planning OS', 'Memory & Legacy Vault', 'Parent-Child Review System',
-  ].map((name, i) => ({ id: 'm' + (i + 8), n: i + 8, name, live: false, features: [] })),
+    'Character & Values OS', 'Financial Literacy & Future Planning OS', 'Memory & Legacy Vault', 'Parent-Child Review System',
+  ].map((name, i) => ({ id: 'm' + (i + 9), n: i + 9, name, live: false, features: [] })),
 ];
 export const findFeature = (mid, fid) => { const m = MODULES.find(x => x.id === mid); return m && { module: m, feature: m.features.find(f => f.id === fid) }; };
