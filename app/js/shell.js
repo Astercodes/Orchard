@@ -13,6 +13,7 @@ export const go = nav;
 function parseHash() { return (location.hash.replace(/^#\/?/, '') || '').split('/').filter(Boolean); }
 
 export async function render({ keepScroll = false } = {}) {
+  applyTheme(store.state.settings.theme || 'light');
   const app = mount(); app.classList.remove('boot');
   refreshStaleSample();
   if (!store.hasChildren()) { app.replaceChildren(onboarding()); return; }
@@ -71,7 +72,7 @@ function updateShell(shell, parts, crumbs) {
       h('a', { href: '#/', class: !mid ? 'active' : '' }, icon('home', 17), 'Dashboard'),
       h('div', { class: 'nav-label' }, 'Modules'),
       MODULES.map(m => {
-        if (!m.live) return h('div', { class: 'nav-item locked' }, h('span', { class: 'num' }, m.n), h('span', { style: { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } }, m.name), h('span', { class: 'tag' }, 'Soon'));
+        if (!m.live) return h('div', { class: 'nav-item locked' }, h('span', { class: 'num ico' }, icon(MOD_ICON[m.id] || 'grid', 16)), h('span', { style: { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } }, m.name), h('span', { class: 'tag' }, 'Soon'));
         const isOpen = store.state.settings.openModule === m.id;
         const feats = role === 'child' ? m.features.filter(f => f.childOk) : m.features;
         const block = h('div', { class: 'mod-block' + (isOpen ? ' open' : '') });
@@ -80,7 +81,7 @@ function updateShell(shell, parts, crumbs) {
           nav.querySelectorAll('.mod-block.open').forEach(b => { b.classList.remove('open'); b.firstChild.classList.remove('open'); });
           if (!was) { block.classList.add('open'); head.classList.add('open'); }
           store.state.settings.openModule = was ? null : m.id; store.save();
-        }, onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); head.click(); } } }, h('span', { class: 'num' }, m.n), m.name, icon('chevR', 14, 'chev'));
+        }, onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); head.click(); } } }, h('span', { class: 'num ico' }, icon(MOD_ICON[m.id] || 'grid', 16)), m.name, icon('chevR', 14, 'chev'));
         block.append(head, h('div', { class: 'sub-wrap' }, h('div', { class: 'sub' },
           h('a', { href: '#/' + m.id, class: mid === m.id && !fid ? 'active' : '' }, icon('grid', 16), 'Module overview'),
           feats.map(f => h('a', { href: `#/${m.id}/${f.id}`, class: mid === m.id && fid === f.id ? 'active' : '' }, icon(f.icon, 16), f.name)))));
@@ -101,7 +102,16 @@ function updateShell(shell, parts, crumbs) {
     h('div', { class: 'role-seg', title: 'Switch between parent and child view' },
       h('button', { class: role === 'parent' ? 'on' : '', onclick: () => setRole('parent') }, icon('user', 14), 'Parent'),
       h('button', { class: role === 'child' ? 'on' : '', onclick: () => setRole('child') }, icon('sparkles', 14), child.name.split(' ')[0])),
+    themeBtn(),
     bell(rem)].filter(Boolean));
+}
+const MOD_ICON = { 'goal-planning': 'target', academic: 'book', learning: 'bulb', cognitive: 'brain', routine: 'clock', health: 'stethoscope', nutrition: 'leaf', social: 'users', character: 'heart', finance: 'coins', memory: 'mail', review: 'rotate', talents: 'medal' };
+const SUN = 'M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4';
+function applyTheme(t) { document.documentElement.setAttribute('data-theme', t); }
+function themeBtn() {
+  const dark = (store.state.settings.theme || 'light') === 'dark';
+  const ic = dark ? (() => { const s = icon('moon', 18); s.replaceChildren(); s.innerHTML = `<path d="${SUN}"/>`; return s; })() : icon('moon', 18);
+  return h('button', { class: 'icon-btn theme-btn', title: dark ? 'Switch to light mode' : 'Switch to dark mode', 'aria-label': 'Toggle dark mode', onclick: () => { const n = dark ? 'light' : 'dark'; store.state.settings.theme = n; store.save(); applyTheme(n); render({ keepScroll: true }); } }, ic);
 }
 function setRole(r) { store.commit(s => { s.settings.role = r; }); const target = '#/goal-planning/habits'; if (r === 'child' && location.hash !== target) nav('goal-planning/habits'); else render(); }
 

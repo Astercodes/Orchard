@@ -27,7 +27,7 @@ export function columns({ labels, series, w = 520, h: ht = 230, max, unit = '', 
   labels.forEach((l, i) => { let acc = 0;
     series.forEach((ser, j) => { const v = +ser.values[i] || 0, bh = v / m * ih, x = stacked ? pad.l + gw * i + (gw - bw) / 2 : pad.l + gw * i + (gw - bw * series.length) / 2 + bw * j, y = pad.t + ih - bh - (stacked ? acc / m * ih : 0);
       if (v) { s.append(svg('rect', { x, y, width: Math.max(2, bw - 2), height: Math.max(0, bh), rx: 5, fill: ser.color || PAL[j % PAL.length] }, svg('title', {}, `${ser.name || ''} ${l}: ${v}${unit}`))); if (!stacked && series.length < 3 && n < 14) s.append(tx(x + (bw - 2) / 2, y - 4, fmtN(v), { size: 9.5, weight: 700, fill: '#344054' })); } acc += v; });
-    s.append(tx(pad.l + gw * i + gw / 2, ht - 14, String(l).length > 9 ? String(l).slice(0, 8) + '…' : l, { size: 10, weight: 600, fill: '#344054' })); });
+    if (i % Math.ceil(n / 8) === 0) s.append(tx(pad.l + gw * i + gw / 2, ht - 14, String(l).length > 9 ? String(l).slice(0, 8) + '…' : l, { size: 10, weight: 600, fill: '#344054' })); });
   return h('div', { class: 'stack-sm' }, s, series.length > 1 || series[0].name ? legend(series.map((x, j) => [x.name || '', x.color || PAL[j % PAL.length]])) : null);
 }
 
