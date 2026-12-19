@@ -879,3 +879,6 @@ a.gt-row.lv-green::before{background:#12945A}a.gt-row.lv-amber::before{backgroun
 .ladder{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .rung{padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
 .sig{font-family:var(--serif);font-style:italic;font-size:22px;color:var(--ink-2)}
+
+/* MODULE 7: NUTRITION & GROWTH */
+.flip{transform:scaleX(-1)}

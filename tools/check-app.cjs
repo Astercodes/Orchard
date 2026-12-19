@@ -108,6 +108,13 @@ const assert = (c, m) => { if (!c) { console.log('FAIL:', m); process.exitCode =
   await p.goto(base + '#/health/allergy/reactions'); await p.waitForTimeout(400);
   const nh = await p.locator('.j-row').count(); await p.fill('.card input[type=text] >> nth=0', 'Egg (cake)'); await p.click('text=Save entry'); await p.waitForTimeout(500);
   assert(await p.locator('.j-row').count() === nh + 1, 'allergy reaction saves');
+  for (const r of ['hub','growth','growth/measurements','growth/visits','growth/charts','growth/flags','growth/profile','growth/cadence','food','food/log','food/allergens','food/reactions','food/texture','food/clinic','food/rule','food/stages','intolerance','intolerance/allergens','intolerance/reactions','intolerance/safe','intolerance/school','intolerance/plan','intolerance/sync','lunchbox','lunchbox/rotation','lunchbox/favourites','lunchbox/plan','lunchbox/season','meals','meals/batch','meals/shopping','meals/plan','recipes','recipes/recipes','recipes/rejected','recipes/finder','recipes/favs','supps','supps/active','supps/stock','supps/costs','supps/response','supps/today','supps/ref']) {
+    await p.goto(base + '#/nutrition' + (r === 'hub' ? '' : '/' + r)); await p.waitForTimeout(300);
+    assert(await p.locator('h1').count() >= 1, 'nutrition/' + r + ' renders');
+  }
+  await p.goto(base + '#/nutrition/food/reactions'); await p.waitForTimeout(400);
+  const nn = await p.locator('.j-row').count(); await p.fill('.card input[type=text] >> nth=0', 'Kiwi'); await p.click('text=Save entry'); await p.waitForTimeout(500);
+  assert(await p.locator('.j-row').count() === nn + 1, 'food reaction saves');
   await p.goto(base + '#/learning/vocab/words'); await p.waitForTimeout(400);
   const nw = await p.locator('.j-row').count(); await p.fill('.card input >> nth=0', 'Zephyr'); await p.click('text=Save entry'); await p.waitForTimeout(500);
   assert(await p.locator('.j-row').count() === nw + 1, 'journal entry saves');

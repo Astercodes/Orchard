@@ -6,6 +6,7 @@ import { stat, sectionCard, featureLayout } from '../goal-planning/common.js';
 import { cog, MOD } from '../cognitive/model.js';
 import { rou } from '../routine/model.js';
 import { hea } from '../health/model.js';
+import { nut } from '../nutrition/model.js';
 import { learn, GENRES, mean, r1, yearOf } from './model.js';
 import { DEBATE_TOPICS, GK_PLANNER, GK_QUESTIONS } from './starters.js';
 
@@ -93,7 +94,7 @@ const drafts = {};
 
 export function make(key) { return ctx => renderJournal(ctx, key); }
 function renderJournal(ctx, key) {
-  const cfg = CFG[key], mod = MOD[cfg.mod || 'learning'], l = cfg.mod === 'cognitive' ? cog(ctx.data) : cfg.mod === 'routine' ? rou(ctx.data) : cfg.mod === 'health' ? hea(ctx.data) : learn(ctx.data), J = l.journals || (l.journals = {}), X = J[key] || (J[key] = { cols: {} }); Object.keys(cfg.cols).forEach(c => { if (!X.cols[c]) X.cols[c] = cfg.cols[c].seed ? cfg.cols[c].seed() : []; });
+  const cfg = CFG[key], mod = MOD[cfg.mod || 'learning'], l = cfg.mod === 'cognitive' ? cog(ctx.data) : cfg.mod === 'routine' ? rou(ctx.data) : cfg.mod === 'health' ? hea(ctx.data) : cfg.mod === 'nutrition' ? nut(ctx.data) : learn(ctx.data), J = l.journals || (l.journals = {}), X = J[key] || (J[key] = { cols: {} }); Object.keys(cfg.cols).forEach(c => { if (!X.cols[c]) X.cols[c] = cfg.cols[c].seed ? cfg.cols[c].seed() : []; });
   const [sec = 'overview', sub] = ctx.parts, save = () => { ctx.store.save(); ctx.rerender(); }, colIds = Object.keys(cfg.cols), views = cfg.views || {};
   const steps = [{ id: 'overview', label: 'Overview', group: 'Overview' }, ...colIds.map((c, i) => ({ id: c, label: cfg.cols[c].label, group: i === 0 ? 'The record' : null, badge: X.cols[c].length || null })), ...Object.entries(views).map(([id, v], i) => ({ id, label: v.label, group: i === 0 ? 'Practice' : null }))];
   const cur = steps.some(s => s.id === sec) ? sec : 'overview';
