@@ -1,7 +1,8 @@
 import { h, svg, childAvatar, $, $$, icon, modal, toast, drawer, field, selectEl, uid, initials } from './lib/dom.js';
 import { store } from './lib/store.js';
 import { ageOn, today, iso } from './lib/dates.js';
-import { MODULES, findFeature } from './modules/registry.js';
+import { mergeDuplicates } from './lib/migrate.js';
+import { MODULES, findFeature, MOVED } from './modules/registry.js';
 import { progress as startProgress } from './modules/start.js';
 import { buildIndex, search as searchRecords } from './lib/search.js';
 import { photoDataUrl, exportFiles, importFiles } from './lib/files.js';
@@ -18,7 +19,7 @@ function parseHash() { return (location.hash.replace(/^#\/?/, '') || '').split('
 export async function render({ keepScroll = false } = {}) {
   applyTheme(store.state.settings.theme || 'light');
   const app = mount(); app.classList.remove('boot');
-  refreshStaleSample();
+  refreshStaleSample(); mergeDuplicates(store);
   if (!store.hasChildren()) { app.replaceChildren(onboarding()); return; }
   const parts = parseHash(), role = store.state.settings.role;
   let [mid, fid, ...rest] = parts;
@@ -31,6 +32,8 @@ export async function render({ keepScroll = false } = {}) {
     const mod = await import(PAGES[mid][0]);
     main = mod.render({ child, data: store.data(), role, parts: [fid, ...rest].filter(Boolean), go: nav, rerender: () => render({ keepScroll: true }), store });
     crumbs = [h('span', { class: 'hide-m' }, 'ORCHARDS'), icon('chevR', 14), h('b', null, PAGES[mid][1])];
+  } else if (M && fid && MOVED[mid + '/' + fid]) {
+    nav(MOVED[mid + '/' + fid]); return;
   } else if (M && fid) {
     const f = findFeature(mid, fid);
     if (!f || !f.feature) { nav(mid); return; }

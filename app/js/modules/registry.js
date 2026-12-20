@@ -20,7 +20,6 @@ export const MODULES = [
       { id: 'exams', name: 'Exam Prep Calendar', icon: 'hourglass', color: '#F5781E', tags: ['Per exam', 'Backwards plan', '6 weeks'], blurb: 'Enter the exam date and subjects; ORCHARDS builds the day-by-day revision plan and tracks confidence.', loader: () => import('./academic/exams.js') },
       { id: 'meetings', name: 'Parent-Teacher Notes', icon: 'message', color: '#F52390', tags: ['Per meeting', 'Advocacy', 'Timeline'], blurb: 'Prepare questions, rate eight dimensions, record targets and actions, and flag concerns until resolved.', loader: () => import('./academic/meetings.js') },
       { id: 'projects', name: 'School Project Planner', icon: 'layers', color: '#111114', childOk: true, tags: ['Per project', '4 phases', 'Timeline'], blurb: 'Research, plan, execute and review any school project, with materials, team roles and a Gantt timeline.', loader: () => import('./academic/projects.js') },
-      { id: 'vault', name: 'Photos & Documents', icon: 'paperclip', color: '#F52390', tags: ['School reports','Exam results','Scans'], blurb: 'Keep school reports, certificates and project photos next to the grades they explain.', loader: () => import('./academic/vault.js') },
     ],
     hub: () => import('./academic/hub.js'),
   },
@@ -28,11 +27,8 @@ export const MODULES = [
     id: 'learning', n: 3, name: 'Knowledge & Learning OS', live: true, blurb: 'Intellectual life beyond the curriculum: interests, reading, enrichment, mentors and performance.',
     hub: () => import('./learning/hub.js'),
     features: [
-      { id: 'interest', name: 'Interest Inventory', icon: 'compass', color: '#F52390', tags: ['Annual', '12 domains', 'Ages 5–18'], blurb: 'Map what your child is drawn to across 12 domains, age-adapted, then watch the pattern year on year.', loader: () => import('./learning/interest.js') },
       { id: 'reading', name: 'Annual Reading Tracker', icon: 'book', color: '#F5781E', childOk: true, tags: ['Ongoing', 'Genres', 'Literacy record'], blurb: 'Every book with rating and takeaway, a live dashboard, genre spread and a year-in-reading summary.', loader: () => import('./learning/reading.js') },
       { id: 'enrichment', name: 'Enrichment Tracker', icon: 'sparkles', color: '#F74C5E', childOk: true, tags: ['Ongoing', '10 categories', 'Portfolio'], blurb: 'Courses, museums, clubs, experiments and competitions, with skills tags and an annual portfolio.', loader: () => import('./learning/enrichment.js') },
-      { id: 'mentors', name: 'Mentor & Coach Log', icon: 'users', color: '#F52390', tags: ['Ongoing', 'Profiles', 'Session notes'], blurb: 'A card for every mentor who shaped your child, with session notes, quality ratings and a legacy sentence.', loader: () => import('./learning/mentors.js') },
-      { id: 'performance', name: 'Competition & Performance Record', icon: 'trophy', color: '#F5781E', tags: ['Per event', 'Emotional journal', 'Patterns'], blurb: 'Results plus the full story: preparation, mindset, reflection, personal bests and preparation-versus-result patterns.', loader: () => import('./learning/performance.js') },
       { id: 'book', name: 'Book Summary Journal', icon: 'edit', color: '#F74C5E', childOk: true, tags: ['Per book', '8 prompts', 'Ages 7–18'], blurb: 'Eight prompts after every book, from what it was about to the question it leaves you with.', loader: () => import('./learning/j-book.js') },
       { id: 'week', name: 'What I Learned This Week', icon: 'calendar', color: '#F5781E', childOk: true, tags: ['Weekly', '5 prompts', 'Metacognition'], blurb: 'Every Sunday, five prompts, five minutes: what I learned, what I still wonder, what I want next.', loader: () => import('./learning/j-week.js') },
       { id: 'vocab', name: 'Vocabulary Builder', icon: 'book', color: '#F52390', childOk: true, tags: ['Ongoing', 'Mastery levels', 'Review'], blurb: 'A personal dictionary: words in the child\'s own definitions, mastery levels and spaced review cards.', loader: () => import('./learning/j-vocab.js') },
@@ -43,9 +39,6 @@ export const MODULES = [
       { id: 'gk', name: 'General Knowledge Quiz Planner', icon: 'bulb', color: '#F5781E', childOk: true, tags: ['Monthly', 'Question bank', 'Scores'], blurb: 'A monthly plan, a growing question bank, scored quizzes and a log of the gaps that need work.', loader: () => import('./learning/j-gk.js') },
       { id: 'readlevel', name: 'Reading Level Progression Log', icon: 'rocket', color: '#F5781E', childOk: true, tags: ['10 stages', 'Fluency', 'Milestones'], blurb: 'Where the child is on the ladder from pre-reading to complex literature, with levels, words per minute and reading milestones.', loader: () => import('./learning/j-readlevel.js') },
       { id: 'style', name: 'Learning Style Assessment', icon: 'compass', color: '#F74C5E', childOk: true, tags: ['VARK', '10 questions', 'Every 1–2 years'], blurb: 'A ten-question VARK profile, the environment that suits the child and study methods for each learning style.', loader: () => import('./learning/j-style.js') },
-      { id: 'awards', name: 'Academic Awards Journal', icon: 'medal', color: '#F52390', childOk: true, tags: ['Per award', 'Yearbook', 'Vault'], blurb: 'Every award with the work behind it and a parent note written to be read at twenty-five.', loader: () => import('./learning/j-awards.js') },
-      { id: 'showcase', name: 'Talent Showcase Planner', icon: 'flag', color: '#101013', tags: ['Per performance', '12 weeks', '7 sheets'], blurb: 'A 12-week countdown, prep log, material heat map, mental preparation, equipment list and debrief.', loader: () => import('./learning/showcase.js') },
-      { id: 'vault', name: 'Photos & Documents', icon: 'paperclip', color: '#F52390', tags: ['Certificates','Awards','Evidence'], blurb: 'Certificates, awards and evidence of learning, ready to open or download.', loader: () => import('./learning/vault.js') },
     ],
   },
   {
@@ -88,7 +81,6 @@ export const MODULES = [
       { id: 'meds', name: 'Prescription & Medication Log', icon: 'pill', color: '#F52390', tags: ['Refills','Side effects','Interactions'], blurb: 'Current and past medicines, side effects, what worked, refills so you never run out, and interactions to flag.', loader: () => import('./health/j-meds.js') },
       { id: 'specialist', name: 'Specialist Visit Notes', icon: 'message', color: '#F5781E', tags: ['Per visit','Actions','Referrals'], blurb: 'Structured notes for every appointment with actions, referrals, follow-ups and questions for next time.', loader: () => import('./health/j-specialist.js') },
       { id: 'contacts', name: 'Insurance & Provider Contacts', icon: 'phone', color: '#101013', tags: ['Wallet card','Insurance','Emergency'], blurb: 'Every provider, policy and emergency contact, with a printable wallet-size emergency card.', loader: () => import('./health/j-contacts.js') },
-      { id: 'vault', name: 'Photos & Documents', icon: 'paperclip', color: '#F52390', tags: ['Prescriptions','Clinic letters','Insurance'], blurb: 'Prescriptions, clinic letters, test results and insurance cards, kept with the health record.', loader: () => import('./health/vault.js') },
       { id: 'sleep', name: 'Sleep Tracker', icon: 'clock', color: '#F5781E', tags: ['Nightly', 'Quality', 'Age guide'], blurb: 'Hours, quality and screens before bed, checked against the recommended range for the childs age.', loader: () => import('./health/j-sleep.js') },
       { id: 'fitness', name: 'Fitness & Sport Log', icon: 'activity', color: '#F52390', tags: ['Per session', 'Weekly minutes', 'Goals'], blurb: 'Every session of movement, weekly minutes against the 60-a-day guide, and the goals that matter.', loader: () => import('./health/j-fitness.js') },
       { id: 'motor', name: 'Motor Skills Milestones', icon: 'rocket', color: '#F74C5E', tags: ['Ages 0 to 9', 'Gross and fine motor', 'Typical ages'], blurb: 'Walking to swimming: the big and small movement skills with typical ages and a gentle flag when one runs late.', loader: () => import('./health/j-motor.js') },
@@ -102,7 +94,6 @@ export const MODULES = [
     features: [
       { id: 'growth', name: 'Growth Percentile Chart', icon: 'activity', color: '#F52390', tags: ['WHO bands','Birth to 18','Flags'], blurb: 'Height, weight and head circumference plotted against reference bands, with trend flags and expected adult height.', loader: () => import('./nutrition/j-growth.js') },
       { id: 'food', name: 'Food Introduction Log', icon: 'leaf', color: '#F5781E', tags: ['Top 14 allergens','3-day rule','Textures'], blurb: 'Every new food, the three-day allergen watch, texture milestones and dietitian notes.', loader: () => import('./nutrition/j-food.js') },
-      { id: 'intolerance', name: 'Allergy & Intolerance Tracker', icon: 'alert', color: '#F74C5E', tags: ['Avoid list','Safe foods','School plan'], blurb: 'Allergens and intolerances, reactions, safe foods, a printable healthcare plan and Health Vault sync.', loader: () => import('./nutrition/j-intolerance.js') },
       { id: 'lunchbox', name: 'Lunchbox Planner', icon: 'gift', color: '#F52390', tags: ['Weekly','Variety','Seasonal'], blurb: 'Plan the school lunchbox, rotate variety, record what was eaten and use what is in season.', loader: () => import('./nutrition/j-lunchbox.js') },
       { id: 'meals', name: 'Weekly Meal Planner', icon: 'calendar', color: '#F5781E', tags: ['5 age bands','Batch cook','Shopping list'], blurb: 'Every meal and snack for the week by age band, batch cooking and a shopping list.', loader: () => import('./nutrition/j-meals.js') },
       { id: 'recipes', name: 'Family Recipe Database', icon: 'book', color: '#F74C5E', tags: ['Ratings','Ingredient finder','Tried & rejected'], blurb: 'The recipes the family loves, tagged and rated, plus the failures you will not repeat.', loader: () => import('./nutrition/j-recipes.js') },
@@ -144,7 +135,6 @@ export const MODULES = [
       { id: 'fund', name: 'College & Future Fund Planner', icon: 'trophy', color: '#101013', tags: ['Parent only', 'Calculators', 'Growth projections'], blurb: 'Long-horizon planning for the fund behind a child\'s future, with contribution calculators and growth projections.', loader: () => import('./finance/j-fund.js') },
       { id: 'invest', name: 'Investing Concepts Journal', icon: 'activity', color: '#F5781E', childOk: true, tags: ['12 concepts', '3 levels', 'Ages 10-18'], blurb: 'One investing idea a month: research, exercise, reflection, vocabulary and a question for a parent.', loader: () => import('./finance/j-invest.js') },
       { id: 'wants', name: 'Wants vs Needs Worksheet', icon: 'compass', color: '#F52390', childOk: true, tags: ['Ages 5-16', 'Grey areas', 'Spending audit'], blurb: 'Classify, justify and debate, then audit what spending says about values.', loader: () => import('./finance/j-wants.js') },
-      { id: 'career', name: 'Future Career Exploration Worksheet', icon: 'flag', color: '#F74C5E', childOk: true, tags: ['Annual', 'Income reality', 'Year-on-year'], blurb: 'An annual worksheet linking interests, values and real salaries to possible futures.', loader: () => import('./finance/j-career.js') },
     ],
   },
   {
@@ -154,7 +144,6 @@ export const MODULES = [
       { id: 'favourites', name: 'Favourite Things at Every Age', icon: 'star', color: '#F5781E', childOk: true, tags: ['Ages 2 to 18','20 answers a year','Compare'], blurb: 'One page a year with twenty small answers and the one thing that surprised you. Compare any favourite across the years.', loader: () => import('./memory/j-favourites.js') },
       { id: 'milestones', name: 'Milestone Letters from Parent', icon: 'mail', color: '#F52390', tags: ['25 milestones','Five parts','Sealed until the day'], blurb: 'Write within 48 hours of the moment, seal it and give it on the right day. Parent only until delivery.', loader: () => import('./memory/j-milestones.js') },
       { id: 'legacy', name: 'Legacy Letter', icon: 'pen', color: '#F74C5E', tags: ['Eleven sections','Evidence log','Parent only'], blurb: 'The final output of the system: an honest, evidence-based letter written before the 18th birthday and read last.', loader: () => import('./memory/j-legacy.js') },
-      { id: 'vault', name: 'Photos & Documents', icon: 'paperclip', color: '#F52390', tags: ['Drawings','Photos','Letters'], blurb: 'Drawings, photos and letters worth keeping for good.', loader: () => import('./memory/vault.js') },
     ],
   },
   {
@@ -201,3 +190,11 @@ export const MODULES = [
   },
 ];
 export const findFeature = (mid, fid) => { const m = MODULES.find(x => x.id === mid); return m && { module: m, feature: m.features.find(f => f.id === fid) }; };
+
+// Features that used to live in more than one category. Old links land on the single surviving home.
+export const MOVED = {
+  'academic/vault': 'documents', 'learning/vault': 'documents', 'health/vault': 'documents', 'memory/vault': 'documents',
+  'learning/interest': 'talents/inventory', 'learning/mentors': 'talents/coaches', 'learning/performance': 'talents/performances',
+  'learning/showcase': 'talents/showcase', 'learning/awards': 'talents/wall',
+  'nutrition/intolerance': 'health/allergy', 'finance/career': 'lifestages/pathways',
+};
