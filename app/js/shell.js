@@ -27,7 +27,7 @@ export async function render({ keepScroll = false } = {}) {
   const child = store.child();
   const M = MODULES.find(x => x.id === mid && x.live);
   if (mid === 'family') { store.state.settings.dashView = 'all'; store.save(); nav(''); return; }
-  const PAGES = { documents: ['./modules/documents.js', 'Documents'], reports: ['./modules/reports.js', 'Reports & printing'], family: ['./modules/family.js', 'Whole family'], start: ['./modules/start.js', 'Getting started'] };
+  const PAGES = { documents: ['./modules/documents.js', 'Documents'], photos: ['./modules/photos.js', 'Photos'], reports: ['./modules/reports.js', 'Reports & printing'], family: ['./modules/family.js', 'Whole family'], start: ['./modules/start.js', 'Getting started'] };
   if (PAGES[mid]) {
     const mod = await import(PAGES[mid][0]);
     main = mod.render({ child, data: store.data(), role, parts: [fid, ...rest].filter(Boolean), go: nav, rerender: () => render({ keepScroll: true }), store });
@@ -94,6 +94,7 @@ function updateShell(shell, parts, crumbs) {
       h('a', { href: '#/', class: !mid ? 'active' : '' }, icon('home', 17), 'Dashboard'),
       role === 'child' ? null : h('a', { href: '#/start', class: mid === 'start' ? 'active' : '' }, icon('flag', 17), 'Getting started', (() => { const pr = startProgress(store, child); return pr.done < pr.steps.length ? h('span', { class: 'tag' }, `${pr.done}/${pr.steps.length}`) : null; })()),
       role === 'child' ? null : h('a', { href: '#/documents', class: mid === 'documents' ? 'active' : '' }, icon('folder', 17), 'Documents'),
+      h('a', { href: '#/photos', class: mid === 'photos' ? 'active' : '' }, icon('camera', 17), 'Photos'),
       role === 'child' ? null : h('a', { href: '#/reports/annual', class: mid === 'reports' ? 'active' : '' }, icon('printer', 17), 'Reports & printing'),
       h('div', { class: 'nav-label' }, 'Modules'),
       MODULES.map(m => {
@@ -158,7 +159,7 @@ function bell(rem) {
 function palette() {
   const items = [{ t: 'Dashboard', s: 'Platform', href: '#/', ic: 'home' }];
   MODULES.filter(m => m.live).forEach(m => { items.push({ t: m.name, s: 'Module ' + m.n, href: '#/' + m.id, ic: 'layers' }); m.features.forEach(f => items.push({ t: f.name, s: m.name, href: `#/${m.id}/${f.id}`, ic: f.icon })); });
-  items.push({ t: 'Getting started: suggested first steps', s: 'Platform', href: '#/start', ic: 'flag' }, { t: 'Whole family dashboard', s: 'Platform', href: '#/family', ic: 'users' }, { t: 'Documents & photos', s: 'Platform', href: '#/documents', ic: 'folder' }, { t: 'Annual report (print or PDF)', s: 'Reports & printing', href: '#/reports/annual', ic: 'printer' }, { t: 'Summary for a teacher or doctor', s: 'Reports & printing', href: '#/reports/share', ic: 'share' }, { t: 'Printable health card', s: 'Reports & printing', href: '#/reports/card', ic: 'idcard' });
+  items.push({ t: 'Getting started: suggested first steps', s: 'Platform', href: '#/start', ic: 'flag' }, { t: 'Whole family dashboard', s: 'Platform', href: '#/family', ic: 'users' }, { t: 'Documents & photos', s: 'Platform', href: '#/documents', ic: 'folder' }, { t: 'Photos: every picture, grouped', s: 'Platform', href: '#/photos', ic: 'camera' }, { t: 'Annual report (print or PDF)', s: 'Reports & printing', href: '#/reports/annual', ic: 'printer' }, { t: 'Summary for a teacher or doctor', s: 'Reports & printing', href: '#/reports/share', ic: 'share' }, { t: 'Printable health card', s: 'Reports & printing', href: '#/reports/card', ic: 'idcard' });
   items.push(
     { t: 'Annual vision', s: 'Annual Goal Planner', href: '#/goal-planning/annual/vision', ic: 'target' },
     { t: "Child's wishes", s: 'Annual Goal Planner', href: '#/goal-planning/annual/wishes', ic: 'message' },
