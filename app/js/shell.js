@@ -2,7 +2,7 @@ import { h, svg, childAvatar, $, $$, icon, modal, toast, drawer, field, selectEl
 import { store } from './lib/store.js';
 import { ageOn, today, iso } from './lib/dates.js';
 import { MODULES, findFeature } from './modules/registry.js';
-import { photoDataUrl } from './lib/files.js';
+import { photoDataUrl, exportFiles, importFiles } from './lib/files.js';
 import { reminders } from './modules/goal-planning/reminders.js';
 import { seedSample, refreshStaleSample, SAMPLE_V } from './data/sample.js';
 
@@ -198,10 +198,10 @@ function addChildModal(first) {
 }
 function settingsModal() {
   modal({ title: 'Data & settings', body: h('div', { class: 'stack' },
-    h('p', { class: 'muted' }, 'Everything is saved in this browser. Export a backup any time, or import one to move devices. A cloud account layer plugs in at the storage adapter.'),
+    h('p', { class: 'muted' }, 'Everything is saved in this browser. Export a backup any time, attached photos and documents included, or import one to move devices. A cloud account layer plugs in at the storage adapter.'),
     h('div', { class: 'row wrap' },
-      h('button', { class: 'btn', onclick: () => { const b = new Blob([store.exportJSON()], { type: 'application/json' }); const a = h('a', { href: URL.createObjectURL(b), download: `orchard-backup-${iso(today())}.json` }); a.click(); } }, icon('download', 16), 'Export backup'),
-      h('button', { class: 'btn', onclick: () => { const i = h('input', { type: 'file', accept: '.json', onchange: async e => { try { store.importJSON(await e.target.files[0].text()); toast('Backup restored'); render(); } catch (x) { toast('Could not read that file', 'info'); } } }); i.click(); } }, icon('upload', 16), 'Import backup'),
+      h('button', { class: 'btn', onclick: async () => { let files = {}; try { files = await exportFiles(); } catch { /* no files stored */ } const o = JSON.parse(store.exportJSON()); if (Object.keys(files).length) o._files = files; const b = new Blob([JSON.stringify(o)], { type: 'application/json' }); const a = h('a', { href: URL.createObjectURL(b), download: `orchard-backup-${iso(today())}.json` }); a.click(); toast(Object.keys(files).length ? `Backup saved with ${Object.keys(files).length} attached file${Object.keys(files).length === 1 ? '' : 's'}` : 'Backup saved'); } }, icon('download', 16), 'Export backup'),
+      h('button', { class: 'btn', onclick: () => { const i = h('input', { type: 'file', accept: '.json', onchange: async e => { try { const o = JSON.parse(await e.target.files[0].text()), n = o._files ? await importFiles(o._files) : 0; delete o._files; store.importJSON(JSON.stringify(o)); toast(n ? `Backup restored with ${n} attached file${n === 1 ? '' : 's'}` : 'Backup restored'); render(); } catch (x) { toast('Could not read that file', 'info'); } } }); i.click(); } }, icon('upload', 16), 'Import backup'),
       h('button', { class: 'btn', onclick: () => { store.reset(); seedSample(); toast('Sample family loaded'); go(''); render(); } }, icon('sparkles', 16), 'Reload sample family')),
     h('div', { class: 'divider' }),
     h('button', { class: 'btn danger', onclick: () => { if (confirm('Erase all data in this browser?')) { store.reset(); render(); } } }, icon('trash', 16), 'Erase all data')),

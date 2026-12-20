@@ -72,3 +72,14 @@ export function attachWidget(obj, { onChange } = {}) {
   };
   draw(); return wrap;
 }
+
+// Backup support: every stored file, as base64, so an export restores attachments as well as records.
+const toB64 = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = rej; r.readAsDataURL(blob); });
+const fromB64 = (b64, type) => { const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Blob([u], { type }); };
+export async function exportFiles() {
+  const db = await open(), out = {};
+  const keys = await new Promise((res, rej) => { const q = db.transaction(ST).objectStore(ST).getAllKeys(); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+  for (const id of keys) { const b = await getBlob(id); if (b) out[id] = { type: b.type, data: await toB64(b) }; }
+  return out;
+}
+export async function importFiles(map) { for (const [id, f] of Object.entries(map || {})) await putBlob(id, fromB64(f.data, f.type)); return Object.keys(map || {}).length; }
