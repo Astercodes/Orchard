@@ -21,7 +21,13 @@ export function personalise(d, p) {
   }
   R('Secondary School Entrance Exam', p.exam); R('Preparing for the move to secondary school', `Settling into ${p.year}`); R('Year 5', p.year); R('Riverside Primary', p.school);
   R('Guitar', p.inst); R('guitar', p.inst.toLowerCase()); R('Ms Ruiz', p.mentor); R('Matilda', p.book);
-  return JSON.parse(s);
+  const o = JSON.parse(s), a = o.academic;
+  if (a && Array.isArray(a.entries)) {
+    const hash = str => [...str].reduce((t, c) => (t * 31 + c.charCodeAt(0)) >>> 0, p.seed || 1);
+    if (p.first === 'Temi') { a.entries = []; a.exams = []; a.meetings = []; if (a.homework) a.homework.weeks = {}; if (a.projects) a.projects = []; }   // age 5: no formal grades yet
+    else a.entries.forEach(e => { if (e.max > 0 && typeof e.marks === 'number') { const j = (hash(String(e.subject)) % 15) - 7; e.marks = Math.max(Math.round(e.max * .35), Math.min(e.max, Math.round(e.marks * (p.mk || 1) + j * e.max / 100))); } });
+  }
+  return o;
 }
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
