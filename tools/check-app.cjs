@@ -173,6 +173,8 @@ const assert = (c, m) => { if (!c) { console.log('FAIL:', m); process.exitCode =
   assert(await p.locator('.vault-card').count() >= 1, 'document upload saves');
   await p.goto(base + '#/health/meds/history'); await p.waitForTimeout(400);
   assert(await p.locator('.attach').count() >= 1, 'journal entries offer attachments');
+  for (const r of ['start/tour', 'start/guide', 'start/guide/baby', 'start/guide/pre', 'start/guide/early', 'start/guide/middle', 'start/guide/teen', 'start/guide/late', 'start/guide/adult']) { await p.goto(base + '#/' + r); await p.waitForTimeout(350); assert(await p.locator('h1').count() >= 1, r + ' renders'); }
+  await p.goto(base + '#/start/guide/teen'); await p.waitForTimeout(400); assert(await p.locator('.g-beat').count() >= 4 && await p.locator('.g-tut .g-demo').count() >= 3 && await p.locator('.g-hero .g-art').count() === 1, 'stage guide shows case study, tutorial and animation');
   for (const r of ['family', 'start']) { await p.goto(base + '#/' + r); await p.waitForTimeout(400); assert(await p.locator('h1').count() >= 1, r + ' renders'); }
   await p.goto(base + '#/family'); await p.waitForTimeout(500); { const tg = await p.locator('.dash-toggle').count(); assert(tg === 0 ? await p.locator('h1').count() >= 1 : await p.locator('.fam-card').count() >= 1, 'family insights sit on the dashboard toggle'); }
   await p.goto(base + '#/talents/ladders/domains'); await p.waitForTimeout(400); await p.click('text=Use template'); await p.waitForTimeout(500);
