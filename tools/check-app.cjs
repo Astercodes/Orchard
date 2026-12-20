@@ -164,7 +164,7 @@ const assert = (c, m) => { if (!c) { console.log('FAIL:', m); process.exitCode =
   assert(await p.locator('.j-row').count() >= 1, 'activity saves');
   await p.keyboard.press('Control+k'); await p.waitForTimeout(1500); await p.keyboard.type('chess'); await p.waitForTimeout(500);
   assert(await p.locator('.palette .res a').count()   >= 1, 'search finds written records'); await p.keyboard.press('Escape');
-  for (const r of ['documents','reports/annual','reports/share','reports/card','academic/vault','health/vault','memory/vault','learning/vault']) {
+  for (const r of ['documents','reports/annual','reports/share','reports/card','academic/vault','health/vault','memory/vault','learning/vault','lifestages','lifestages/early','lifestages/teen','lifestages/digital','lifestages/driving','lifestages/jobs','lifestages/uni','lifestages/pathways','lifestages/idvault','lifestages/travel','lifestages/infocard','lifestages/handover','health/sleep','health/fitness','health/motor','health/posture','health/senses']) {
     await p.goto(base + '#/' + r); await p.waitForTimeout(350);
     assert(await p.locator('h1').count() >= 1, r + ' renders');
   }

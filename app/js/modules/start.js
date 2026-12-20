@@ -12,6 +12,8 @@ export const STAGES = [
     ['nutrition', 'growth', 'Log height and weight', 'Start the growth chart now; the trend matters more than any one number.'],
     ['nutrition', 'food', 'Keep a food introduction log', 'Note new foods and reactions as you go.'],
     ['routine', 'routine', 'Build a simple daily routine', 'Predictable mornings and bedtimes calm everyone.'],
+    ['lifestages', 'early', 'Track developmental milestones', 'Walking, talking, potty training and the 2-year check.'],
+    ['lifestages', 'infocard', 'Make the child info card', 'A one-page card for a sitter, nursery or school.'],
     ['memory', 'milestones', 'Write a first milestone letter', 'Short and honest. They will treasure it.'],
     ['memory', 'favourites', 'Capture favourite things', 'Foods, songs and phrases change fast; write them down.']] },
   { max: 7, name: 'Early school years', ages: '5 to 7', blurb: 'Habits and curiosity take root. Start with routines, reading and kindness.', steps: [
@@ -36,6 +38,8 @@ export const STAGES = [
     ['finance', 'savings', 'Set a savings goal', 'Something they actually want.'],
     ['health', 'contacts', 'Save the health contacts', 'GP, school nurse and emergency numbers.']] },
   { max: 14, name: 'Early teens', ages: '12 to 14', blurb: 'Independence grows and pressure rises. Focus on study systems, confidence and honest conversation.', steps: [
+    ['lifestages', 'digital', 'Set a family online agreement', 'Devices, accounts and house rules, agreed together.'],
+    ['lifestages', 'teen', 'Open the puberty and adolescence guide', 'Calm, honest guidance for both parent and child.'],
     ['goal-planning', 'annual', 'Write the annual vision', 'A word for the year and a goal per life area.'],
     ['goal-planning', 'sprint', 'Plan a 90-day sprint', 'Go deep on one to three areas.'],
     ['academic', 'grades', 'Track every subject', 'Thresholds and alerts catch a slide early.'],
@@ -47,6 +51,9 @@ export const STAGES = [
     ['talents', 'ladders', 'Chart a skill progression', 'Levels toward something they care about.'],
     ['review', 'monthly', 'Do the first monthly review', 'Ten minutes, side by side.']] },
   { max: 99, name: 'Mid to late teens', ages: '15 to 18', blurb: 'The runway to adulthood: exams, money, work and independence. The teen should lead; you coach.', steps: [
+    ['lifestages', 'uni', 'Plan university applications', 'Deadlines, personal statement and offers.'],
+    ['lifestages', 'driving', 'Plan learning to drive', 'Provisional licence, lessons and tests.'],
+    ['lifestages', 'idvault', 'Record ID documents', 'Passport and ID expiry dates, with reminders.'],
     ['goal-planning', 'annual', 'Write the annual vision together', 'Teens set their own direction.'],
     ['goal-planning', 'milestone', 'Plan backwards to the big date', 'Exams, applications or a move.'],
     ['academic', 'exams', 'Build the exam prep calendar', 'Backwards from the exam date.'],

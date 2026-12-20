@@ -1,5 +1,6 @@
 // Config-driven learning journals: Book Summary, Debate Topics, Documentary Log, Podcast & Audiobook, Vocabulary, Topic Deep-Dive, What I Learned This Week, GK Quiz.
 import { tal } from '../talents/model.js';
+import { life } from '../lifestages/model.js';
 import { h, icon, pageHead, bindText, callout, emptyState, field, selectEl, toast, confirmBox, uid, pct } from '../../lib/dom.js';
 import { line, bars } from '../../lib/charts.js';
 import { attachWidget, delBlob } from '../../lib/files.js';
@@ -101,7 +102,7 @@ const drafts = {};
 
 export function make(key) { return ctx => renderJournal(ctx, key); }
 function renderJournal(ctx, key) {
-  const cfg = CFG[key], mod = MOD[cfg.mod || 'learning'], l = cfg.mod === 'cognitive' ? cog(ctx.data) : cfg.mod === 'routine' ? rou(ctx.data) : cfg.mod === 'health' ? hea(ctx.data) : cfg.mod === 'nutrition' ? nut(ctx.data) : cfg.mod === 'social' ? soc(ctx.data) : cfg.mod === 'character' ? chr(ctx.data) : cfg.mod === 'finance' ? fin(ctx.data) : cfg.mod === 'memory' ? mem(ctx.data) : cfg.mod === 'review' ? rev(ctx.data) : cfg.mod === 'talents' ? tal(ctx.data) : learn(ctx.data), J = l.journals || (l.journals = {}), X = J[key] || (J[key] = { cols: {} }); Object.keys(cfg.cols).forEach(c => { if (!X.cols[c]) X.cols[c] = cfg.cols[c].seed ? cfg.cols[c].seed() : []; });
+  const cfg = CFG[key], mod = MOD[cfg.mod || 'learning'], l = cfg.mod === 'cognitive' ? cog(ctx.data) : cfg.mod === 'routine' ? rou(ctx.data) : cfg.mod === 'health' ? hea(ctx.data) : cfg.mod === 'nutrition' ? nut(ctx.data) : cfg.mod === 'social' ? soc(ctx.data) : cfg.mod === 'character' ? chr(ctx.data) : cfg.mod === 'finance' ? fin(ctx.data) : cfg.mod === 'memory' ? mem(ctx.data) : cfg.mod === 'review' ? rev(ctx.data) : cfg.mod === 'talents' ? tal(ctx.data) : cfg.mod === 'lifestages' ? life(ctx.data) : learn(ctx.data), J = l.journals || (l.journals = {}), X = J[key] || (J[key] = { cols: {} }); Object.keys(cfg.cols).forEach(c => { if (!X.cols[c]) X.cols[c] = cfg.cols[c].seed ? cfg.cols[c].seed() : []; });
   const [sec = 'overview', sub] = ctx.parts, save = () => { ctx.store.save(); ctx.rerender(); }, colIds = Object.keys(cfg.cols), views = cfg.views || {};
   const vis = o => !o || o === ctx.role, vCols = colIds.filter(c => vis(cfg.cols[c].only)), vViews = Object.entries(views).filter(([, v]) => vis(v.only)), steps = [{ id: 'overview', label: 'Overview', group: 'Overview' }, ...vCols.map((c, i) => ({ id: c, label: cfg.cols[c].label, group: i === 0 ? 'The record' : null, badge: X.cols[c].length || null })), ...vViews.map(([id, v], i) => ({ id, label: v.label, group: i === 0 ? 'Practice' : null }))];
   const cur = steps.some(s => s.id === sec) ? sec : 'overview';
