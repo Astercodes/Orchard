@@ -162,6 +162,14 @@ const assert = (c, m) => { if (!c) { console.log('FAIL:', m); process.exitCode =
   }
   await p.goto(base + '#/talents/activities/log'); await p.waitForTimeout(400); await p.fill('.card input[type=text] >> nth=0', 'Chess club'); await p.click('text=Save entry'); await p.waitForTimeout(500);
   assert(await p.locator('.j-row').count() >= 1, 'activity saves');
+  for (const r of ['documents','reports/annual','reports/share','reports/card','academic/vault','health/vault','memory/vault','learning/vault']) {
+    await p.goto(base + '#/' + r); await p.waitForTimeout(350);
+    assert(await p.locator('h1').count() >= 1, r + ' renders');
+  }
+  await p.goto(base + '#/documents'); await p.waitForTimeout(400); await p.setInputFiles('input[type=file]', require('path').join(__dirname, '..', 'assets', 'mark.svg')); await p.waitForTimeout(700);
+  assert(await p.locator('.vault-card').count() >= 1, 'document upload saves');
+  await p.goto(base + '#/health/meds/history'); await p.waitForTimeout(400);
+  assert(await p.locator('.attach').count() >= 1, 'journal entries offer attachments');
   await p.goto(base + '#/talents/ladders/domains'); await p.waitForTimeout(400); await p.click('text=Use template'); await p.waitForTimeout(500);
   assert(await p.locator('text=Achieve and advance').count() >= 1, 'ladder template adds');
   await p.goto(base); await p.waitForTimeout(600);

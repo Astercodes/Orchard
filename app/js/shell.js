@@ -2,6 +2,7 @@ import { h, svg, childAvatar, $, $$, icon, modal, toast, drawer, field, selectEl
 import { store } from './lib/store.js';
 import { ageOn, today, iso } from './lib/dates.js';
 import { MODULES, findFeature } from './modules/registry.js';
+import { photoDataUrl } from './lib/files.js';
 import { reminders } from './modules/goal-planning/reminders.js';
 import { seedSample, refreshStaleSample, SAMPLE_V } from './data/sample.js';
 
@@ -22,7 +23,11 @@ export async function render({ keepScroll = false } = {}) {
   let main, crumbs = [h('b', null, 'Dashboard')];
   const child = store.child();
   const M = MODULES.find(x => x.id === mid && x.live);
-  if (M && fid) {
+  if (mid === 'documents' || mid === 'reports') {
+    const mod = await import(mid === 'documents' ? './modules/documents.js' : './modules/reports.js');
+    main = mod.render({ child, data: store.data(), role, parts: [fid, ...rest].filter(Boolean), go: nav, rerender: () => render({ keepScroll: true }), store });
+    crumbs = [h('span', { class: 'hide-m' }, 'ORCHARDS'), icon('chevR', 14), h('b', null, mid === 'documents' ? 'Documents' : 'Reports & printing')];
+  } else if (M && fid) {
     const f = findFeature(mid, fid);
     if (!f || !f.feature) { nav(mid); return; }
     if (role === 'child' && !f.feature.childOk) { nav(M.features.find(x => x.childOk) ? `${mid}/${M.features.find(x => x.childOk).id}` : 'goal-planning/habits'); return; }
@@ -70,6 +75,8 @@ function updateShell(shell, parts, crumbs) {
     h('nav', { class: 'nav' },
       h('div', { class: 'nav-label' }, 'Platform'),
       h('a', { href: '#/', class: !mid ? 'active' : '' }, icon('home', 17), 'Dashboard'),
+      role === 'child' ? null : h('a', { href: '#/documents', class: mid === 'documents' ? 'active' : '' }, icon('folder', 17), 'Documents'),
+      role === 'child' ? null : h('a', { href: '#/reports/annual', class: mid === 'reports' ? 'active' : '' }, icon('printer', 17), 'Reports & printing'),
       h('div', { class: 'nav-label' }, 'Modules'),
       MODULES.map(m => {
         if (!m.live) return h('div', { class: 'nav-item locked' }, h('span', { class: 'num ico' }, icon(MOD_ICON[m.id] || 'grid', 16)), h('span', { style: { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } }, m.name), h('span', { class: 'tag' }, 'Soon'));
@@ -133,6 +140,7 @@ function bell(rem) {
 function palette() {
   const items = [{ t: 'Dashboard', s: 'Platform', href: '#/', ic: 'home' }];
   MODULES.filter(m => m.live).forEach(m => { items.push({ t: m.name, s: 'Module ' + m.n, href: '#/' + m.id, ic: 'layers' }); m.features.forEach(f => items.push({ t: f.name, s: m.name, href: `#/${m.id}/${f.id}`, ic: f.icon })); });
+  items.push({ t: 'Documents & photos', s: 'Platform', href: '#/documents', ic: 'folder' }, { t: 'Annual report (print or PDF)', s: 'Reports & printing', href: '#/reports/annual', ic: 'printer' }, { t: 'Summary for a teacher or doctor', s: 'Reports & printing', href: '#/reports/share', ic: 'share' }, { t: 'Printable health card', s: 'Reports & printing', href: '#/reports/card', ic: 'idcard' });
   items.push(
     { t: 'Annual vision', s: 'Annual Goal Planner', href: '#/goal-planning/annual/vision', ic: 'target' },
     { t: "Child's wishes", s: 'Annual Goal Planner', href: '#/goal-planning/annual/wishes', ic: 'message' },
@@ -160,12 +168,29 @@ function childModal() {
   const s = store.state;
   const close = modal({ title: 'Children', wide: false, body: h('div', { class: 'stack' },
     s.children.map(c => h('button', { class: 'btn', style: { justifyContent: 'flex-start', height: '56px', width: '100%' }, onclick: () => { store.setActive(c.id); close(); render(); } },
-      childAvatar(c), h('div', { style: { textAlign: 'left' } }, h('div', null, c.name), h('div', { class: 'muted tiny' }, ageOn(c.dob) != null ? `Age ${ageOn(c.dob)}` : '')), c.id === s.activeChildId ? h('span', { class: 'badge green', style: { marginLeft: 'auto' } }, 'Active') : null)),
+      childAvatar(c), h('div', { style: { textAlign: 'left' } }, h('div', null, c.name), h('div', { class: 'muted tiny' }, ageOn(c.dob) != null ? `Age ${ageOn(c.dob)}` : '')), c.id === s.activeChildId ? h('span', { class: 'badge green', style: { marginLeft: 'auto' } }, 'Active') : null,
+      h('span', { class: 'icon-btn sm', role: 'button', title: 'Edit name and photo', style: { marginLeft: c.id === s.activeChildId ? '0' : 'auto' }, onclick: e => { e.stopPropagation(); close(); editChildModal(c); } }, icon('camera', 15)))),
     h('button', { class: 'btn gold', onclick: () => { close(); addChildModal(); } }, icon('plus', 16), 'Add a child')) });
 }
+const photoPicker = (state, after) => {
+  const prev = h('div', { class: 'photo-prev' });
+  const paint = () => { prev.replaceChildren(childAvatar({ name: state.name || '?', photo: state.photo }, 'xl')); };
+  const inp = h('input', { type: 'file', accept: 'image/*', style: { display: 'none' }, onchange: async e => { const fl = e.target.files[0]; if (!fl) return; try { state.photo = await photoDataUrl(fl); paint(); after && after(); } catch { toast('Could not read that image', 'info'); } } });
+  paint();
+  return h('div', { class: 'row', style: { gap: '14px' } }, prev, h('div', { class: 'stack-sm' }, h('div', { class: 'row', style: { gap: '8px' } }, h('button', { type: 'button', class: 'btn sm', onclick: () => inp.click() }, icon('camera', 14), state.photo ? 'Change photo' : 'Add a photo'), state.photo ? h('button', { type: 'button', class: 'btn ghost sm', onclick: () => { state.photo = ''; paint(); } }, 'Remove') : null), h('div', { class: 'tiny muted' }, 'Any picture; it is cropped to a square and kept on this device.'), inp));
+};
+function editChildModal(c) {
+  const f = { name: c.name, dob: c.dob || '', parent: c.parent || '', photo: c.photo || '' };
+  modal({ title: 'Edit ' + c.name.split(' ')[0], body: h('div', { class: 'stack' }, photoPicker(f),
+    field("Child's full name", h('input', { class: 'input', value: f.name, oninput: e => f.name = e.target.value })),
+    field('Date of birth', h('input', { class: 'input', type: 'date', value: f.dob, max: iso(today()), oninput: e => f.dob = e.target.value })),
+    field('Parent / carer name', h('input', { class: 'input', value: f.parent, oninput: e => f.parent = e.target.value }), null, true)),
+    actions: [{ label: 'Cancel' }, { label: 'Save', kind: 'gold', onClick: () => { if (!f.name.trim()) { toast('Enter a name', 'info'); return false; } store.commit(s => { const k = s.children.find(x => x.id === c.id); Object.assign(k, { name: f.name.trim(), dob: f.dob, parent: f.parent }); if (f.photo) k.photo = f.photo; else delete k.photo; }); render(); } }] });
+}
 function addChildModal(first) {
-  const f = { name: '', dob: '', parent: '' };
+  const f = { name: '', dob: '', parent: '', photo: '' };
   modal({ title: 'Add a child', body: h('div', { class: 'stack' },
+    photoPicker(f),
     field("Child's full name", h('input', { class: 'input', placeholder: 'e.g. Mara Okafor', oninput: e => f.name = e.target.value })),
     field('Date of birth', h('input', { class: 'input', type: 'date', max: iso(today()), oninput: e => f.dob = e.target.value })),
     field('Parent / carer name', h('input', { class: 'input', oninput: e => f.parent = e.target.value }), null, true)),
@@ -191,6 +216,7 @@ function onboarding() {
       h('h1', { class: 'page-title', style: { fontSize: '28px' } }, 'Welcome. Let\'s plant the first tree.'),
       h('p', { class: 'muted', style: { margin: '8px 0 20px' } }, 'Raising a whole child, with intention. Start with one child. You can add more later.'),
       h('div', { class: 'stack' },
+        photoPicker(f),
         field("Child's full name", h('input', { class: 'input', placeholder: 'e.g. Mara Okafor', oninput: e => f.name = e.target.value })),
         field('Date of birth', h('input', { class: 'input', type: 'date', max: iso(today()), oninput: e => f.dob = e.target.value })),
         field('Parent / carer name', h('input', { class: 'input', oninput: e => f.parent = e.target.value }), null, true),
