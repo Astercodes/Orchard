@@ -1,4 +1,4 @@
-import { h, icon, childAvatar } from '../lib/dom.js';
+import { h, icon, childAvatar, modal, toast } from '../lib/dom.js';
 import { AREAS } from '../data/areas.js';
 import { today, iso, parse, addDays, mondayOf, diffDays } from '../lib/dates.js';
 import { line, radar } from '../lib/charts.js';
@@ -28,7 +28,7 @@ const hbar = (rows, color, unit = '', fixed) => { const m = fixed || Math.max(1,
 const tile = (k, v, d, ic) => h('div', { class: 'card pad stat' }, h('div', { class: 'row between' }, h('span', { class: 'small muted' }, k), icon(ic, 16)), h('div', { class: 'big-num' }, v), h('div', { class: 'small muted' }, d));
 const empty = t => h('p', { class: 'muted small' }, t);
 
-function overall({ child, data }) {
+function overall({ child, data, role }) {
   const first = child.name.split(' ')[0], t = today(), recs = gather(data), dated = recs.filter(r => r.date);
   const wk0 = mondayOf(t), weeks = Array.from({ length: 12 }, (_, i) => iso(addDays(wk0, -7 * (11 - i))));
   const wkOf = d => iso(mondayOf(parse(d)));
@@ -59,6 +59,17 @@ function overall({ child, data }) {
   if (stuck.length) ins.push(['amber', 'alert', 'A skill may have plateaued', `${stuck.map(d => d.name).join(', ')}: three months or more at the same level. Open the Skill Progression Tracker to diagnose.`]);
   if (!ins.length) ins.push(['blue', 'sparkles', 'Insights appear as you record', 'Add entries in any module and this panel starts reading them for you.']);
 
+  // A plain-text summary with no name, date of birth or free text, to paste into an AI tool or share with a professional. Nothing is sent anywhere from here.
+  const askAdviser = () => {
+    const age = child.dob ? Math.floor((t - parse(child.dob)) / 3.156e10) : null;
+    const text = ['I am a parent using a family planning app. Here is an anonymous summary of my child. Please act as a thoughtful child-development adviser: point out patterns, say what is likely worth a conversation, suggest two or three small next steps, and be clear about what you cannot know from numbers alone. This is not medical advice.', '',
+      `Child: ${age == null ? 'age not recorded' : 'age ' + age}`, `Records in the last 30 days: ${dated.filter(r => diffDays(t, parse(r.date)) <= 30 && diffDays(t, parse(r.date)) >= 0).length}; weekly recording streak: ${streak}`,
+      lq ? 'Latest life-area ratings (1 to 5): ' + CATS.map((c, i) => `${c[1]} ${lifeVals[i]}`).join(', ') : 'No quarterly review yet.', '',
+      'What ORCHARDS noticed:', ...ins.map(i => `- ${i[2]}. ${i[3]}`), '', 'Where records exist: ' + (byMod.map(r => `${r[0]} (${r[1]})`).join(', ') || 'none')].join('\n');
+    const ta = h('textarea', { readonly: true, rows: 14, style: { width: '100%', fontFamily: 'inherit', fontSize: '13px' } }); ta.value = text;
+    modal({ title: 'Anonymous summary', wide: true, body: h('div', { class: 'stack-sm' }, h('p', { class: 'muted small' }, 'It has no name, date of birth or free text, only counts and the observations above. Check it, then paste it into an AI tool or share it with a professional you trust. ORCHARDS sends nothing itself.'), ta), actions: [{ label: 'Copy', kind: 'primary', onClick: () => { ta.select(); (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => toast('Summary copied'), () => { document.execCommand('copy'); toast('Summary copied'); }); return false; } }, { label: 'Close' }] });
+  };
+
   const heat = Object.entries(LABELS).filter(([k]) => recs.some(r => r.mod === k)).map(([k, l]) => [l, weeks.slice(-8).map(w => dated.filter(r => r.mod === k && wkOf(r.date) === w).length)]);
   const hmax = Math.max(1, ...heat.flatMap(r => r[1]));
 
@@ -67,7 +78,7 @@ function overall({ child, data }) {
       h('div', { class: 'hero-meta' }, h('div', null, h('b', null, recs.length), h('span', null, 'RECORDS')), h('div', null, h('b', null, dated.filter(r => diffDays(t, parse(r.date)) <= 30 && diffDays(t, parse(r.date)) >= 0).length), h('span', null, 'THIS MONTH')), h('div', null, h('b', null, streak), h('span', null, 'WEEK STREAK'))));
   const body = h('div', { class: 'stack-lg' },
       h('div', { class: 'grid g4' }, tile('Records this week', week7, 'entries across every module', 'activity'), tile('Weekly streak', streak, streak === 1 ? 'week in a row with a record' : 'weeks in a row with a record', 'flame'), tile('Areas with records', byMod.length, 'parts of life captured so far', 'grid'), tile('Skills tracked', doms.length, `${doms.reduce((s, d) => s + d.levels.filter(l => l.date).length, 0)} levels reached`, 'rocket')),
-      card('Insights: what the platform notices', 'Plain-language readings of your own numbers, generated from the charts below.', 'Amber items are worth a conversation or a small action this week.', h('div', { class: 'stack-sm' }, ins.map(i => h('div', { class: 'callout ' + i[0] }, icon(i[1], 18), h('div', null, h('b', null, i[2]), h('div', { class: 'small' }, i[3])))))),
+      card('Insights: what the platform notices', 'Rule-based readings of your own numbers. Fixed rules built into ORCHARDS, not an AI adviser.', 'Amber items are worth a conversation or a small action this week. For a fuller view, copy an anonymous summary and ask an adviser you trust.', h('div', { class: 'stack-sm' }, ins.map(i => h('div', { class: 'callout ' + i[0] }, icon(i[1], 18), h('div', null, h('b', null, i[2]), h('div', { class: 'small' }, i[3])))), role !== 'child' ? h('div', null, h('button', { class: 'btn sm', onclick: () => askAdviser() }, icon('copy', 15), 'Copy an anonymous summary to ask an adviser')) : null)),
       h('div', { class: 'grid g2' },
         card('Activity over 12 weeks', 'How many records were added each week, across all modules.', 'A rising line means the habit of recording is growing. Dips usually line up with holidays or busy weeks.', perWeek.some(Boolean) ? line({ values: perWeek, labels: weeks.map(w => w.slice(5)), max: Math.max(5, ...perWeek), markEvery: 2 }) : empty('No dated records yet.')),
         card('Life-area balance', 'The latest quarterly review: each life area rated 1 to 5.', 'A round shape is a balanced child. Dents mark areas needing attention, spikes mark strengths.', lq ? radar({ labels: CATS.map(c => c[1].split(' ')[0]), values: lifeVals.map(v => v / 5), size: 330 }) : empty('Complete a Quarterly Review to see this chart.'))),
