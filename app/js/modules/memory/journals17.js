@@ -3,7 +3,7 @@ import { h, icon, callout, field } from '../../lib/dom.js';
 import { today, parse, fmt, diffDays, iso, addDays } from '../../lib/dates.js';
 import { stat, sectionCard } from '../goal-planning/common.js';
 import { PHASES, AREAS, AREA_BLURB, STATUS, seedItems, phaseOfAge } from './bucket-data.js';
-import { thumb, isImage } from '../../lib/files.js';
+import { attachWidget, thumb, isImage } from '../../lib/files.js';
 import { paper, psec, ptable } from '../reports.js';
 import { CFG, H } from '../learning/journals.js';
 const { T, A, D, N, S } = H;
@@ -39,6 +39,7 @@ CFG.bucket = { ...MC, title: 'Bucket List by Age', eyebrow: 'Bucket List by Age'
       const set = (n, id) => { F.ids[n] = id || undefined; F.ids = F.ids.filter(Boolean); ctx.store.save(); ctx.rerender(); };
       return h('div', { class: 'stack-lg' }, callout('gold', 'gift', `The ${y} birthday review`, 'Done well, this is the moment the list turns from a spreadsheet into a story: a celebration of what the year actually contained.'),
         sectionCard('The ritual', null, h('div', { class: 'stack-sm' }, steps.map(s => h('label', { class: 'enrich-row', style: { cursor: 'pointer' } }, h('input', { type: 'checkbox', checked: !!T2[s[0]], onchange: e => { T2[s[0]] = e.target.checked; ctx.store.save(); } }), h('div', { class: 'grow' }, h('div', { class: 'strong' }, s[1]), h('div', { class: 'muted small' }, s[2])))))),
+        sectionCard(`Photographs from the ${y} review`, 'Upload the favourite photos from this year, or a picture of the review itself.', h('div', { class: 'stack' }, attachWidget(((X.rev = X.rev || {})[y] = X.rev[y] || {}), { onChange: () => ctx.store.save() }), (() => { const ph = I.filter(x => done(x) && (x.files || []).some(isImage) && (x.date || '').startsWith(String(y))); return ph.length ? h('div', { class: 'stack-sm' }, h('div', { class: 'tiny muted' }, `Already in the list this year (${ph.length})`), h('div', { class: 'row wrap', style: { gap: '6px' } }, ph.slice(0, 12).map(x => thumb(x.files.find(isImage), 'file-thumb sm')))) : null; })())),
         sectionCard(`Choose your five (${cur.label})`, 'Pick up to five, one per life area where possible.', h('div', { class: 'stack-sm' }, [0, 1, 2, 3, 4].map(n => { const cur0 = F.ids[n]; return field(`Item ${n + 1}`, h('select', { class: 'input', onchange: e => set(n, e.target.value) }, h('option', { value: '' }, 'Choose an item'), ...AREAS.map(ar => h('optgroup', { label: ar }, ...pool.filter(x => x.area === ar).map(x => h('option', { value: x.id, selected: x.id === cur0 }, x.item)))))); }))),
         h('div', null, h('a', { class: 'btn', href: '#/memory/bucket/printout' }, icon('printer', 15), 'Print the dashboard'))); } },
     vault: { label: 'Memory Vault log', fn: (ctx, X) => { const I = X.cols.items.filter(done).sort((p, q) => (q.date || '').localeCompare(p.date || '')), miss = I.filter(x => !photoed(x)).length;
