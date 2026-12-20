@@ -25,6 +25,7 @@ export async function render({ keepScroll = false } = {}) {
   let main, crumbs = [h('b', null, 'Dashboard')];
   const child = store.child();
   const M = MODULES.find(x => x.id === mid && x.live);
+  if (mid === 'family') { store.state.settings.dashView = 'all'; store.save(); nav(''); return; }
   const PAGES = { documents: ['./modules/documents.js', 'Documents'], reports: ['./modules/reports.js', 'Reports & printing'], family: ['./modules/family.js', 'Whole family'], start: ['./modules/start.js', 'Getting started'] };
   if (PAGES[mid]) {
     const mod = await import(PAGES[mid][0]);
@@ -43,8 +44,16 @@ export async function render({ keepScroll = false } = {}) {
     main = mod.render({ child, data: store.data(), role, go: nav, rerender: () => render({ keepScroll: true }) });
     crumbs = [h('span', { class: 'hide-m' }, 'ORCHARDS'), icon('chevR', 14), h('b', null, M.name)];
   } else {
-    const mod = await import('./modules/overview.js');
+    const multi = store.state.children.length > 1 && role !== 'child';
+    const all = multi && store.state.settings.dashView === 'all';
+    const mod = await import(all ? './modules/family.js' : './modules/overview.js');
     main = mod.render({ child, role, data: store.data(), go: nav, store, rerender: () => render({ keepScroll: true }) });
+    if (multi) {
+      const setV = v => { store.state.settings.dashView = v; store.save(); render(); };
+      main.prepend(h('div', { class: 'dash-toggle', role: 'tablist', 'aria-label': 'Dashboard view' },
+        h('button', { class: all ? '' : 'on', role: 'tab', 'aria-selected': String(!all), onclick: () => setV('one') }, icon('user', 15), child.name.split(' ')[0]),
+        h('button', { class: all ? 'on' : '', role: 'tab', 'aria-selected': String(all), onclick: () => setV('all') }, icon('users', 15), 'All children insights')));
+    }
     const pr = startProgress(store, child);
     if (role !== 'child' && pr.done < Math.ceil(pr.steps.length * .6)) main.prepend(h('a', { class: 'callout gold', href: '#/start', style: { marginBottom: '16px', textDecoration: 'none', color: 'inherit' } }, icon('flag', 18), h('div', null, h('b', null, `Set up ${child.name.split(' ')[0]}: ${pr.done} of ${pr.steps.length} steps done`), h('div', { class: 'small' }, `A short list chosen for age ${pr.stage.ages}. Tap to see what to do first.`))));
   }
@@ -81,7 +90,6 @@ function updateShell(shell, parts, crumbs) {
       h('div', { class: 'nav-label' }, 'Platform'),
       h('a', { href: '#/', class: !mid ? 'active' : '' }, icon('home', 17), 'Dashboard'),
       role === 'child' ? null : h('a', { href: '#/start', class: mid === 'start' ? 'active' : '' }, icon('flag', 17), 'Getting started', (() => { const pr = startProgress(store, child); return pr.done < pr.steps.length ? h('span', { class: 'tag' }, `${pr.done}/${pr.steps.length}`) : null; })()),
-      store.state.children.length > 1 && role !== 'child' ? h('a', { href: '#/family', class: mid === 'family' ? 'active' : '' }, icon('users', 17), 'Whole family') : null,
       role === 'child' ? null : h('a', { href: '#/documents', class: mid === 'documents' ? 'active' : '' }, icon('folder', 17), 'Documents'),
       role === 'child' ? null : h('a', { href: '#/reports/annual', class: mid === 'reports' ? 'active' : '' }, icon('printer', 17), 'Reports & printing'),
       h('div', { class: 'nav-label' }, 'Modules'),

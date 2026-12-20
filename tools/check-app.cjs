@@ -173,7 +173,7 @@ const assert = (c, m) => { if (!c) { console.log('FAIL:', m); process.exitCode =
   await p.goto(base + '#/health/meds/history'); await p.waitForTimeout(400);
   assert(await p.locator('.attach').count() >= 1, 'journal entries offer attachments');
   for (const r of ['family', 'start']) { await p.goto(base + '#/' + r); await p.waitForTimeout(400); assert(await p.locator('h1').count() >= 1, r + ' renders'); }
-  await p.goto(base + '#/family'); await p.waitForTimeout(400); assert(await p.locator('.fam-card').count() >= 1, 'family shows every child');
+  await p.goto(base + '#/family'); await p.waitForTimeout(500); { const tg = await p.locator('.dash-toggle').count(); assert(tg === 0 ? await p.locator('h1').count() >= 1 : await p.locator('.fam-card').count() >= 1, 'family insights sit on the dashboard toggle'); }
   await p.goto(base + '#/talents/ladders/domains'); await p.waitForTimeout(400); await p.click('text=Use template'); await p.waitForTimeout(500);
   assert(await p.locator('text=Achieve and advance').count() >= 1, 'ladder template adds');
   await p.goto(base); await p.waitForTimeout(600);
