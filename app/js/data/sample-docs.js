@@ -31,6 +31,8 @@ export function seedPhotos(d) {
   const mk = (title, area) => { const svg = scene(area, title), id = 'ph' + Math.random().toString(36).slice(2, 10); putBlob(id, new Blob([svg], { type: 'image/svg+xml' })).catch(() => {}); return { id, name: title.replace(/[^\w ]/g, '').slice(0, 40) + '.svg', type: 'image/svg+xml', size: svg.length }; };
   const items = ((((d.memory || {}).journals || {}).bucket || {}).cols || {}).items || [];
   let n = 0; for (const x of items) if (x.status === 'Done') { if (x.photo === 'Yes' && n < 24) { x.files = [mk(x.item, x.area)]; n++; } else x.photo = 'No'; }
+  const fv = ((((d.memory || {}).journals || {}).favourites || {}).cols || {}).years || [];
+  fv.slice(0, 6).forEach(x => { x.files = [mk('Age ' + x.age + ': favourite things', 'Creating')]; });
   const ml = ((((d.memory || {}).journals || {}).milestones || {}).cols || {}).letters || [];
   ml.forEach(x => { x.files = [mk((x.ms || 'Milestone').replace(/^\d+\.\s*/, '') + ': the day', 'Achieving')]; });
   const st = ((((d.memory || {}).journals || {}).stories || {}).cols || {}).stories || [];
