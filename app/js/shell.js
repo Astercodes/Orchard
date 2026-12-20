@@ -97,7 +97,6 @@ function updateShell(shell, parts, crumbs) {
     h('button', { class: 'icon-btn menu-btn', onclick: () => shell.classList.add('nav-open'), 'aria-label': 'Menu' }, icon('menu', 18)),
     h('div', { class: 'crumbs' }, crumbs),
     h('div', { class: 'top-spacer' }),
-    word ? h('div', { class: 'word-chip', title: 'Word of the Year' }, icon('sparkles', 14), h('small', null, 'Word'), word) : null,
     h('button', { class: 'kbd-btn', onclick: palette }, icon('search', 16), h('span', null, 'Search or jump to…'), h('span', { class: 'kbd' }, '⌘K')),
     h('div', { class: 'role-seg', title: 'Switch between parent and child view' },
       h('button', { class: role === 'parent' ? 'on' : '', onclick: () => setRole('parent') }, icon('user', 14), 'Parent'),
