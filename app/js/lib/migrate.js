@@ -14,3 +14,19 @@ export function mergeDuplicates(store) {
   }
   if (changed) store.save();
 }
+
+// Bucket List moved to the 377-item workbook list. Keep anything the family already did or wrote as custom items.
+export async function migrateBucket(store) {
+  const { seedItems, phaseOfAge, PHASES } = await import('../modules/memory/bucket-data.js');
+  let changed = false;
+  for (const c of store.state.children) {
+    const col = (((store.state.data[c.id] || {}).memory || {}).journals || {}).bucket;
+    const old = col && col.cols && col.cols.items;
+    if (!old || !old.length || old.some(x => x.phase)) continue;
+    const age = c.dob ? Math.floor((Date.now() - new Date(c.dob)) / 3.156e10) : null;
+    const lab = PHASES[Math.min(5, phaseOfAge(age))].label;
+    const keep = old.filter(x => x.status === 'Done' || x.status === 'Planned' || x.story || x.custom).map(x => ({ id: x.id, phase: lab, area: 'Experiences', item: x.item, status: x.status === 'Done' ? 'Done' : x.status === 'Planned' ? 'In progress' : 'Not started', date: x.date || '', photo: 'No', notes: x.story || '', custom: true }));
+    col.cols.items = [...seedItems(), ...keep]; changed = true;
+  }
+  if (changed) store.save();
+}

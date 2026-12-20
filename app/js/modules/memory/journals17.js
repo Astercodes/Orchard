@@ -1,7 +1,9 @@
 // Memory & Legacy Vault, part two: Bucket List by Age, Family Stories & Traditions, Time Capsule, In Their Own Words.
-import { h, callout } from '../../lib/dom.js';
+import { h, icon, callout, field } from '../../lib/dom.js';
 import { today, parse, fmt, diffDays, iso, addDays } from '../../lib/dates.js';
 import { stat, sectionCard } from '../goal-planning/common.js';
+import { PHASES, AREAS, AREA_BLURB, STATUS, seedItems, phaseOfAge } from './bucket-data.js';
+import { paper, psec, ptable } from '../reports.js';
 import { CFG, H } from '../learning/journals.js';
 const { T, A, D, N, S } = H;
 const MC = { mod: 'memory' };
@@ -11,23 +13,41 @@ const bar = pct => h('div', { style: { background: '#F1F2F5', borderRadius: '8px
 const ageNow = c => c && c.dob ? Math.floor((today() - parse(c.dob)) / 3.156e10) : null;
 
 // ---------- Bucket List by Age ----------
-export const BAND = ['Under 5', '5 to 7', '8 to 11', '12 to 14', '15 to 18'];
-const bandOf = a => a == null ? '8 to 11' : a < 5 ? 'Under 5' : a < 8 ? '5 to 7' : a < 12 ? '8 to 11' : a < 15 ? '12 to 14' : '15 to 18';
-export const BUCKET = [
-  ['Under 5', 'Splash in a puddle on purpose', 'Play'], ['Under 5', 'Plant a seed and watch it grow', 'Nature'], ['Under 5', 'Have a picnic in the garden', 'Family'], ['Under 5', 'See the sea for the first time', 'Adventure'],
-  ['5 to 7', 'Ride a bike without stabilisers', 'Skills'], ['5 to 7', 'Bake a cake from scratch', 'Skills'], ['5 to 7', 'Sleep in a tent', 'Adventure'], ['5 to 7', 'Read a whole chapter book alone', 'Learning'],
-  ['8 to 11', 'Swim a length of the pool', 'Skills'], ['8 to 11', 'Cook a family meal with one adult', 'Skills'], ['8 to 11', 'Visit a museum and ask the guide a question', 'Learning'], ['8 to 11', 'Earn and save for something of their own', 'Money'], ['8 to 11', 'Learn a poem or song by heart', 'Creative'],
-  ['12 to 14', 'Plan and cook a three-course meal', 'Skills'], ['12 to 14', 'Do a challenge for charity', 'Giving'], ['12 to 14', 'Travel on a train with friends', 'Independence'], ['12 to 14', 'Write or film something and share it with family', 'Creative'],
-  ['15 to 18', 'Get a first job or work placement', 'Independence'], ['15 to 18', 'Learn to drive or take a first lesson', 'Independence'], ['15 to 18', 'Volunteer for something that matters', 'Giving'], ['15 to 18', 'Visit a university or workplace they admire', 'Learning'], ['15 to 18', 'Plan a trip with a budget', 'Money'],
-];
-const CATS = ['Play', 'Nature', 'Family', 'Adventure', 'Skills', 'Learning', 'Money', 'Creative', 'Giving', 'Independence', 'Other'];
-CFG.bucket = { ...MC, title: 'Bucket List by Age', eyebrow: 'Bucket List', sub: 'Things worth doing before each stage passes. Tick them off together and keep the story of each one.', childOk: true,
-  cols: { items: { label: 'The list', add: 'Add something to do', seed: () => BUCKET.map((r, i) => ({ id: 'bk' + i, band: r[0], item: r[1], cat: r[2], status: 'To do', date: '', story: '' })), title: x => x.item, meta: x => `${x.band} · ${x.cat} · ${x.status}${x.date ? ' · ' + dt(x.date) : ''}`, status: 'status', done: 'Done',
-    fields: [S('band', 'Age stage', BAND), T('item', 'What to do'), S('cat', 'Kind of thing', CATS), S('status', 'Status', ['To do', 'Planned', 'Done', 'Skipped']), OD('date', 'Date done or planned'), A('story', 'How it went', { hint: 'One honest line is plenty. This is the memory.' })] } },
-  overview: (ctx, X) => { const I = X.cols.items, done = I.filter(x => x.status === 'Done'), band = bandOf(ageNow(ctx.child)), cur = I.filter(x => x.band === band), curDone = cur.filter(x => x.status === 'Done').length, next = cur.filter(x => x.status !== 'Done' && x.status !== 'Skipped');
-    return h('div', { class: 'stack-lg' }, h('div', { class: 'grid g4' }, stat('Done', done.length, `of ${I.length} on the list`, 'check'), stat(`Now (${band})`, `${curDone}/${cur.length}`, 'in this stage', 'flag'), stat('Planned', I.filter(x => x.status === 'Planned').length, 'coming up', 'calendar'), stat('Stories written', done.filter(x => (x.story || '').trim()).length, 'of those done', 'pen')),
-      sectionCard('Progress by stage', 'Tick the current stage first; there is no rush on the rest.', h('div', { class: 'stack' }, BAND.map(b => { const l = I.filter(x => x.band === b), d = l.filter(x => x.status === 'Done').length; return h('div', { class: 'stack-sm' }, h('div', { class: 'row between' }, h('b', null, `Ages ${b}${b === band ? ' · now' : ''}`), h('span', { class: 'muted small' }, `${d} of ${l.length}`)), bar(l.length ? 100 * d / l.length : 0)); }))),
-      next.length ? sectionCard('Ideas for now', `For ages ${band}`, h('div', { class: 'stack-sm' }, next.slice(0, 5).map(x => h('div', { class: 'enrich-row' }, h('div', { class: 'grow' }, h('div', { class: 'strong' }, x.item), h('div', { class: 'muted small' }, x.cat)), h('a', { class: 'btn sm', href: '#/memory/bucket/items' }, 'Open'))))) : null); } };
+const phLabel = id => id;
+const PHL = PHASES.map(p => p.label);
+const done = x => x.status === 'Done';
+const photoed = x => x.photo === 'Yes' || (x.files || []).length > 0;
+const ten = (n, d) => d ? Math.round(100 * n / d) : 0;
+const tone = pc => pc < 50 ? ['amber', 'Below 50 percent: schedule one item a week as real calendar time, and look at the life area that is lagging.'] : pc <= 80 ? ['blue', 'On track. Look at what needs advance planning, such as trips and bookings, so it does not slip past the age transition.'] : ['green', 'Above 80 percent: start previewing the next phase together and ask what excites them most.'];
+CFG.bucket = { ...MC, title: 'Bucket List by Age', eyebrow: 'Bucket List by Age', sub: 'Six life areas across six age phases, from birth to eighteen. Not a to-do list: a map of a childhood worth living, built with intention. Items never expire, and the target is 60 to 70 percent a phase.', childOk: true,
+  cols: { items: { label: 'The list', add: 'Add your own item', seed: seedItems, title: x => x.item, meta: x => `${phLabel(x.phase)} · ${x.area} · ${x.status}${x.date ? ' · ' + dt(x.date) : ''}${photoed(x) ? ' · photo' : ''}`, status: 'status', done: 'Done',
+    fields: [S('phase', 'Age phase', PHL), S('area', 'Life area', AREAS), T('item', 'What to do'), S('status', 'Status', STATUS, { def: 'Not started' }), OD('date', 'Date completed (an approximate date is fine)'), S('photo', 'Photo in the vault', ['No', 'Yes']), A('notes', 'Memory note', { hint: 'One to three sentences: what happened, who was there, what the child said, how it felt. Write it within 48 hours.' })] } },
+  overview: (ctx, X) => { const I = X.cols.items, a = ageNow(ctx.child), cur = PHASES[phaseOfAge(a)], inPh = id => I.filter(x => x.phase === id), tot = I.length, dn = I.filter(done).length, now = inPh(cur.label), nd = now.filter(done).length, pcNow = ten(nd, now.length), [tn, tt] = tone(pcNow),
+      byArea = AREAS.map(ar => { const l = now.filter(x => x.area === ar); return [ar, l.filter(done).length, l.length]; }), low = [...byArea].filter(r => r[2]).sort((p, q) => p[1] / p[2] - q[1] / q[2])[0], five = (X.five && X.five.year === new Date().getFullYear() ? X.five.ids : []).map(id => I.find(x => x.id === id)).filter(Boolean);
+    return h('div', { class: 'stack-lg' },
+      h('div', { class: 'grid g4' }, stat('Done', dn, `of ${tot} items (${ten(dn, tot)}%)`, 'check'), stat(`Now: ${cur.label}`, `${pcNow}%`, `${nd} of ${now.length}`, 'flag'), stat('With a photo', I.filter(x => done(x) && photoed(x)).length, 'in the vault', 'camera'), stat('In progress', I.filter(x => x.status === 'In progress').length, 'under way', 'clock')),
+      callout(tn === 'blue' ? 'blue' : tn, 'flag', `${cur.label}: ${pcNow}% complete`, tt + (low && pcNow < 80 ? ` Lowest life area right now: ${low[0]}.` : '')),
+      five.length ? sectionCard(`Your five for ${new Date().getFullYear()}`, 'Chosen at the birthday review.', h('div', { class: 'stack-sm' }, five.map(x => h('div', { class: 'enrich-row' }, h('span', { class: 'badge' + (done(x) ? ' green' : '') }, done(x) ? 'Done' : x.area), h('div', { class: 'grow strong' }, x.item), h('a', { class: 'btn sm', href: '#/memory/bucket/items' }, 'Open'))))) : callout('gold', 'gift', 'Choose five for this year', 'At the birthday review, pick five items together, ideally one from each life area.', h('a', { class: 'btn sm', href: '#/memory/bucket/review', style: { alignSelf: 'center' } }, 'Plan the review')),
+      sectionCard('Progress by age phase', 'Aim for 60 to 70 percent before each transition. Items do not expire.', h('div', { class: 'stack' }, PHASES.map(p => { const l = inPh(p.label), d = l.filter(done).length, pc = ten(d, l.length); return h('div', { class: 'stack-sm' }, h('div', { class: 'row between' }, h('b', null, `${p.label} · ${p.name}${p.label === cur.label ? ' · now' : ''}`), h('span', { class: 'muted small' }, `${d} of ${l.length} · ${pc}% · ${l.filter(x => done(x) && photoed(x)).length} photos`)), bar(pc)); }))),
+      sectionCard(`By life area in ${cur.label}`, null, h('div', { class: 'grid g3' }, byArea.map(([ar, d, n]) => h('div', { class: 'card pad stack-sm' }, h('div', { class: 'strong' }, ar), h('div', { class: 'muted small' }, AREA_BLURB[ar]), bar(ten(d, n)), h('div', { class: 'tiny muted' }, `${d} of ${n} done`))))));
+  },
+  views: {
+    review: { label: 'Birthday review', fn: (ctx, X) => { const I = X.cols.items, st = ctx.store.state.settings, y = new Date().getFullYear(), a = ageNow(ctx.child), cur = PHASES[phaseOfAge(a)], F = X.five && X.five.year === y ? X.five : (X.five = { year: y, ids: [] }), tick = st.bdTicks = st.bdTicks || {}, k = `${ctx.child.id}:${y}`, T2 = tick[k] = tick[k] || {};
+      const steps = [['open', 'Open the tracker and the vault photos together', 'Let the child see their completion percentage first.'], ['read', 'Read the memory notes aloud', 'A child hearing a parent describe what they saw is a different experience from reading it alone.'], ['photos', 'Look at the year\'s photographs together', 'Which is the favourite? Which surprised you? Which do you want to do again?'], ['five', 'Choose five items for the coming year', 'Let the child\'s energy lead. Include at least one from each life area where you can.'], ['save', 'Print the dashboard and file it with the year and age', 'Over eighteen years these become a visual record of a childhood lived with intention.']];
+      const pool = I.filter(x => !done(x) && x.status !== 'Skipped' && (x.phase === cur.label || FIVE_IDS(F).includes(x.id)));
+      const set = (n, id) => { F.ids[n] = id || undefined; F.ids = F.ids.filter(Boolean); ctx.store.save(); ctx.rerender(); };
+      return h('div', { class: 'stack-lg' }, callout('gold', 'gift', `The ${y} birthday review`, 'Done well, this is the moment the list turns from a spreadsheet into a story: a celebration of what the year actually contained.'),
+        sectionCard('The ritual', null, h('div', { class: 'stack-sm' }, steps.map(s => h('label', { class: 'enrich-row', style: { cursor: 'pointer' } }, h('input', { type: 'checkbox', checked: !!T2[s[0]], onchange: e => { T2[s[0]] = e.target.checked; ctx.store.save(); } }), h('div', { class: 'grow' }, h('div', { class: 'strong' }, s[1]), h('div', { class: 'muted small' }, s[2])))))),
+        sectionCard(`Choose your five (${cur.label})`, 'Pick up to five, one per life area where possible.', h('div', { class: 'stack-sm' }, [0, 1, 2, 3, 4].map(n => { const cur0 = F.ids[n]; return field(`Item ${n + 1}`, h('select', { class: 'input', onchange: e => set(n, e.target.value) }, h('option', { value: '' }, 'Choose an item'), ...AREAS.map(ar => h('optgroup', { label: ar }, ...pool.filter(x => x.area === ar).map(x => h('option', { value: x.id, selected: x.id === cur0 }, x.item)))))); }))),
+        h('div', null, h('a', { class: 'btn', href: '#/memory/bucket/printout' }, icon('printer', 15), 'Print the dashboard'))); } },
+    vault: { label: 'Memory Vault log', fn: (ctx, X) => { const I = X.cols.items.filter(done).sort((p, q) => (q.date || '').localeCompare(p.date || '')), miss = I.filter(x => !photoed(x)).length;
+      return h('div', { class: 'stack-lg' }, callout('blue', 'camera', 'Every done item deserves a photo and a note', `${I.length} done, ${miss} without a photo. Add photos with the attach button on each item. A note written the day it happens is irreplaceable; one written six months later is a reconstruction.`),
+        I.length ? h('div', { class: 'card', style: { overflowX: 'auto' } }, h('table', { class: 'fam-table' }, h('thead', null, h('tr', null, ['Age phase', 'Item', 'Date', 'Category', 'Photo', 'Memory note'].map(c => h('th', null, c)))), h('tbody', null, I.map(x => h('tr', null, h('td', null, phLabel(x.phase)), h('td', null, x.item), h('td', null, dt(x.date)), h('td', null, x.area), h('td', null, photoed(x) ? 'Yes' : 'No'), h('td', null, x.notes || '')))))) : h('div', { class: 'card pad muted' }, 'Nothing done yet. Tick an item and it appears here.')); } },
+    printout: { label: 'Print dashboard', fn: (ctx, X) => { const I = X.cols.items;
+      return h('div', { class: 'stack-lg' }, h('div', null, h('button', { class: 'btn primary', onclick: () => window.print() }, icon('printer', 15), 'Print or save as PDF')),
+        paper('Bucket List by Age', `${ctx.child.name} · ${dt(iso(today()))}`, ctx.child, [psec('Progress by age phase', ptable(['Phase', 'Done', 'Total', '%', 'With photo'], PHASES.map(p => { const l = I.filter(x => x.phase === p.label), d = l.filter(done).length; return [p.label, d, l.length, ten(d, l.length) + '%', l.filter(x => done(x) && photoed(x)).length]; }))), psec('Done so far', I.filter(done).length ? ptable(['Phase', 'Item', 'Date', 'Note'], I.filter(done).map(x => [phLabel(x.phase), x.item, dt(x.date), x.notes || ''])) : h('p', null, 'Nothing ticked yet.'))])); } },
+  } };
+const FIVE_IDS = F => F.ids || [];
 
 // ---------- Family Stories & Traditions ----------
 CFG.stories = { ...MC, title: 'Family Stories & Traditions', eyebrow: 'Family Stories', sub: 'The stories grandparents tell and the rituals your family repeats. Write them down while someone can still tell them properly.',
@@ -52,6 +72,8 @@ CFG.capsule = { ...MC, title: 'Time Capsule', eyebrow: 'Time Capsule', sub: 'Thi
       callout('blue', 'lock', 'Honest note', 'Sealing here is a promise, not encryption. The text is stored in this browser. Do not put secrets in it that you would not want a family member to find.')); } };
 
 // ---------- In Their Own Words ----------
+export const BAND = ['Under 5', '5 to 7', '8 to 11', '12 to 14', '15 to 18'];
+const bandOf = a => a == null ? '8 to 11' : a < 5 ? 'Under 5' : a < 8 ? '5 to 7' : a < 12 ? '8 to 11' : a < 15 ? '12 to 14' : '15 to 18';
 export const OWN_Q = [
   ['Under 5', 'What makes you laugh the most?'], ['Under 5', 'What is your favourite thing to do with me?'], ['Under 5', 'What do you want to be when you grow up?'],
   ['5 to 7', 'What is the best thing about being your age?'], ['5 to 7', 'Who is your best friend and why?'], ['5 to 7', 'What are you really good at?'],
