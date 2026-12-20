@@ -21,7 +21,7 @@ export function render({ store, go, rerender }) {
   const kids = store.state.children, act = store.state.activeChildId;
   if (!kids.length) return h('div', null, pageHead({ title: 'Whole family' }), h('div', { class: 'card' }, emptyState('users', 'No children yet', 'Add a child to see the family together.')));
   const M = kids.map(c => ({ c, d: store.data(c.id), m: null })); M.forEach(x => { x.m = metrics(x.c, x.d); });
-  const open = id => { store.setActive(id); location.hash = '#/'; };
+  const open = id => { store.setActive(id); store.state.settings.dashView = 'one'; store.save(); location.hash = '#/'; rerender(); };
   const bars = (title, sub, pick, fmt, max) => h('section', { class: 'card' }, h('div', { class: 'card-head' }, h('div', { class: 'grow' }, h('h3', null, title), h('div', { class: 'sub' }, sub))),
     h('div', { style: { padding: '16px 20px' }, class: 'stack-sm' }, M.map((x, i) => { const v = pick(x.m); return h('div', { class: 'row', style: { gap: '12px' } }, h('div', { style: { width: '92px', fontWeight: 650, fontSize: '13px' } }, x.c.name.split(' ')[0]),
       h('div', { style: { flex: 1, height: '14px', borderRadius: '8px', background: 'var(--grey-bg)', overflow: 'hidden' } }, h('div', { style: { width: Math.max(2, Math.min(100, v == null ? 0 : 100 * v / max)) + '%', height: '100%', borderRadius: '8px', background: `linear-gradient(90deg,${COLORS[i % 4] === '#101013' ? '#8A8F9C' : COLORS[i % 4]},#F52390)` } })), h('div', { style: { width: '56px', textAlign: 'right', fontWeight: 700 } }, v == null ? '·' : fmt(v))); })));
