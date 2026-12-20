@@ -2,6 +2,8 @@ import { h, svg, childAvatar, $, $$, icon, modal, toast, drawer, field, selectEl
 import { store } from './lib/store.js';
 import { ageOn, today, iso } from './lib/dates.js';
 import { MODULES, findFeature } from './modules/registry.js';
+import { progress as startProgress } from './modules/start.js';
+import { buildIndex, search as searchRecords } from './lib/search.js';
 import { photoDataUrl, exportFiles, importFiles } from './lib/files.js';
 import { reminders } from './modules/goal-planning/reminders.js';
 import { seedSample, refreshStaleSample, SAMPLE_V } from './data/sample.js';
@@ -23,10 +25,11 @@ export async function render({ keepScroll = false } = {}) {
   let main, crumbs = [h('b', null, 'Dashboard')];
   const child = store.child();
   const M = MODULES.find(x => x.id === mid && x.live);
-  if (mid === 'documents' || mid === 'reports') {
-    const mod = await import(mid === 'documents' ? './modules/documents.js' : './modules/reports.js');
+  const PAGES = { documents: ['./modules/documents.js', 'Documents'], reports: ['./modules/reports.js', 'Reports & printing'], family: ['./modules/family.js', 'Whole family'], start: ['./modules/start.js', 'Getting started'] };
+  if (PAGES[mid]) {
+    const mod = await import(PAGES[mid][0]);
     main = mod.render({ child, data: store.data(), role, parts: [fid, ...rest].filter(Boolean), go: nav, rerender: () => render({ keepScroll: true }), store });
-    crumbs = [h('span', { class: 'hide-m' }, 'ORCHARDS'), icon('chevR', 14), h('b', null, mid === 'documents' ? 'Documents' : 'Reports & printing')];
+    crumbs = [h('span', { class: 'hide-m' }, 'ORCHARDS'), icon('chevR', 14), h('b', null, PAGES[mid][1])];
   } else if (M && fid) {
     const f = findFeature(mid, fid);
     if (!f || !f.feature) { nav(mid); return; }
@@ -42,6 +45,8 @@ export async function render({ keepScroll = false } = {}) {
   } else {
     const mod = await import('./modules/overview.js');
     main = mod.render({ child, role, data: store.data(), go: nav, store, rerender: () => render({ keepScroll: true }) });
+    const pr = startProgress(store, child);
+    if (role !== 'child' && pr.done < Math.ceil(pr.steps.length * .6)) main.prepend(h('a', { class: 'callout gold', href: '#/start', style: { marginBottom: '16px', textDecoration: 'none', color: 'inherit' } }, icon('flag', 18), h('div', null, h('b', null, `Set up ${child.name.split(' ')[0]}: ${pr.done} of ${pr.steps.length} steps done`), h('div', { class: 'small' }, `A short list chosen for age ${pr.stage.ages}. Tap to see what to do first.`))));
   }
   const f = ctxState.focus; // preserve focus
   const sy = keepScroll ? window.scrollY : 0;
@@ -75,6 +80,8 @@ function updateShell(shell, parts, crumbs) {
     h('nav', { class: 'nav' },
       h('div', { class: 'nav-label' }, 'Platform'),
       h('a', { href: '#/', class: !mid ? 'active' : '' }, icon('home', 17), 'Dashboard'),
+      role === 'child' ? null : h('a', { href: '#/start', class: mid === 'start' ? 'active' : '' }, icon('flag', 17), 'Getting started', (() => { const pr = startProgress(store, child); return pr.done < pr.steps.length ? h('span', { class: 'tag' }, `${pr.done}/${pr.steps.length}`) : null; })()),
+      store.state.children.length > 1 && role !== 'child' ? h('a', { href: '#/family', class: mid === 'family' ? 'active' : '' }, icon('users', 17), 'Whole family') : null,
       role === 'child' ? null : h('a', { href: '#/documents', class: mid === 'documents' ? 'active' : '' }, icon('folder', 17), 'Documents'),
       role === 'child' ? null : h('a', { href: '#/reports/annual', class: mid === 'reports' ? 'active' : '' }, icon('printer', 17), 'Reports & printing'),
       h('div', { class: 'nav-label' }, 'Modules'),
@@ -104,7 +111,7 @@ function updateShell(shell, parts, crumbs) {
     h('button', { class: 'icon-btn menu-btn', onclick: () => shell.classList.add('nav-open'), 'aria-label': 'Menu' }, icon('menu', 18)),
     h('div', { class: 'crumbs' }, crumbs),
     h('div', { class: 'top-spacer' }),
-    h('button', { class: 'kbd-btn', onclick: palette }, icon('search', 16), h('span', null, 'Search or jump to…'), h('span', { class: 'kbd' }, '⌘K')),
+    h('button', { class: 'kbd-btn', onclick: palette }, icon('search', 16), h('span', null, 'Search pages and records…'), h('span', { class: 'kbd' }, '⌘K')),
     h('div', { class: 'role-seg', title: 'Switch between parent and child view' },
       h('button', { class: role === 'parent' ? 'on' : '', onclick: () => setRole('parent') }, icon('user', 14), 'Parent'),
       h('button', { class: role === 'child' ? 'on' : '', onclick: () => setRole('child') }, icon('sparkles', 14), child.name.split(' ')[0])),
@@ -140,24 +147,32 @@ function bell(rem) {
 function palette() {
   const items = [{ t: 'Dashboard', s: 'Platform', href: '#/', ic: 'home' }];
   MODULES.filter(m => m.live).forEach(m => { items.push({ t: m.name, s: 'Module ' + m.n, href: '#/' + m.id, ic: 'layers' }); m.features.forEach(f => items.push({ t: f.name, s: m.name, href: `#/${m.id}/${f.id}`, ic: f.icon })); });
-  items.push({ t: 'Documents & photos', s: 'Platform', href: '#/documents', ic: 'folder' }, { t: 'Annual report (print or PDF)', s: 'Reports & printing', href: '#/reports/annual', ic: 'printer' }, { t: 'Summary for a teacher or doctor', s: 'Reports & printing', href: '#/reports/share', ic: 'share' }, { t: 'Printable health card', s: 'Reports & printing', href: '#/reports/card', ic: 'idcard' });
+  items.push({ t: 'Getting started: suggested first steps', s: 'Platform', href: '#/start', ic: 'flag' }, { t: 'Whole family dashboard', s: 'Platform', href: '#/family', ic: 'users' }, { t: 'Documents & photos', s: 'Platform', href: '#/documents', ic: 'folder' }, { t: 'Annual report (print or PDF)', s: 'Reports & printing', href: '#/reports/annual', ic: 'printer' }, { t: 'Summary for a teacher or doctor', s: 'Reports & printing', href: '#/reports/share', ic: 'share' }, { t: 'Printable health card', s: 'Reports & printing', href: '#/reports/card', ic: 'idcard' });
   items.push(
     { t: 'Annual vision', s: 'Annual Goal Planner', href: '#/goal-planning/annual/vision', ic: 'target' },
     { t: "Child's wishes", s: 'Annual Goal Planner', href: '#/goal-planning/annual/wishes', ic: 'message' },
     { t: 'Annual heat map', s: 'Monthly Goal Sheet', href: '#/goal-planning/monthly/heatmap', ic: 'grid' },
     { t: 'Habit library', s: 'Habit Tracker', href: '#/goal-planning/habits/setup', ic: 'bookOpen' },
     { t: 'New milestone', s: 'Milestone Countdown', href: '#/goal-planning/milestone/new', ic: 'flag' });
-  let sel = 0, shown = items;
+  let sel = 0, shown = items, shownAll = items, recs = [], idx = null;
+  const pick = i => { if (i.cid && i.cid !== store.state.activeChildId) store.setActive(i.cid); location.hash = i.href; };
+  buildIndex(store).then(x => { idx = x; draw(true); }).catch(() => { idx = []; });
   const list = h('div', { class: 'res' });
-  const input = h('input', { placeholder: 'Jump to a feature or section…', oninput: () => draw(), onkeydown: e => {
-    if (e.key === 'ArrowDown') { sel = Math.min(sel + 1, shown.length - 1); draw(true); e.preventDefault(); }
+  const input = h('input', { placeholder: 'Jump to a page, or search what you have written…', oninput: () => draw(), onkeydown: e => {
+    if (e.key === 'ArrowDown') { sel = Math.min(sel + 1, shownAll.length - 1); draw(true); e.preventDefault(); }
     else if (e.key === 'ArrowUp') { sel = Math.max(sel - 1, 0); draw(true); e.preventDefault(); }
-    else if (e.key === 'Enter' && shown[sel]) { location.hash = shown[sel].href; ov.remove(); }
+    else if (e.key === 'Enter' && shownAll[sel]) { pick(shownAll[sel]); ov.remove(); }
     else if (e.key === 'Escape') ov.remove();
   } });
   function draw(keep) {
-    if (!keep) { const q = input.value.toLowerCase(); shown = items.filter(i => (i.t + ' ' + i.s).toLowerCase().includes(q)); sel = 0; }
-    list.replaceChildren(...shown.map((i, n) => h('a', { href: i.href, class: n === sel ? 'sel' : '', onclick: () => ov.remove() }, h('div', { class: 'area-ico sm', style: { background: 'var(--navy-800)' } }, icon(i.ic, 14)), h('div', null, h('div', { class: 'strong small' }, i.t), h('div', { class: 'tiny muted' }, i.s)))));
+    const q = input.value.trim().toLowerCase();
+    if (!keep) { shown = items.filter(i => (i.t + ' ' + i.s).toLowerCase().includes(q)); sel = 0; }
+    recs = q.length > 1 && idx ? searchRecords(idx, q, 20).map(r => ({ t: r.title.slice(0, 90), s: `${r.child} · ${r.where}${r.sub ? ' · ' + r.sub : ''}`, snip: r.snip, href: r.href, ic: r.icon || 'edit', cid: r.cid })) : [];
+    const all = [...shown, ...recs], row = (i, n) => h('a', { href: i.href, class: n === sel ? 'sel' : '', onclick: () => { if (i.cid) pick(i); ov.remove(); } }, h('div', { class: 'area-ico sm', style: { background: 'var(--navy-800)' } }, icon(i.ic, 14)), h('div', null, h('div', { class: 'strong small' }, i.t), h('div', { class: 'tiny muted' }, i.s), i.snip ? h('div', { class: 'tiny', style: { color: 'var(--ink-2)', marginTop: '2px' } }, i.snip) : null));
+    const head = t => h('div', { class: 'tiny muted', style: { padding: '8px 14px 2px', letterSpacing: '.06em', textTransform: 'uppercase', fontWeight: 700 } }, t);
+    shownAll = all;
+    list.replaceChildren(...[shown.length ? head('Pages') : null, ...shown.map((i, n) => row(i, n)), q.length > 1 ? head(idx ? (recs.length ? 'What you wrote' : 'No matching records') : 'Searching records…') : null, ...recs.map((i, n) => row(i, shown.length + n))].filter(Boolean));
+    const cur = list.querySelector('.sel'); cur && cur.scrollIntoView({ block: 'nearest' });
   }
   const ov = h('div', { class: 'overlay top', onmousedown: e => { if (e.target === ov) ov.remove(); } }, h('div', { class: 'palette' }, input, list));
   document.body.append(ov); draw(); input.focus();
@@ -194,7 +209,7 @@ function addChildModal(first) {
     field("Child's full name", h('input', { class: 'input', placeholder: 'e.g. Mara Okafor', oninput: e => f.name = e.target.value })),
     field('Date of birth', h('input', { class: 'input', type: 'date', max: iso(today()), oninput: e => f.dob = e.target.value })),
     field('Parent / carer name', h('input', { class: 'input', oninput: e => f.parent = e.target.value }), null, true)),
-    actions: [{ label: 'Cancel' }, { label: 'Add child', kind: 'gold', onClick: () => { if (!f.name.trim()) { toast('Enter a name', 'info'); return false; } store.addChild(f); go('goal-planning'); render(); } }] });
+    actions: [{ label: 'Cancel' }, { label: 'Add child', kind: 'gold', onClick: () => { if (!f.name.trim()) { toast('Enter a name', 'info'); return false; } store.addChild(f); go('start'); render(); } }] });
 }
 function settingsModal() {
   modal({ title: 'Data & settings', body: h('div', { class: 'stack' },
@@ -220,7 +235,7 @@ function onboarding() {
         field("Child's full name", h('input', { class: 'input', placeholder: 'e.g. Mara Okafor', oninput: e => f.name = e.target.value })),
         field('Date of birth', h('input', { class: 'input', type: 'date', max: iso(today()), oninput: e => f.dob = e.target.value })),
         field('Parent / carer name', h('input', { class: 'input', oninput: e => f.parent = e.target.value }), null, true),
-        h('button', { class: 'btn gold lg', onclick: () => { if (!f.name.trim()) { toast('Enter a name', 'info'); return; } store.addChild(f); go('goal-planning'); render(); } }, 'Start planning', icon('arrowR', 16)),
+        h('button', { class: 'btn gold lg', onclick: () => { if (!f.name.trim()) { toast('Enter a name', 'info'); return; } store.addChild(f); go('start'); render(); } }, 'Start planning', icon('arrowR', 16)),
         h('button', { class: 'btn ghost', onclick: () => { seedSample(); go('goal-planning'); render(); } }, icon('sparkles', 16), 'Explore with a sample family'))));
 }
 

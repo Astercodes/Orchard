@@ -8,7 +8,7 @@ const assert = (c, m) => { if (!c) { console.log('FAIL:', m); process.exitCode =
   const base = (process.env.ORCHARD_URL || 'http://localhost:8123') + '/app/index.html';
   // fresh onboarding
   await p.goto(base); await p.fill('input[placeholder="e.g. Mara Okafor"]', 'Theo Bello'); await p.click('text=Start planning'); await p.waitForTimeout(400);
-  assert(await p.locator('text=What does Theo need').count() === 1, 'onboarding creates child and lands on hub');
+  assert(await p.locator('text=Set up Theo').count() >= 1, 'onboarding creates child and lands on the guided setup');
   // monthly: add goal, type, status
   await p.goto(base + '#/goal-planning/monthly'); await p.waitForTimeout(300);
   await p.click('text=Add a Academics goal'); await p.waitForTimeout(200);
@@ -162,6 +162,8 @@ const assert = (c, m) => { if (!c) { console.log('FAIL:', m); process.exitCode =
   }
   await p.goto(base + '#/talents/activities/log'); await p.waitForTimeout(400); await p.fill('.card input[type=text] >> nth=0', 'Chess club'); await p.click('text=Save entry'); await p.waitForTimeout(500);
   assert(await p.locator('.j-row').count() >= 1, 'activity saves');
+  await p.keyboard.press('Control+k'); await p.waitForTimeout(1500); await p.keyboard.type('chess'); await p.waitForTimeout(500);
+  assert(await p.locator('.palette .res a').count()   >= 1, 'search finds written records'); await p.keyboard.press('Escape');
   for (const r of ['documents','reports/annual','reports/share','reports/card','academic/vault','health/vault','memory/vault','learning/vault']) {
     await p.goto(base + '#/' + r); await p.waitForTimeout(350);
     assert(await p.locator('h1').count() >= 1, r + ' renders');
@@ -170,6 +172,8 @@ const assert = (c, m) => { if (!c) { console.log('FAIL:', m); process.exitCode =
   assert(await p.locator('.vault-card').count() >= 1, 'document upload saves');
   await p.goto(base + '#/health/meds/history'); await p.waitForTimeout(400);
   assert(await p.locator('.attach').count() >= 1, 'journal entries offer attachments');
+  for (const r of ['family', 'start']) { await p.goto(base + '#/' + r); await p.waitForTimeout(400); assert(await p.locator('h1').count() >= 1, r + ' renders'); }
+  await p.goto(base + '#/family'); await p.waitForTimeout(400); assert(await p.locator('.fam-card').count() >= 1, 'family shows every child');
   await p.goto(base + '#/talents/ladders/domains'); await p.waitForTimeout(400); await p.click('text=Use template'); await p.waitForTimeout(500);
   assert(await p.locator('text=Achieve and advance').count() >= 1, 'ladder template adds');
   await p.goto(base); await p.waitForTimeout(600);

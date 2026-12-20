@@ -27,7 +27,18 @@ export function render(ctx) {
     h('div', { class: 'row wrap noprint', style: { marginBottom: '18px' } }, VIEWS.map(v => h('a', { class: 'pill-btn' + (v[0] === V[0] ? ' on' : ''), href: '#/reports/' + v[0] }, icon(v[2], 15), v[1]))),
     body);
 }
-const printBtn = (label = 'Print or save as PDF') => h('button', { class: 'btn gold', onclick: () => window.print() }, icon('printer', 16), label);
+const printBtn = (label = 'Print or save as PDF', file = 'report') => h('div', { class: 'row', style: { gap: '8px' } }, h('button', { class: 'btn', onclick: () => downloadDoc(file) }, icon('download', 16), 'Download'), h('button', { class: 'btn gold', onclick: () => window.print() }, icon('printer', 16), label));
+const dataUrl = async u => { const b = await (await fetch(u)).blob(); return new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); }); };
+// A self-contained web page of the report: it opens anywhere, offline, and prints cleanly.
+async function downloadDoc(file) {
+  const src = document.querySelector('.print-area'); if (!src) return;
+  const el = src.cloneNode(true); el.querySelectorAll('.noprint').forEach(n => n.remove());
+  for (const img of el.querySelectorAll('img')) { try { img.src = await dataUrl(img.getAttribute('src')); } catch { /* keep */ } }
+  for (const n of el.querySelectorAll('[style*="background-image"]')) { const m = n.style.backgroundImage.match(/url\(["']?(.*?)["']?\)/); if (m) { try { n.style.backgroundImage = `url(${await dataUrl(m[1])})`; } catch { /* keep */ } } }
+  let css = ''; try { css = await (await fetch('/app/css/portal.css')).text(); } catch { /* no styles */ }
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${document.title}</title><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>${css}\nbody{background:#fff;padding:24px;max-width:980px;margin:auto}.print-area{position:static!important}.paper{border:0!important}</style></head><body>${el.outerHTML}</body></html>`;
+  const a = h('a', { href: URL.createObjectURL(new Blob([html], { type: 'text/html' })), download: `${file}-${iso(today())}.html` }); document.body.append(a); a.click(); a.remove(); toast('Report downloaded');
+}
 
 // ---- Annual report
 function annual(ctx, st) {
@@ -38,7 +49,7 @@ function annual(ctx, st) {
   const an = (data.annual || {})[yr], secs = [];
   if (on('goals')) secs.push(psec('Goals and vision', an && an.vision && (an.vision.word || an.vision.become) ? h('div', null, an.vision.word ? h('p', null, h('b', null, `Word of ${yr}: `), an.vision.word) : null, an.vision.become ? h('p', null, h('b', null, 'Who I am becoming: '), an.vision.become) : null, an.vision.important ? h('p', null, h('b', null, 'What matters most: '), an.vision.important) : null) : h('p', { class: 'muted' }, `No annual vision recorded for ${yr}.`), section(goals, data, child)));
   SECS.forEach(([k, name, fn]) => { if (on(k)) secs.push(psec(name, section(fn, data, child))); });
-  const controls = h('section', { class: 'card noprint' }, h('div', { class: 'card-head' }, h('div', { class: 'grow' }, h('h3', null, 'Build the report'), h('div', { class: 'sub' }, 'Choose the year and which sections to include.')), printBtn()),
+  const controls = h('section', { class: 'card noprint' }, h('div', { class: 'card-head' }, h('div', { class: 'grow' }, h('h3', null, 'Build the report'), h('div', { class: 'sub' }, 'Choose the year and which sections to include.')), printBtn('Print or save as PDF', `${child.name.split(' ')[0].toLowerCase()}-annual-report-${yr}`)),
     h('div', { style: { padding: '16px 20px' }, class: 'stack' },
       h('div', { class: 'row wrap' }, years.map(y => h('button', { class: 'pill-btn' + (y === yr ? ' on' : ''), onclick: () => { st.rptYear = y; again(); } }, y))),
       h('div', { class: 'row wrap' }, [['goals', 'Goals and vision'], ...SECS.map(s => [s[0], s[1]])].map(([k, n]) => h('label', { class: 'chk-pill' }, h('input', { type: 'checkbox', checked: on(k), onchange: e => { off[k] = !e.target.checked; again(); } }), n)))));
@@ -57,7 +68,7 @@ function share(ctx, st) {
   const doc = aud === 'doctor' ? doctorDoc(child, data, note.doctor) : teacherDoc(child, data, note.teacher);
   const text = () => doc.text.join('\n');
   return h('div', { class: 'stack-lg' },
-    h('section', { class: 'card noprint' }, h('div', { class: 'card-head' }, h('div', { class: 'grow' }, h('h3', null, 'Who is this for?'), h('div', { class: 'sub' }, 'A short, factual summary with only what that person needs. Nothing private is added.')), printBtn()),
+    h('section', { class: 'card noprint' }, h('div', { class: 'card-head' }, h('div', { class: 'grow' }, h('h3', null, 'Who is this for?'), h('div', { class: 'sub' }, 'A short, factual summary with only what that person needs. Nothing private is added.')), printBtn('Print or save as PDF', `${child.name.split(' ')[0].toLowerCase()}-${aud}-summary`)),
       h('div', { style: { padding: '16px 20px' }, class: 'stack' },
         h('div', { class: 'row wrap' }, [['teacher', 'Teacher or school', 'bookOpen'], ['doctor', 'Doctor or clinic', 'stethoscope']].map(([k, n, ic]) => h('button', { class: 'pill-btn' + (k === aud ? ' on' : ''), onclick: () => { st.rptAud = k; again(); } }, icon(ic, 15), n))),
         field('A note from you (optional, appears on the summary)', h('textarea', { class: 'textarea', rows: 3, placeholder: aud === 'doctor' ? 'e.g. Reason for the visit, symptoms, questions' : 'e.g. What we would like to talk about, changes at home', value: note[aud] || '', oninput: e => { note[aud] = e.target.value; store.save(); } })),
@@ -119,6 +130,6 @@ function card({ child, data }) {
     h('div', { class: 'wc-line' }, h('b', null, 'Conditions: '), dx.length ? dx.map(x => x.dx).join(', ') : 'none recorded'), p.epi && p.epi !== 'No' ? h('div', { class: 'wc-line' }, h('b', null, 'Carries adrenaline: '), p.epi) : null);
   const full = doctorDoc(child, data, '').node; full.classList.remove('print-area');
   return h('div', { class: 'stack-lg' },
-    h('section', { class: 'card noprint' }, h('div', { class: 'card-head' }, h('div', { class: 'grow' }, h('h3', null, 'Printable health card'), h('div', { class: 'sub' }, 'Cut out the wallet card (it prints at credit-card size), fold it, and keep one in the school bag. The full page below is for the fridge or a new clinician.')), printBtn('Print the card and page'))),
+    h('section', { class: 'card noprint' }, h('div', { class: 'card-head' }, h('div', { class: 'grow' }, h('h3', null, 'Printable health card'), h('div', { class: 'sub' }, 'Cut out the wallet card (it prints at credit-card size), fold it, and keep one in the school bag. The full page below is for the fridge or a new clinician.')), printBtn('Print the card and page', `${child.name.split(' ')[0].toLowerCase()}-health-card`))),
     h('div', { class: 'print-area card-sheet' }, h('div', { class: 'wallet-row' }, front, back), h('div', { class: 'wallet-cut' }, 'Cut along the border and fold'), full));
 }
