@@ -20,6 +20,7 @@ export const MODULES = [
       { id: 'exams', name: 'Exam Prep Calendar', icon: 'hourglass', color: '#F5781E', tags: ['Per exam', 'Backwards plan', '6 weeks'], blurb: 'Enter the exam date and subjects; ORCHARDS builds the day-by-day revision plan and tracks confidence.', loader: () => import('./academic/exams.js') },
       { id: 'meetings', name: 'Parent-Teacher Notes', icon: 'message', color: '#F52390', tags: ['Per meeting', 'Advocacy', 'Timeline'], blurb: 'Prepare questions, rate eight dimensions, record targets and actions, and flag concerns until resolved.', loader: () => import('./academic/meetings.js') },
       { id: 'projects', name: 'School Project Planner', icon: 'layers', color: '#111114', childOk: true, tags: ['Per project', '4 phases', 'Timeline'], blurb: 'Research, plan, execute and review any school project, with materials, team roles and a Gantt timeline.', loader: () => import('./academic/projects.js') },
+      { id: 'vault', name: 'Photos & Documents', icon: 'paperclip', color: '#F52390', tags: ['School reports','Exam results','Scans'], blurb: 'Keep school reports, certificates and project photos next to the grades they explain.', loader: () => import('./academic/vault.js') },
     ],
     hub: () => import('./academic/hub.js'),
   },
@@ -44,6 +45,7 @@ export const MODULES = [
       { id: 'style', name: 'Learning Style Assessment', icon: 'compass', color: '#F74C5E', childOk: true, tags: ['VARK', '10 questions', 'Every 1–2 years'], blurb: 'A ten-question VARK profile, the environment that suits the child and study methods for each learning style.', loader: () => import('./learning/j-style.js') },
       { id: 'awards', name: 'Academic Awards Journal', icon: 'medal', color: '#F52390', childOk: true, tags: ['Per award', 'Yearbook', 'Vault'], blurb: 'Every award with the work behind it and a parent note written to be read at twenty-five.', loader: () => import('./learning/j-awards.js') },
       { id: 'showcase', name: 'Talent Showcase Planner', icon: 'flag', color: '#101013', tags: ['Per performance', '12 weeks', '7 sheets'], blurb: 'A 12-week countdown, prep log, material heat map, mental preparation, equipment list and debrief.', loader: () => import('./learning/showcase.js') },
+      { id: 'vault', name: 'Photos & Documents', icon: 'paperclip', color: '#F52390', tags: ['Certificates','Awards','Evidence'], blurb: 'Certificates, awards and evidence of learning, ready to open or download.', loader: () => import('./learning/vault.js') },
     ],
   },
   {
@@ -86,6 +88,7 @@ export const MODULES = [
       { id: 'meds', name: 'Prescription & Medication Log', icon: 'pill', color: '#F52390', tags: ['Refills','Side effects','Interactions'], blurb: 'Current and past medicines, side effects, what worked, refills so you never run out, and interactions to flag.', loader: () => import('./health/j-meds.js') },
       { id: 'specialist', name: 'Specialist Visit Notes', icon: 'message', color: '#F5781E', tags: ['Per visit','Actions','Referrals'], blurb: 'Structured notes for every appointment with actions, referrals, follow-ups and questions for next time.', loader: () => import('./health/j-specialist.js') },
       { id: 'contacts', name: 'Insurance & Provider Contacts', icon: 'phone', color: '#101013', tags: ['Wallet card','Insurance','Emergency'], blurb: 'Every provider, policy and emergency contact, with a printable wallet-size emergency card.', loader: () => import('./health/j-contacts.js') },
+      { id: 'vault', name: 'Photos & Documents', icon: 'paperclip', color: '#F52390', tags: ['Prescriptions','Clinic letters','Insurance'], blurb: 'Prescriptions, clinic letters, test results and insurance cards, kept with the health record.', loader: () => import('./health/vault.js') },
     ],
   },
   {
@@ -146,6 +149,7 @@ export const MODULES = [
       { id: 'favourites', name: 'Favourite Things at Every Age', icon: 'star', color: '#F5781E', childOk: true, tags: ['Ages 2 to 18','20 answers a year','Compare'], blurb: 'One page a year with twenty small answers and the one thing that surprised you. Compare any favourite across the years.', loader: () => import('./memory/j-favourites.js') },
       { id: 'milestones', name: 'Milestone Letters from Parent', icon: 'mail', color: '#F52390', tags: ['25 milestones','Five parts','Sealed until the day'], blurb: 'Write within 48 hours of the moment, seal it and give it on the right day. Parent only until delivery.', loader: () => import('./memory/j-milestones.js') },
       { id: 'legacy', name: 'Legacy Letter', icon: 'pen', color: '#F74C5E', tags: ['Eleven sections','Evidence log','Parent only'], blurb: 'The final output of the system: an honest, evidence-based letter written before the 18th birthday and read last.', loader: () => import('./memory/j-legacy.js') },
+      { id: 'vault', name: 'Photos & Documents', icon: 'paperclip', color: '#F52390', tags: ['Drawings','Photos','Letters'], blurb: 'Drawings, photos and letters worth keeping for good.', loader: () => import('./memory/vault.js') },
     ],
   },
   {
