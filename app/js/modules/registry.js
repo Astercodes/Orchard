@@ -143,12 +143,11 @@ export const MODULES = [
     features: [
       { id: 'favourites', name: 'Favourite Things at Every Age', icon: 'star', color: '#F5781E', childOk: true, tags: ['Ages 2 to 18','20 answers a year','Compare'], blurb: 'One page a year with twenty small answers and the one thing that surprised you. Compare any favourite across the years.', loader: () => import('./memory/j-favourites.js') },
       { id: 'milestones', name: 'Milestone Letters from Parent', icon: 'mail', color: '#F52390', tags: ['25 milestones','Five parts','Sealed until the day'], blurb: 'Write within 48 hours of the moment, seal it and give it on the right day. Parent only until delivery.', loader: () => import('./memory/j-milestones.js') },
+      { id: 'bucket', name: 'Bucket List by Age', icon: 'flag', color: '#F52390', childOk: true, tags: ['377 ideas','Six age phases','Memory Vault'], blurb: 'Hundreds of experiences, lessons and tastes across six age phases, ticked off together, with a photo and a memory note for each.', loader: () => import('./memory/j-bucket.js') },
+      { id: 'legacy', name: 'Legacy Letter', icon: 'pen', color: '#F74C5E', tags: ['Eleven sections','Evidence log','Parent only'], blurb: 'The final output of the system: an honest, evidence-based letter written before the 18th birthday and read last.', loader: () => import('./memory/j-legacy.js') },
       { id: 'voice', name: 'In Their Own Words', icon: 'message', color: '#F5781E', childOk: true, tags: ['Yearly interview','Age-matched questions','Word for word'], blurb: 'A yearly interview where the child answers in their own words and nobody corrects them. Read it back in ten years.', loader: () => import('./memory/j-voice.js') },
-      { id: 'bucket', name: 'Bucket List by Age', icon: 'flag', color: '#F52390', childOk: true, tags: ['Five age stages','Tick together','Story of each'], blurb: 'Things worth doing before each stage passes, ticked off together with a line about how it went.', loader: () => import('./memory/j-bucket.js') },
       { id: 'stories', name: 'Family Stories & Traditions', icon: 'book', color: '#F5781E', tags: ['Told by','Traditions','Voice notes'], blurb: 'The stories grandparents tell and the rituals your family repeats, written down in their words with recordings attached.', loader: () => import('./memory/j-stories.js') },
       { id: 'capsule', name: 'Time Capsule', icon: 'gift', color: '#F52390', tags: ['Sealed','Open-on date','Reaction'], blurb: 'Letters, photos and predictions sealed today and opened on a date you choose, with the reaction recorded.', loader: () => import('./memory/j-capsule.js') },
-
-      { id: 'legacy', name: 'Legacy Letter', icon: 'pen', color: '#F74C5E', tags: ['Eleven sections','Evidence log','Parent only'], blurb: 'The final output of the system: an honest, evidence-based letter written before the 18th birthday and read last.', loader: () => import('./memory/j-legacy.js') },
     ],
   },
   {

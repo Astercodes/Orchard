@@ -1,7 +1,7 @@
 import { h, svg, childAvatar, $, $$, icon, modal, toast, drawer, field, selectEl, uid, initials } from './lib/dom.js';
 import { store } from './lib/store.js';
 import { ageOn, today, iso } from './lib/dates.js';
-import { mergeDuplicates } from './lib/migrate.js';
+import { mergeDuplicates, migrateBucket } from './lib/migrate.js';
 import { MODULES, findFeature, MOVED } from './modules/registry.js';
 import { progress as startProgress } from './modules/start.js';
 import { buildIndex, search as searchRecords } from './lib/search.js';
@@ -19,7 +19,7 @@ function parseHash() { return (location.hash.replace(/^#\/?/, '') || '').split('
 export async function render({ keepScroll = false } = {}) {
   applyTheme(store.state.settings.theme || 'light');
   const app = mount(); app.classList.remove('boot');
-  refreshStaleSample(); mergeDuplicates(store);
+  refreshStaleSample(); mergeDuplicates(store); migrateBucket(store);
   if (!store.hasChildren()) { app.replaceChildren(onboarding()); return; }
   const parts = parseHash(), role = store.state.settings.role;
   let [mid, fid, ...rest] = parts;

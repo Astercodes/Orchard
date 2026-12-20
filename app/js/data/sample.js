@@ -24,7 +24,7 @@ import { defaultFocus, FOCUS_TASKS, DAY_LISTS } from './prompts.js';
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const pick = a => a[Math.floor(rnd() * a.length)];
 
-export const SAMPLE_V = 9;
+export const SAMPLE_V = 10;
 // Browsers that saved an older demo (one child, no version stamp) get the current four-child family automatically.
 export function refreshStaleSample() {
   const st = store.state, fam = new Set(FAMILY.map(f => f.first)), old = st.children.length > 0 && st.children.every(c => c.parent === 'Ada Okafor' && fam.has(c.name.split(' ')[0]));
