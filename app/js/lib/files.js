@@ -38,7 +38,15 @@ export async function saveFile(file) {
 }
 export async function openFile(meta) {
   const b = await getBlob(meta.id); if (!b) { toast('That file is not on this device', 'info'); return; }
-  const u = URL.createObjectURL(b); window.open(u, '_blank'); setTimeout(() => URL.revokeObjectURL(u), 60000);
+  const u = URL.createObjectURL(b);
+  if (isImage(meta)) { // in-page viewer: no pop-up blocker, Esc or click to close
+    const close = () => { box.remove(); document.removeEventListener('keydown', key); URL.revokeObjectURL(u); }, key = e => e.key === 'Escape' && close();
+    const box = h('div', { class: 'lightbox', role: 'dialog', 'aria-label': meta.name, onclick: close, style: { position: 'fixed', inset: '0', background: 'rgba(10,10,14,.88)', zIndex: '9999', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '12px', padding: '20px', cursor: 'zoom-out' } },
+      h('img', { src: u, alt: meta.name, style: { maxWidth: '94vw', maxHeight: '80vh', borderRadius: '10px', background: '#fff', objectFit: 'contain' } }),
+      h('div', { style: { display: 'flex', gap: '10px', alignItems: 'center', color: '#fff' } }, h('span', null, meta.name), h('button', { class: 'btn sm', onclick: e => { e.stopPropagation(); downloadFile(meta); } }, 'Download'), h('button', { class: 'btn sm', onclick: close }, 'Close')));
+    document.body.append(box); document.addEventListener('keydown', key); return;
+  }
+  window.open(u, '_blank'); setTimeout(() => URL.revokeObjectURL(u), 60000);
 }
 export async function downloadFile(meta) {
   const b = await getBlob(meta.id); if (!b) { toast('That file is not on this device', 'info'); return; }
@@ -52,7 +60,7 @@ export async function photoDataUrl(file) {
 }
 // A thumbnail element that loads its image lazily.
 export function thumb(meta, cls = 'file-thumb') {
-  const el = h('div', { class: cls }, isImage(meta) ? null : icon(/pdf/.test(meta.type) ? 'file' : 'paperclip', 22));
+  const el = h('div', { class: cls, title: 'Click to view', style: { cursor: 'pointer' }, onclick: e => { e.preventDefault(); e.stopPropagation(); openFile(meta); } }, isImage(meta) ? null : icon(/pdf/.test(meta.type) ? 'file' : 'paperclip', 22));
   if (isImage(meta)) getBlob(meta.id).then(b => { if (b) el.style.backgroundImage = `url(${URL.createObjectURL(b)})`; }).catch(() => {});
   return el;
 }
