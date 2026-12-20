@@ -13,5 +13,8 @@ export function memoryReminders(data, role, child) {
   }
   const L = c('milestones', 'letters');
   if (L.length) { const last = L.map(l => l.date).sort().pop(); if (last && diffDays(t, parse(last)) > 150) out.push({ k: 'ms' + last, tone: 'blue', icon: 'mail', title: 'A milestone worth a letter?', text: 'It has been a while since the last one. Write within 48 hours of the moment.', href: '#/memory/milestones/map' }); }
+  const cap = c('capsule', 'items').filter(x => x.status !== 'Opened' && x.open && diffDays(parse(x.open), t) <= 0);
+  if (cap.length) out.push({ k: 'tc' + cap[0].id, tone: 'gold', icon: 'gift', title: 'A time capsule is ready to open', text: cap[0].what + (cap.length > 1 ? ` and ${cap.length - 1} more` : ''), href: '#/memory/capsule/items' });
+  if (child && child.dob && t.getMonth() >= 10 && !c('voice', 'answers').some(x => String(x.year) === String(t.getFullYear()))) out.push({ k: 'vo' + t.getFullYear(), tone: 'blue', icon: 'message', title: 'Yearly interview: In Their Own Words', text: 'Ask a few questions before the year ends and write the answers word for word.', href: '#/memory/voice/answers' });
   return out;
 }

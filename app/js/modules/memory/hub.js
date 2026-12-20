@@ -6,7 +6,7 @@ import { mem, colOf } from './model.js';
 export function render({ child, data, role }) {
   mem(data);
   const first = child.name.split(' ')[0], c = (k, n) => colOf(data, k, n), Y = c('favourites', 'years'), L = c('milestones', 'letters'), Lx = (data.memory.journals.legacy || {}).l || {}, secs = Object.keys(Lx).filter(k => /^s\d+$/.test(k) && (Lx[k] || '').trim()).length;
-  const info = { favourites: `${Y.length} of 17 years`, milestones: `${L.length} of 25 letters`, legacy: `${secs} of 11 sections` };
+  const info = { favourites: `${Y.length} of 17 years`, milestones: `${L.length} of 25 letters`, legacy: `${secs} of 11 sections`, voice: `${c('voice', 'answers').length} answers`, bucket: `${c('bucket', 'items').filter(x => x.status === 'Done').length} done`, stories: `${c('stories', 'stories').length} stories`, capsule: `${c('capsule', 'items').filter(x => x.status !== 'Opened').length} sealed` };
   const mod = MODULES.find(m => m.id === 'memory'), rem = reminders(child.id).filter(r => /^#\/memory/.test(r.href)).slice(0, 3), feats = mod.features.filter(f => role !== 'child' || f.childOk);
   return h('div', null,
     h('div', { class: 'hero' }, h('div', { class: 'eyebrow' }, h('i'), 'Module 11 · Memory & Legacy Vault'),
