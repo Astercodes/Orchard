@@ -59,7 +59,7 @@ export const STAGES = [
     ['academic', 'exams', 'Build the exam prep calendar', 'Backwards from the exam date.'],
     ['academic', 'semester', 'Set semester target grades', 'Targets and an action per subject.'],
     ['finance', 'fund', 'Open the future fund planner', 'See what regular saving becomes.'],
-    ['finance', 'career', 'Explore future careers', 'Values, strengths and real options.'],
+    ['lifestages', 'pathways', 'Explore subjects and careers', 'Interests, strengths and real options.'],
     ['finance', 'invest', 'Start the investing concepts journal', 'Learn by explaining it back.'],
     ['social', 'leadership', 'Log leadership roles', 'Evidence for applications and confidence.'],
     ['character', 'service', 'Track community service', 'Hours and what was learned.'],

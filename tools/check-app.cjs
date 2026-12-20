@@ -60,21 +60,18 @@ const assert = (c, m) => { if (!c) { console.log('FAIL:', m); process.exitCode =
   // module 3
   await p.goto(base + '#/learning'); await p.waitForTimeout(500);
   assert(await p.locator('text=Knowledge & Learning OS').count() >= 1, 'learning hub renders');
-  for (const r of ['interest','interest/new','reading/dashboard','reading/log','reading/shelf','reading/authors','reading/genres','reading/goals','reading/years','reading/highlights','enrichment/dashboard','enrichment/log','enrichment/skills','enrichment/portfolio','mentors','mentors/new','mentors/log','mentors/comms','mentors/review','performance/overview','performance/events','performance/new','performance/pbs','performance/prep','performance/pattern','showcase','showcase/new']) {
+  for (const r of ['reading/dashboard','reading/log','reading/shelf','reading/authors','reading/genres','reading/goals','reading/years','reading/highlights','enrichment/dashboard','enrichment/log','enrichment/skills','enrichment/portfolio',]) {
     await p.goto(base + '#/learning/' + r); await p.waitForTimeout(350);
     assert(await p.locator('h1').count() >= 1, 'learning/' + r + ' renders');
   }
   await p.goto(base + '#/learning/reading/log'); await p.waitForTimeout(400);
   await p.fill('input[placeholder="Book title"]', 'Test Book'); await p.fill('input[placeholder="Author"]', 'A. Author'); await p.fill('input[placeholder="0"]', '120'); await p.click('text=Add to log'); await p.waitForTimeout(500);
   assert(await p.locator('.book-row:has-text("Test Book")').count() === 1, 'reading log adds a book');
-  await p.goto(base + '#/learning/interest/new'); await p.waitForTimeout(400); await p.click('text=Begin with Performing Arts'); await p.waitForTimeout(300);
-  await p.click('.rate-dot >> nth=4'); await p.waitForTimeout(300);
-  assert(await p.locator('.rate-dot.on').count() >= 1, 'interest rating registers');
   for (const r of ['book','book/entries','week','week/entries','vocab','vocab/words','vocab/review','debate/entries','docs/viewing','docs/actions','podcast/episodes','podcast/insights','dive/dives','dive/reading','gk','gk/planner','gk/questions','gk/quiz','gk/scores','gk/gaps']) {
     await p.goto(base + '#/learning/' + r); await p.waitForTimeout(350);
     assert(await p.locator('h1').count() >= 1, 'learning/' + r + ' renders');
   }
-  for (const r of ['style','style/assess','style/env','style/stages','style/notes','style/take','style/guide','readlevel','readlevel/levels','readlevel/books','readlevel/fluency','readlevel/milestones','readlevel/genres','awards','awards/awards','awards/yearbook']) {
+  for (const r of ['style','style/assess','style/env','style/stages','style/notes','style/take','style/guide','readlevel','readlevel/levels','readlevel/books','readlevel/fluency','readlevel/milestones','readlevel/genres',]) {
     await p.goto(base + '#/learning/' + r); await p.waitForTimeout(350);
     assert(await p.locator('h1').count() >= 1, 'learning/' + r + ' renders');
   }
@@ -108,7 +105,7 @@ const assert = (c, m) => { if (!c) { console.log('FAIL:', m); process.exitCode =
   await p.goto(base + '#/health/allergy/reactions'); await p.waitForTimeout(400);
   const nh = await p.locator('.j-row').count(); await p.fill('.card input[type=text] >> nth=0', 'Egg (cake)'); await p.click('text=Save entry'); await p.waitForTimeout(500);
   assert(await p.locator('.j-row').count() === nh + 1, 'allergy reaction saves');
-  for (const r of ['hub','growth','growth/measurements','growth/visits','growth/charts','growth/flags','growth/profile','growth/cadence','food','food/log','food/allergens','food/reactions','food/texture','food/clinic','food/rule','food/stages','intolerance','intolerance/allergens','intolerance/reactions','intolerance/safe','intolerance/school','intolerance/plan','intolerance/sync','lunchbox','lunchbox/rotation','lunchbox/favourites','lunchbox/plan','lunchbox/season','meals','meals/batch','meals/shopping','meals/plan','recipes','recipes/recipes','recipes/rejected','recipes/finder','recipes/favs','supps','supps/active','supps/stock','supps/costs','supps/response','supps/today','supps/ref']) {
+  for (const r of ['hub','growth','growth/measurements','growth/visits','growth/charts','growth/flags','growth/profile','growth/cadence','food','food/log','food/allergens','food/reactions','food/texture','food/clinic','food/rule','food/stages','lunchbox','lunchbox/rotation','lunchbox/favourites','lunchbox/plan','lunchbox/season','meals','meals/batch','meals/shopping','meals/plan','recipes','recipes/recipes','recipes/rejected','recipes/finder','recipes/favs','supps','supps/active','supps/stock','supps/costs','supps/response','supps/today','supps/ref']) {
     await p.goto(base + '#/nutrition' + (r === 'hub' ? '' : '/' + r)); await p.waitForTimeout(300);
     assert(await p.locator('h1').count() >= 1, 'nutrition/' + r + ' renders');
   }
@@ -133,7 +130,7 @@ const assert = (c, m) => { if (!c) { console.log('FAIL:', m); process.exitCode =
   await p.goto(base + '#/character/integrity/entries'); await p.waitForTimeout(400); await p.fill('.card textarea >> nth=0', 'Told a small lie'); await p.click('text=Save entry'); await p.waitForTimeout(500);
   assert(await p.locator('.j-row').count() >= 1, 'integrity entry saves');
   await p.click('.role-seg button:has-text("Parent")'); await p.waitForTimeout(300);
-  for (const r of ['hub','allowance','allowance/weeks','allowance/chores','allowance/annual','allowance/week','allowance/chart','allowance/jars','allowance/balance','savings','savings/goals','savings/sheets','savings/stretch','hustle','hustle/log','hustle/experiments','hustle/ideas','hustle/pricing','hustle/rankings','fund','fund/contributions','fund/valuations','fund/setup','fund/calc','fund/growth','invest','invest/map','invest/concept','invest/calc','invest/vocab','invest/parent','wants','wants/audit','wants/classify','wants/budget','wants/debate','career','career/worksheet','career/compare','career/parent']) {
+  for (const r of ['hub','allowance','allowance/weeks','allowance/chores','allowance/annual','allowance/week','allowance/chart','allowance/jars','allowance/balance','savings','savings/goals','savings/sheets','savings/stretch','hustle','hustle/log','hustle/experiments','hustle/ideas','hustle/pricing','hustle/rankings','fund','fund/contributions','fund/valuations','fund/setup','fund/calc','fund/growth','invest','invest/map','invest/concept','invest/calc','invest/vocab','invest/parent','wants','wants/audit','wants/classify','wants/budget','wants/debate',]) {
     await p.goto(base + '#/finance' + (r === 'hub' ? '' : '/' + r)); await p.waitForTimeout(300);
     assert(await p.locator('h1').count() >= 1, 'finance/' + r + ' renders');
   }
@@ -164,9 +161,13 @@ const assert = (c, m) => { if (!c) { console.log('FAIL:', m); process.exitCode =
   assert(await p.locator('.j-row').count() >= 1, 'activity saves');
   await p.keyboard.press('Control+k'); await p.waitForTimeout(1500); await p.keyboard.type('chess'); await p.waitForTimeout(500);
   assert(await p.locator('.palette .res a').count()   >= 1, 'search finds written records'); await p.keyboard.press('Escape');
-  for (const r of ['documents','reports/annual','reports/share','reports/card','academic/vault','health/vault','memory/vault','learning/vault','lifestages','lifestages/early','lifestages/teen','lifestages/digital','lifestages/driving','lifestages/jobs','lifestages/uni','lifestages/pathways','lifestages/idvault','lifestages/travel','lifestages/infocard','lifestages/handover','health/sleep','health/fitness','health/motor','health/posture','health/senses']) {
+  for (const r of ['documents','reports/annual','reports/share','reports/card','lifestages','lifestages/early','lifestages/teen','lifestages/digital','lifestages/driving','lifestages/jobs','lifestages/uni','lifestages/pathways','lifestages/idvault','lifestages/travel','lifestages/infocard','lifestages/handover','health/sleep','health/fitness','health/motor','health/posture','health/senses']) {
     await p.goto(base + '#/' + r); await p.waitForTimeout(350);
     assert(await p.locator('h1').count() >= 1, r + ' renders');
+  }
+  for (const [from, to] of [['health/vault', '#/documents'], ['learning/interest', '#/talents/inventory'], ['learning/mentors', '#/talents/coaches'], ['nutrition/intolerance', '#/health/allergy'], ['finance/career', '#/lifestages/pathways']]) {
+    await p.goto(base + '#/' + from); await p.waitForTimeout(500);
+    assert(p.url().includes(to), 'old link ' + from + ' lands on ' + to);
   }
   await p.goto(base + '#/documents'); await p.waitForTimeout(400); await p.setInputFiles('input[type=file]', require('path').join(__dirname, '..', 'assets', 'mark.svg')); await p.waitForTimeout(700);
   assert(await p.locator('.vault-card').count() >= 1, 'document upload saves');

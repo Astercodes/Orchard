@@ -10,7 +10,6 @@ export function financeReminders(data, role, child) {
   const inv = (J.invest || {}).c || {}, doneM = Object.values(inv).filter(x => x.done && (x.date || '').startsWith(iso(t).slice(0, 7))).length;
   if (age >= 10 && role === 'child' && !doneM && t.getDate() >= 15) out.push({ k: 'iv' + iso(t).slice(0, 7), tone: 'blue', icon: 'activity', title: 'This month\'s investing concept', text: 'One idea a month. Research it, do the exercise and ask a parent.', href: '#/finance/invest/map' });
   const cw = (J.career || {}).w || {};
-  if (age >= 10 && !cw[String(t.getFullYear())] && t.getMonth() >= 8) out.push({ k: 'cr' + t.getFullYear(), tone: 'blue', icon: 'flag', title: 'Annual career exploration worksheet', text: 'One copy a year from age 10. Compare across years to watch the thinking evolve.', href: '#/finance/career/worksheet' });
   if (role === 'child') return out;
   const S = (J.fund || {}).setup;
   if (S && S.reviewMonth && S.reviewMonth.toLowerCase() === MONTHS[t.getMonth()].toLowerCase() && !c('fund', 'valuations').some(v => (v.date || '').startsWith(String(t.getFullYear())))) out.push({ k: 'fd' + t.getFullYear(), tone: 'amber', icon: 'trophy', title: 'College fund annual review', text: 'Record this year\'s statement value and check the plan is on track.', href: '#/finance/fund/valuations' });
