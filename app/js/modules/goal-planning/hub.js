@@ -45,6 +45,7 @@ export function render({ child, data, role, go }) {
         h('div', { class: 'tags' }, f.tags.map(x => h('span', { class: 'badge' }, x))),
         h('div', { class: 'go' }, 'Open', icon('arrowR', 15)));
     })),
+    h('a', { href: '#/memory/bucket' }, callout('gold', 'flag', 'Bucket List by Age', 'Goals for the things worth doing together before each age passes. 377 ideas across six age phases, with photos and memory notes. Open the Bucket List')),
     h('div', { class: 'card pad', style: { marginTop: '22px' } },
       h('div', { class: 'h3', style: { marginBottom: '4px' } }, 'How the five features connect'),
       h('p', { class: 'muted small', style: { marginBottom: '14px' } }, 'Direction flows down from the annual vision. Evidence flows back up from the daily habits.'),
