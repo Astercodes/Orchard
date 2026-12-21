@@ -145,6 +145,12 @@ export async function restoreSnapshot(id) {
   store.replace(j[0].state); await syncNow();
 }
 
+// ---------- share links for teachers and doctors ----------
+export const createShare = (title, html, days) => rpc('orchard_create_share', { p_title: title, p_html: html, p_days: days });
+export const listShares = () => rpc('orchard_list_shares');
+export const revokeShare = t => rpc('orchard_revoke_share', { p_token: t });
+export const shareUrl = t => `${location.origin}${location.pathname.replace(/\/app\/.*$/, '/app/')}share.html?t=${t}`;
+
 // ---------- photos ----------
 const path = id => `${meta().fid}/${id}`;
 fileHooks.up = async (id, blob) => { if (!signedIn() || isDemo(store.state)) return; try { await family(); const r = await api(`/storage/v1/object/orchard-files/${path(id)}`, { method: 'POST', blob, headers: { 'Content-Type': blob.type || 'application/octet-stream', 'x-upsert': 'true' } }); if (!r.ok) throw 0; } catch { /* uploadMissing retries on the next sync */ } };
