@@ -151,6 +151,22 @@ export const listShares = () => rpc('orchard_list_shares');
 export const revokeShare = t => rpc('orchard_revoke_share', { p_token: t });
 export const shareUrl = t => `${location.origin}${location.pathname.replace(/\/app\/.*$/, '/app/')}share.html?t=${t}`;
 
+// ---------- erase cloud data ----------
+// Removes this family's cloud copy (data, versions, share links, photos). The data on this device is kept.
+export async function eraseCloud(deleteAccount) {
+  const L = await rpc('orchard_list_family'), others = L.members.filter(m => !m.me && m.role === 'parent').length, fid = meta().fid;
+  if (others && !deleteAccount) throw new Error('Another parent shares this family. Remove them first, or delete only your account.');
+  if (!others && fid) {
+    for (let page = 0; page < 20; page++) {                       // photos first, while access still exists
+      const r = await api('/storage/v1/object/list/orchard-files', { method: 'POST', body: { prefix: fid, limit: 100 } }), objs = r.ok ? await r.json() : [];
+      if (!objs.length) break;
+      await api('/storage/v1/object/orchard-files', { method: 'DELETE', body: { prefixes: objs.map(o => `${fid}/${o.name}`) } });
+    }
+  }
+  await rpc('orchard_erase_cloud', { p_delete_account: !!deleteAccount });
+  signOut();
+}
+
 // ---------- photos ----------
 const path = id => `${meta().fid}/${id}`;
 fileHooks.up = async (id, blob) => { if (!signedIn() || isDemo(store.state)) return; try { await family(); const r = await api(`/storage/v1/object/orchard-files/${path(id)}`, { method: 'POST', blob, headers: { 'Content-Type': blob.type || 'application/octet-stream', 'x-upsert': 'true' } }); if (!r.ok) throw 0; } catch { /* uploadMissing retries on the next sync */ } };
