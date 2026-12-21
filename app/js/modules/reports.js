@@ -1,5 +1,7 @@
 // Reports & printing: annual report, teacher / doctor summaries and the printable health card. All built from the records already kept.
-import { h, icon, pageHead, field, toast, childAvatar } from '../lib/dom.js';
+import { h, icon, pageHead, field, toast, childAvatar, modal, selectEl } from '../lib/dom.js';
+import { signedIn, createShare, listShares, revokeShare, shareUrl } from '../lib/cloud.js';
+import { cloudModal } from '../lib/cloud-ui.js';
 import { today, iso, parse, fmt, fmtLong, ageOn, diffDays, addDays, mondayOf } from '../lib/dates.js';
 import { colOf, hea } from './health/model.js';
 import { acad, subjectStats, alertOf, LEVELS, band, trendOf, patterns, hwStats, r1 } from './academic/model.js';
@@ -27,16 +29,30 @@ export function render(ctx) {
     h('div', { class: 'row wrap noprint', style: { marginBottom: '18px' } }, VIEWS.map(v => h('a', { class: 'pill-btn' + (v[0] === V[0] ? ' on' : ''), href: '#/reports/' + v[0] }, icon(v[2], 15), v[1]))),
     body);
 }
-const printBtn = (label = 'Print or save as PDF', file = 'report') => h('div', { class: 'row', style: { gap: '8px' } }, h('button', { class: 'btn', onclick: () => downloadDoc(file) }, icon('download', 16), 'Download'), h('button', { class: 'btn gold', onclick: () => window.print() }, icon('printer', 16), label));
+const printBtn = (label = 'Print or save as PDF', file = 'report') => h('div', { class: 'row', style: { gap: '8px' } }, h('button', { class: 'btn', onclick: () => downloadDoc(file) }, icon('download', 16), 'Download'), h('button', { class: 'btn', onclick: () => shareDialog(file) }, icon('share', 16), 'Share link'), h('button', { class: 'btn gold', onclick: () => window.print() }, icon('printer', 16), label));
+
+// A private link a teacher or doctor can open without an account. It shows a frozen copy of the report and expires.
+async function shareDialog(file) {
+  if (!signedIn()) { toast('Sign in to a cloud account to create share links', 'info'); cloudModal(); return; }
+  const f = { days: 7 }, out = h('div', { class: 'stack-sm' });
+  const drawList = async () => { let L = []; try { L = await listShares(); } catch { /* none */ } out.replaceChildren(...(L.length ? [h('div', { class: 'strong small' }, 'Active links')] : []), ...L.map(x => h('div', { class: 'enrich-row' }, h('div', { class: 'grow' }, h('div', { class: 'small' }, x.title), h('div', { class: 'tiny muted' }, `Expires ${new Date(x.expires_at).toLocaleDateString()} · opened ${x.views} time${x.views === 1 ? '' : 's'}`)), h('button', { class: 'btn sm', onclick: async () => { try { await navigator.clipboard.writeText(shareUrl(x.token)); toast('Link copied'); } catch { prompt('Copy this link', shareUrl(x.token)); } } }, 'Copy'), h('button', { class: 'btn ghost sm', onclick: async () => { await revokeShare(x.token).catch(() => {}); drawList(); } }, 'Cancel')))); };
+  drawList();
+  modal({ title: 'Share this report', body: h('div', { class: 'stack' }, h('p', null, 'Creates a private web link to a frozen copy of the report as it is now. Anyone with the link can read it, so send it only to the person it is for. You can cancel it at any time.'), field('Link works for', selectEl([{ value: 3, label: '3 days' }, { value: 7, label: '7 days' }, { value: 14, label: '14 days' }, { value: 30, label: '30 days' }], 7, v => f.days = +v)), out),
+    actions: [{ label: 'Close' }, { label: 'Create link', kind: 'primary', onClick: () => { (async () => { try { const html = await buildHtml(); if (!html) throw new Error('Open a report first'); const t = await createShare(document.title.replace(/ ·.*/, '') || file, html, f.days); try { await navigator.clipboard.writeText(shareUrl(t)); toast('Link created and copied'); } catch { prompt('Copy this link', shareUrl(t)); } drawList(); } catch (e) { toast(e.message, 'info'); } })(); return false; } }] });
+}
 const dataUrl = async u => { const b = await (await fetch(u)).blob(); return new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); }); };
 // A self-contained web page of the report: it opens anywhere, offline, and prints cleanly.
-async function downloadDoc(file) {
-  const src = document.querySelector('.print-area'); if (!src) return;
+export async function buildHtml() {
+  const src = document.querySelector('.print-area'); if (!src) return null;
   const el = src.cloneNode(true); el.querySelectorAll('.noprint').forEach(n => n.remove());
   for (const img of el.querySelectorAll('img')) { try { img.src = await dataUrl(img.getAttribute('src')); } catch { /* keep */ } }
   for (const n of el.querySelectorAll('[style*="background-image"]')) { const m = n.style.backgroundImage.match(/url\(["']?(.*?)["']?\)/); if (m) { try { n.style.backgroundImage = `url(${await dataUrl(m[1])})`; } catch { /* keep */ } } }
   let css = ''; try { css = await (await fetch('/app/css/portal.css')).text(); } catch { /* no styles */ }
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${document.title}</title><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>${css}\nbody{background:#fff;padding:24px;max-width:980px;margin:auto}.print-area{position:static!important}.paper{border:0!important}</style></head><body>${el.outerHTML}</body></html>`;
+  return html;
+}
+async function downloadDoc(file) {
+  const html = await buildHtml(); if (!html) return;
   const a = h('a', { href: URL.createObjectURL(new Blob([html], { type: 'text/html' })), download: `${file}-${iso(today())}.html` }); document.body.append(a); a.click(); a.remove(); toast('Report downloaded');
 }
 
