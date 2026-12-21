@@ -104,6 +104,18 @@ export async function connect() {
 export async function useCloudCopy() { const m = meta(), fid = await family(), r = await pull(fid); if (r && r.state) { ls.set(META, { ...m, fid, version: r.version }); store.replace(r.state); cloud.conflict = false; set('saved'); } }
 export async function useThisDevice() { const fid = await family(), r = await pull(fid); ls.set(META, { ...meta(), fid, version: r ? r.version : 0 }); cloud.conflict = false; await syncNow(); }
 
+// ---------- family and parent invites ----------
+const rpc = async (fn, body = {}) => { const r = await api('/rest/v1/rpc/' + fn, { method: 'POST', body }), j = await r.json().catch(() => null); if (!r.ok) throw new Error((j && j.message) || 'Something went wrong'); return j; };
+export const listFamily = () => rpc('orchard_list_family');
+export const createInvite = email => rpc('orchard_create_invite', { p_email: email || null });
+export const revokeInvite = code => rpc('orchard_revoke_invite', { p_code: code });
+export const removeMember = uid => rpc('orchard_remove_member', { p_user: uid });
+export const inviteLink = code => `${location.origin}${location.pathname}?invite=${code}`;
+export async function acceptInvite(code) {
+  const fid = await rpc('orchard_accept_invite', { p_code: code });
+  ls.set(META, { fid, version: 0 }); return fid;   // connect() then loads the family's data
+}
+
 // ---------- photos ----------
 const path = id => `${meta().fid}/${id}`;
 fileHooks.up = async (id, blob) => { if (!signedIn() || isDemo(store.state)) return; try { await family(); const r = await api(`/storage/v1/object/orchard-files/${path(id)}`, { method: 'POST', blob, headers: { 'Content-Type': blob.type || 'application/octet-stream', 'x-upsert': 'true' } }); if (!r.ok) throw 0; } catch { /* uploadMissing retries on the next sync */ } };
