@@ -116,6 +116,16 @@ export async function acceptInvite(code) {
   ls.set(META, { fid, version: 0 }); return fid;   // connect() then loads the family's data
 }
 
+// ---------- version history ----------
+export const listSnapshots = () => rpc('orchard_list_snapshots');
+export const snapshotNow = reason => rpc('orchard_snapshot_now', { p_reason: reason });
+export async function restoreSnapshot(id) {
+  await snapshotNow('before restore');
+  const r = await api(`/rest/v1/orchard_snapshots?id=eq.${id}&select=state`), j = await r.json();
+  if (!r.ok || !j[0]) throw new Error('That version could not be loaded');
+  store.replace(j[0].state); await syncNow();
+}
+
 // ---------- photos ----------
 const path = id => `${meta().fid}/${id}`;
 fileHooks.up = async (id, blob) => { if (!signedIn() || isDemo(store.state)) return; try { await family(); const r = await api(`/storage/v1/object/orchard-files/${path(id)}`, { method: 'POST', blob, headers: { 'Content-Type': blob.type || 'application/octet-stream', 'x-upsert': 'true' } }); if (!r.ok) throw 0; } catch { /* uploadMissing retries on the next sync */ } };

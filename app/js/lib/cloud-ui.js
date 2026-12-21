@@ -1,6 +1,6 @@
 // Cloud account screens: sign in or create an account, status chip, and the "which copy do you keep" choice.
 import { h, icon, modal, toast, field } from './dom.js';
-import { cloud, session, signIn, signUp, signOut, resetPassword, connect, syncNow, useCloudCopy, useThisDevice, listFamily, createInvite, revokeInvite, removeMember, inviteLink, acceptInvite } from './cloud.js';
+import { cloud, session, signIn, signUp, signOut, resetPassword, connect, syncNow, useCloudCopy, useThisDevice, listSnapshots, snapshotNow, restoreSnapshot, listFamily, createInvite, revokeInvite, removeMember, inviteLink, acceptInvite } from './cloud.js';
 
 const PEND = 'orchard.invite';
 const pending = () => sessionStorage.getItem(PEND);
@@ -11,6 +11,18 @@ export function inviteFromLink(rerender) {
   setTimeout(() => cloudModal(rerender), 400);
 }
 const copy = async (t, m) => { try { await navigator.clipboard.writeText(t); toast(m || 'Copied'); } catch { prompt('Copy this', t); } };
+
+function historyBox(rerender) {
+  const box = h('div', { class: 'stack-sm' });
+  const draw = async () => {
+    box.replaceChildren(h('p', { class: 'muted small' }, 'Loading…'));
+    let L; try { L = await listSnapshots(); } catch (e) { box.replaceChildren(h('p', { class: 'muted small' }, e.message)); return; }
+    box.replaceChildren(h('p', { class: 'tiny muted' }, 'A copy is kept automatically at least every 6 hours while you work (the last 30). Restoring first saves your current data as a version, so you can undo it.'),
+      h('div', null, h('button', { class: 'btn sm', onclick: async () => { try { await snapshotNow('manual'); toast('Version saved'); draw(); } catch (e) { toast(e.message, 'info'); } } }, 'Save a version now')),
+      ...(L.length ? L.map(v => h('div', { class: 'enrich-row' }, h('div', { class: 'grow' }, h('div', { class: 'small' }, new Date(v.created_at).toLocaleString()), h('div', { class: 'tiny muted' }, (v.children.join(', ') || 'No children') + ' · ' + v.reason)), h('button', { class: 'btn ghost sm', onclick: async () => { if (!confirm('Replace your current data with this version? Your current data is saved as a version first.')) return; try { await restoreSnapshot(v.id); toast('Version restored'); rerender && rerender(); draw(); } catch (e) { toast(e.message, 'info'); } } }, 'Restore'))) : [h('p', { class: 'muted small' }, 'No versions yet. The first is saved after your next change.')]));
+  };
+  draw(); return box;
+}
 
 function familyBox(rerender) {
   const box = h('div', { class: 'stack-sm' });
@@ -51,6 +63,7 @@ export function cloudModal(rerender) {
       familyBox(rerender), h('div', { class: 'divider' }),
       h('div', { class: 'row wrap' }, h('button', { class: 'btn', onclick: async () => { await syncNow(); toast(cloud.status === 'saved' ? 'Saved to the cloud' : cloud.message || 'Done', 'info'); } }, 'Save now'),
         h('button', { class: 'btn', onclick: async () => { try { const r = await connect(); r.result === 'choose' ? chooseModal(r, rerender) : toast('Up to date'); rerender && rerender(); } catch (e) { toast(e.message, 'info'); } } }, 'Check for cloud copy')),
+      h('details', null, h('summary', { class: 'small' }, 'Version history and restore'), h('div', { style: { marginTop: '8px' } }, historyBox(rerender))),
       h('details', null, h('summary', { class: 'small' }, 'Have an invite code?'), h('div', { class: 'row wrap', style: { marginTop: '8px' } }, joinIn, joinGo)));
     modal({ title: 'Cloud account', body, actions: [{ label: 'Sign out', onClick: () => { signOut(); toast('Signed out. Data stays on this device.', 'info'); rerender && rerender(); } }, { label: 'Done', kind: 'primary' }] }); return;
   }
