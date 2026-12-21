@@ -7,6 +7,7 @@ import { progress as startProgress } from './modules/start.js';
 import { buildIndex, search as searchRecords } from './lib/search.js';
 import { photoDataUrl, exportFiles, importFiles } from './lib/files.js';
 import { reminders } from './modules/goal-planning/reminders.js';
+import { cloudChip, cloudModal } from './lib/cloud-ui.js';
 import { seedSample, refreshStaleSample, SAMPLE_V } from './data/sample.js';
 
 let ctxState = { feature: null, mod: null, parts: [] };
@@ -123,6 +124,7 @@ function updateShell(shell, parts, crumbs) {
     h('button', { class: 'icon-btn menu-btn', onclick: () => shell.classList.add('nav-open'), 'aria-label': 'Menu' }, icon('menu', 18)),
     h('div', { class: 'crumbs' }, crumbs),
     h('div', { class: 'top-spacer' }),
+    cloudChip(render),
     h('button', { class: 'kbd-btn', onclick: palette }, icon('search', 16), h('span', null, 'Search pages and records…'), h('span', { class: 'kbd' }, '⌘K')),
     h('div', { class: 'role-seg', title: 'Switch between parent and child view' },
       h('button', { class: role === 'parent' ? 'on' : '', onclick: () => setRole('parent') }, icon('user', 14), 'Parent'),
@@ -225,7 +227,8 @@ function addChildModal(first) {
 }
 function settingsModal() {
   modal({ title: 'Data & settings', body: h('div', { class: 'stack' },
-    h('p', { class: 'muted' }, 'Everything is saved in this browser. Export a backup any time, attached photos and documents included, or import one to move devices. A cloud account layer plugs in at the storage adapter.'),
+    h('p', { class: 'muted' }, 'Everything is saved in this browser. Sign in to a cloud account to keep a safe copy and use ORCHARDS on any device, or export a backup (photos and documents included) any time.'),
+    h('div', null, h('button', { class: 'btn primary', onclick: () => cloudModal(render) }, icon('user', 16), 'Cloud account')),
     h('div', { class: 'row wrap' },
       h('button', { class: 'btn', onclick: async () => { let files = {}; try { files = await exportFiles(); } catch { /* no files stored */ } const o = JSON.parse(store.exportJSON()); if (Object.keys(files).length) o._files = files; const b = new Blob([JSON.stringify(o)], { type: 'application/json' }); const a = h('a', { href: URL.createObjectURL(b), download: `orchard-backup-${iso(today())}.json` }); a.click(); toast(Object.keys(files).length ? `Backup saved with ${Object.keys(files).length} attached file${Object.keys(files).length === 1 ? '' : 's'}` : 'Backup saved'); } }, icon('download', 16), 'Export backup'),
       h('button', { class: 'btn', onclick: () => { const i = h('input', { type: 'file', accept: '.json', onchange: async e => { try { const o = JSON.parse(await e.target.files[0].text()), n = o._files ? await importFiles(o._files) : 0; delete o._files; store.importJSON(JSON.stringify(o)); toast(n ? `Backup restored with ${n} attached file${n === 1 ? '' : 's'}` : 'Backup restored'); render(); } catch (x) { toast('Could not read that file', 'info'); } } }); i.click(); } }, icon('upload', 16), 'Import backup'),
@@ -242,6 +245,7 @@ function onboarding() {
       h('a', { class: 'row', href: '/', style: { marginBottom: '18px', textDecoration: 'none' } }, h('div', { class: 'brand-mark' }, logoMark()), h('div', { class: 'brand-name', style: { color: 'var(--navy-900)' } }, 'ORCHARDS')),
       h('h1', { class: 'page-title', style: { fontSize: '28px' } }, 'Welcome. Let\'s plant the first tree.'),
       h('p', { class: 'muted', style: { margin: '8px 0 20px' } }, 'Raising a whole child, with intention. Start with one child. You can add more later.'),
+      h('button', { class: 'btn ghost sm', style: { marginBottom: '14px' }, onclick: () => cloudModal(() => location.reload()) }, icon('user', 14), 'I already have an account'),
       h('div', { class: 'stack' },
         photoPicker(f),
         field("Child's full name", h('input', { class: 'input', placeholder: 'e.g. Mara Okafor', oninput: e => f.name = e.target.value })),

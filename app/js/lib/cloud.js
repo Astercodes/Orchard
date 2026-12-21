@@ -1,0 +1,118 @@
+// Cloud account and sync (Supabase). Email + password sign-in, one saved copy of the family's data, and photos in private storage.
+// The browser keeps working offline: every change is saved locally first, then pushed a moment later.
+import { store, hooks } from './store.js';
+import { fileHooks, allBlobIds, getBlob, putLocal } from './files.js';
+import { debounce } from './dom.js';
+
+const URL = 'https://sdundibebtmowdqmvqun.supabase.co';
+const KEY = 'sb_publishable_tPicTZ5Tl8Upi0sC6Udkyw_RRV24lNr';   // publishable key: safe in the browser, access is enforced by row-level security
+const AUTH = 'orchard.auth', META = 'orchard.cloud';
+const ls = { get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => localStorage.setItem(k, JSON.stringify(v)), del: k => localStorage.removeItem(k) };
+
+export const cloud = { status: 'off', message: '', listeners: new Set() };   // off | idle | syncing | saved | offline | error
+const set = (status, message = '') => { cloud.status = status; cloud.message = message; cloud.listeners.forEach(f => f()); };
+export const session = () => ls.get(AUTH);
+export const signedIn = () => !!session();
+const meta = () => ls.get(META) || {};
+
+async function raw(path, { method = 'GET', body, headers = {}, token, blob } = {}) {
+  const r = await fetch(URL + path, { method, headers: { apikey: KEY, ...(token ? { Authorization: 'Bearer ' + token } : {}), ...(blob ? {} : body ? { 'Content-Type': 'application/json' } : {}), ...headers }, body: blob || (body ? JSON.stringify(body) : undefined) });
+  return r;
+}
+async function token() {
+  let s = session(); if (!s) throw new Error('Not signed in');
+  if (s.expires_at - 60 < Date.now() / 1000) {
+    const r = await raw('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: s.refresh_token } }), j = await r.json();
+    if (!r.ok) { ls.del(AUTH); set('off'); throw new Error('Session expired. Please sign in again.'); }
+    s = keep(j);
+  }
+  return s.access_token;
+}
+const keep = j => { const s = { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: j.expires_at || Math.floor(Date.now() / 1000) + (j.expires_in || 3600), user: { id: j.user.id, email: j.user.email } }; ls.set(AUTH, s); return s; };
+const api = async (path, o = {}) => raw(path, { ...o, token: await token() });
+
+export async function signUp(email, password) {
+  const r = await raw('/auth/v1/signup', { method: 'POST', body: { email, password, data: {}, gotrue_meta_security: {} } }), j = await r.json();
+  if (!r.ok) throw new Error(j.msg || j.error_description || j.message || 'Could not create the account');
+  if (!j.access_token) return { confirm: true };             // email confirmation required
+  keep(j); return { confirm: false };
+}
+export async function signIn(email, password) {
+  const r = await raw('/auth/v1/token?grant_type=password', { method: 'POST', body: { email, password } }), j = await r.json();
+  if (!r.ok) throw new Error(/confirm/i.test(j.msg || j.error_description || '') ? 'Please confirm your email first. Check your inbox.' : j.error_description || j.msg || 'Wrong email or password');
+  keep(j);
+}
+export async function resetPassword(email) { const r = await raw('/auth/v1/recover', { method: 'POST', body: { email } }); if (!r.ok) throw new Error('Could not send the reset email'); }
+export function signOut() { ls.del(AUTH); ls.del(META); set('off'); }
+
+// ---------- family + state ----------
+async function family() {
+  const m = meta(); if (m.fid) return m.fid;
+  const r = await api('/rest/v1/rpc/orchard_create_family', { method: 'POST', body: {} }), j = await r.json();
+  if (!r.ok) throw new Error(j.message || 'Could not set up the family account');
+  ls.set(META, { ...m, fid: j, version: 0 }); return j;
+}
+async function pull(fid) {
+  const r = await api(`/rest/v1/orchard_goal_state?family_id=eq.${fid}&select=version,state,updated_at`), j = await r.json();
+  if (!r.ok) throw new Error(j.message || 'Could not read the cloud copy');
+  return j[0] || null;
+}
+const isDemo = s => !!(s.settings && s.settings.sampleV);
+const hasData = s => s.children && s.children.length > 0;
+async function push(fid, state) {
+  const m = meta(), s = JSON.parse(JSON.stringify(state)), me = session().user.id;
+  if (!m.version) {
+    const r = await api('/rest/v1/orchard_goal_state', { method: 'POST', body: { family_id: fid, version: 1, state: s, updated_by: me }, headers: { Prefer: 'return=minimal' } });
+    if (r.status === 409) return 'conflict'; if (!r.ok) throw new Error('Could not save to the cloud');
+    ls.set(META, { ...m, version: 1, at: Date.now() }); return 'ok';
+  }
+  const r = await api(`/rest/v1/orchard_goal_state?family_id=eq.${fid}&version=eq.${m.version}`, { method: 'PATCH', body: { state: s, version: m.version + 1, updated_at: new Date().toISOString(), updated_by: me }, headers: { Prefer: 'return=representation' } }), j = await r.json();
+  if (!r.ok) throw new Error(j.message || 'Could not save to the cloud');
+  if (!j.length) return 'conflict';
+  ls.set(META, { ...m, version: m.version + 1, at: Date.now() }); return 'ok';
+}
+
+let busy = false, again = false;
+export async function syncNow() {
+  if (!signedIn() || isDemo(store.state)) { if (signedIn()) set('idle', 'Sample data is not saved to the cloud'); return; }
+  if (!hasData(store.state)) return;
+  if (busy) { again = true; return; }
+  busy = true; set('syncing');
+  try {
+    const fid = await family(), res = await push(fid, store.state);
+    if (res === 'conflict') { set('error', 'Another device saved changes. Open Cloud account to choose which copy to keep.'); cloud.conflict = true; }
+    else { cloud.conflict = false; set('saved'); uploadMissing(fid).catch(() => {}); }
+  } catch (e) { set(navigator.onLine === false || /fetch/i.test(String(e)) ? 'offline' : 'error', e.message); }
+  busy = false; if (again) { again = false; syncNow(); }
+}
+const queue = debounce(syncNow, 2500);
+hooks.onSave = () => { if (signedIn()) queue(); };
+addEventListener('online', () => signedIn() && syncNow());
+
+// Connect after sign-in: decide which copy wins when both exist.
+export async function connect() {
+  const fid = await family(), remote = await pull(fid), local = store.state;
+  if (!remote) { ls.set(META, { fid, version: 0 }); if (hasData(local) && !isDemo(local)) await syncNow(); else set('idle'); return { result: 'empty' }; }
+  const remoteHas = remote.state && hasData(remote.state);
+  if (!hasData(local) || isDemo(local)) {
+    if (remoteHas) { ls.set(META, { fid, version: remote.version, at: Date.now() }); store.replace(remote.state); set('saved'); return { result: 'downloaded' }; }
+    ls.set(META, { fid, version: remote.version }); set('idle'); return { result: 'empty' };
+  }
+  ls.set(META, { fid, version: remote.version });
+  return { result: 'choose', remote, remoteChildren: (remote.state.children || []).map(c => c.name), localChildren: local.children.map(c => c.name) };
+}
+export async function useCloudCopy() { const m = meta(), fid = await family(), r = await pull(fid); if (r && r.state) { ls.set(META, { ...m, fid, version: r.version }); store.replace(r.state); cloud.conflict = false; set('saved'); } }
+export async function useThisDevice() { const fid = await family(), r = await pull(fid); ls.set(META, { ...meta(), fid, version: r ? r.version : 0 }); cloud.conflict = false; await syncNow(); }
+
+// ---------- photos ----------
+const path = id => `${meta().fid}/${id}`;
+fileHooks.up = async (id, blob) => { if (!signedIn() || isDemo(store.state)) return; try { await family(); const r = await api(`/storage/v1/object/orchard-files/${path(id)}`, { method: 'POST', blob, headers: { 'Content-Type': blob.type || 'application/octet-stream', 'x-upsert': 'true' } }); if (!r.ok) throw 0; } catch { /* uploadMissing retries on the next sync */ } };
+fileHooks.down = async id => { if (!signedIn() || !meta().fid) return null; const r = await api(`/storage/v1/object/authenticated/orchard-files/${path(id)}`); return r.ok ? r.blob() : null; };
+fileHooks.del = async id => { if (!signedIn() || !meta().fid) return; try { await api(`/storage/v1/object/orchard-files/${path(id)}`, { method: 'DELETE' }); } catch { /* ignore */ } };
+export async function uploadMissing(fid) {
+  if (isDemo(store.state)) return 0;
+  const r = await api(`/storage/v1/object/list/orchard-files`, { method: 'POST', body: { prefix: fid, limit: 1000 } }), have = new Set((r.ok ? await r.json() : []).map(o => o.name)); let n = 0;
+  for (const id of await allBlobIds()) if (!have.has(id)) { const b = await getBlob(id); if (b) { await fileHooks.up(id, b); n++; } }
+  return n;
+}
+if (signedIn()) { set('idle'); setTimeout(() => syncNow(), 1500); }
