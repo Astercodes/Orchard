@@ -1,5 +1,5 @@
 import { h, svg, childAvatar, $, $$, icon, modal, toast, drawer, field, selectEl, uid, initials } from './lib/dom.js';
-import { store } from './lib/store.js';
+import { store, storage } from './lib/store.js';
 import { ageOn, today, iso } from './lib/dates.js';
 import { mergeDuplicates, migrateBucket } from './lib/migrate.js';
 import { MODULES, findFeature, MOVED } from './modules/registry.js';
@@ -225,10 +225,12 @@ function addChildModal(first) {
     field('Parent / carer name', h('input', { class: 'input', oninput: e => f.parent = e.target.value }), null, true)),
     actions: [{ label: 'Cancel' }, { label: 'Add child', kind: 'gold', onClick: () => { if (!f.name.trim()) { toast('Enter a name', 'info'); return false; } store.addChild(f); go('start'); render(); } }] });
 }
+addEventListener('orchard:storage', () => { if (storage.failing) toast('This browser is full, so your latest changes are NOT saved. Export a backup now (Data & settings) and sign in to the cloud account, or free space by deleting old photos.', 'info'); else toast('Saving works again.'); });
 function settingsModal() {
   modal({ title: 'Data & settings', body: h('div', { class: 'stack' },
     h('p', { class: 'muted' }, 'Everything is saved in this browser. Sign in to a cloud account to keep a safe copy and use ORCHARDS on any device, or export a backup (photos and documents included) any time.'),
     h('div', null, h('button', { class: 'btn primary', onclick: () => cloudModal(render) }, icon('user', 16), 'Cloud account')),
+    (() => { const u = storage.used(), pc = Math.round(100 * u / storage.limit); return h('div', { class: 'stack-sm' }, h('div', { class: 'row between small' }, h('span', null, 'Space used in this browser'), h('b', null, `${(u / 1048576).toFixed(1)} MB of about 5 MB`)), h('div', { style: { background: '#F1F2F5', borderRadius: '8px', height: '8px', overflow: 'hidden' } }, h('div', { style: { width: Math.min(100, pc) + '%', height: '100%', background: pc > 80 ? '#E5484D' : 'var(--grad)' } })), pc > 80 ? h('p', { class: 'small', style: { color: '#E5484D' } }, 'Nearly full. Export a backup and use the cloud account so nothing is lost.') : null); })(),
     h('div', { class: 'row wrap' },
       h('button', { class: 'btn', onclick: async () => { let files = {}; try { files = await exportFiles(); } catch { /* no files stored */ } const o = JSON.parse(store.exportJSON()); if (Object.keys(files).length) o._files = files; const b = new Blob([JSON.stringify(o)], { type: 'application/json' }); const a = h('a', { href: URL.createObjectURL(b), download: `orchard-backup-${iso(today())}.json` }); a.click(); toast(Object.keys(files).length ? `Backup saved with ${Object.keys(files).length} attached file${Object.keys(files).length === 1 ? '' : 's'}` : 'Backup saved'); } }, icon('download', 16), 'Export backup'),
       h('button', { class: 'btn', onclick: () => { const i = h('input', { type: 'file', accept: '.json', onchange: async e => { try { const o = JSON.parse(await e.target.files[0].text()), n = o._files ? await importFiles(o._files) : 0; delete o._files; store.importJSON(JSON.stringify(o)); toast(n ? `Backup restored with ${n} attached file${n === 1 ? '' : 's'}` : 'Backup restored'); render(); } catch (x) { toast('Could not read that file', 'info'); } } }); i.click(); } }, icon('upload', 16), 'Import backup'),

@@ -2,9 +2,11 @@
 import { uid, debounce } from './dom.js';
 const KEY = 'orchard.portal.v1';
 
+// Browsers allow about 5 million characters per site. When a save is refused, the app says so instead of failing quietly.
+export const storage = { failing: false, used: () => { try { return (localStorage.getItem(KEY) || '').length; } catch { return 0; } }, limit: 5 * 1024 * 1024 };
 export const localAdapter = {
   load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } },
-  save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { console.warn('save failed', e); } },
+  save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); if (storage.failing) { storage.failing = false; dispatchEvent(new Event('orchard:storage')); } } catch (e) { console.warn('save failed', e); if (!storage.failing) { storage.failing = true; dispatchEvent(new Event('orchard:storage')); } } },
   clear() { localStorage.removeItem(KEY); },
 };
 let adapter = localAdapter;
