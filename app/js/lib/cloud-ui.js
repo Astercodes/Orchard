@@ -40,6 +40,7 @@ function familyBox(rerender) {
 
 const LABEL = { off: 'Sign in', idle: 'Cloud', syncing: 'Saving…', saved: 'Saved to cloud', offline: 'Offline', error: 'Sync problem' };
 export function cloudChip(rerender) {
+  cloud.onRemote = () => rerender && rerender({ keepScroll: true });
   const b = h('button', { class: 'btn ghost sm', title: cloud.message || 'Your cloud account', onclick: () => cloudModal(rerender) }, icon(cloud.status === 'off' ? 'user' : 'download', 14), LABEL[cloud.status] || 'Cloud');
   const f = () => { if (!b.isConnected) return cloud.listeners.delete(f); b.lastChild.textContent = LABEL[cloud.status] || 'Cloud'; b.title = cloud.message || 'Your cloud account'; };
   cloud.listeners.add(f); return b;
