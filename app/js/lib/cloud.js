@@ -81,13 +81,32 @@ export async function syncNow() {
   try {
     const fid = await family(), res = await push(fid, store.state);
     if (res === 'conflict') { set('error', 'Another device saved changes. Open Cloud account to choose which copy to keep.'); cloud.conflict = true; }
-    else { cloud.conflict = false; set('saved'); uploadMissing(fid).catch(() => {}); }
+    else { cloud.conflict = false; setDirty(false); set('saved'); uploadMissing(fid).catch(() => {}); }
   } catch (e) { set(navigator.onLine === false || /fetch/i.test(String(e)) ? 'offline' : 'error', e.message); }
   busy = false; if (again) { again = false; syncNow(); }
 }
 const queue = debounce(syncNow, 2500);
-hooks.onSave = () => { if (signedIn()) queue(); };
+const setDirty = v => { const m = meta(); if (m.fid && !!m.dirty !== v) ls.set(META, { ...m, dirty: v }); };
+hooks.onSave = () => { if (signedIn() && !isDemo(store.state)) { setDirty(true); queue(); } };
 addEventListener('online', () => signedIn() && syncNow());
+
+// Stay in step with the other parent: look for newer cloud data when the app opens, regains focus, and every minute.
+// If this device has no unsaved changes, the newer copy is loaded quietly; otherwise the person is asked.
+cloud.onRemote = null;
+export async function checkRemote() {
+  if (!signedIn() || isDemo(store.state) || busy || navigator.onLine === false) return;
+  try {
+    const m = meta(); if (!m.fid || !m.version) return;
+    const r = await api(`/rest/v1/orchard_goal_state?family_id=eq.${m.fid}&select=version`), j = await r.json();
+    if (!r.ok || !j[0] || j[0].version <= m.version) return;
+    if (m.dirty) { cloud.conflict = true; set('error', 'The other parent saved changes. Open Cloud account to choose which copy to keep.'); return; }
+    const full = await pull(m.fid); if (!full || !full.state) return;
+    ls.set(META, { ...m, version: full.version, at: Date.now() }); store.replace(full.state, true); set('saved', 'Updated from the cloud');
+    cloud.onRemote && cloud.onRemote();
+  } catch { /* offline or signed out: try again later */ }
+}
+setInterval(checkRemote, 60000);
+document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && checkRemote());
 
 // Connect after sign-in: decide which copy wins when both exist.
 export async function connect() {
@@ -137,4 +156,4 @@ export async function uploadMissing(fid) {
   for (const id of await allBlobIds()) if (!have.has(id)) { const b = await getBlob(id); if (b) { await fileHooks.up(id, b); n++; } }
   return n;
 }
-if (signedIn()) { set('idle'); setTimeout(() => syncNow(), 1500); }
+if (signedIn()) { set('idle'); setTimeout(async () => { await checkRemote(); syncNow(); }, 1500); }
