@@ -13,7 +13,8 @@ export const setAdapter = a => { adapter = a; };
 const blank = () => ({ v: 1, settings: { role: 'parent', openModule: 'goal' }, activeChildId: null, children: [], data: {} });
 let state = adapter.load() || blank();
 const subs = new Set();
-const persist = debounce(() => adapter.save(state), 200);
+export const hooks = { onSave: null };            // the cloud layer listens here
+const persist = debounce(() => { adapter.save(state); hooks.onSave && hooks.onSave(state); }, 200);
 addEventListener('pagehide', () => adapter.save(state));
 
 export const store = {
@@ -39,5 +40,5 @@ export const store = {
   exportJSON() { return JSON.stringify(state, null, 2); },
   importJSON(txt) { const o = JSON.parse(txt); if (!o || !o.children) throw new Error('Not an ORCHARDS export'); state = o; adapter.save(state); subs.forEach(f => f()); },
   reset() { adapter.clear(); state = blank(); subs.forEach(f => f()); },
-  replace(s) { state = s; adapter.save(state); subs.forEach(f => f()); },
+  replace(s, quiet) { state = s; adapter.save(state); if (!quiet) subs.forEach(f => f()); },
 };

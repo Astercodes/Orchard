@@ -1,5 +1,5 @@
 // Sample documents for the Documents vault: generated pages (SVG) stored as real files, so thumbnails, open and download all work.
-import { putBlob } from '../lib/files.js';
+import { putLocal as putBlob } from '../lib/files.js';
 import { today, iso, addDays } from '../lib/dates.js';
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');

@@ -10,9 +10,12 @@ const open = () => dbp || (dbp = new Promise((res, rej) => {
   r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
 }));
 const tx = async (mode, fn) => { const db = await open(); return new Promise((res, rej) => { const t = db.transaction(ST, mode), q = fn(t.objectStore(ST)); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); }); };
-export const putBlob = (id, blob) => tx('readwrite', s => s.put(blob, id));
-export const getBlob = id => tx('readonly', s => s.get(id));
-export const delBlob = id => tx('readwrite', s => s.delete(id));
+export const fileHooks = { up: null, down: null, del: null };   // set by the cloud layer
+export const putLocal = (id, blob) => tx('readwrite', s => s.put(blob, id));
+export const putBlob = (id, blob) => putLocal(id, blob).then(r => { fileHooks.up && fileHooks.up(id, blob); return r; });
+export const getBlob = async id => { const b = await tx('readonly', s => s.get(id)); if (b || !fileHooks.down) return b; try { const r = await fileHooks.down(id); if (r) await putLocal(id, r); return r || undefined; } catch { return undefined; } };
+export const delBlob = id => tx('readwrite', s => s.delete(id)).then(r => { fileHooks.del && fileHooks.del(id); return r; });
+export const allBlobIds = () => tx('readonly', s => s.getAllKeys());
 
 export const MAX_BYTES = 15 * 1024 * 1024;
 export const fmtSize = n => n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
