@@ -7,7 +7,7 @@ import { progress as startProgress } from './modules/start.js';
 import { buildIndex, search as searchRecords } from './lib/search.js';
 import { photoDataUrl, exportFiles, importFiles } from './lib/files.js';
 import { reminders } from './modules/goal-planning/reminders.js';
-import { cloudChip, cloudModal } from './lib/cloud-ui.js';
+import { cloudChip, cloudModal, inviteFromLink } from './lib/cloud-ui.js';
 import { seedSample, refreshStaleSample, SAMPLE_V } from './data/sample.js';
 
 let ctxState = { feature: null, mod: null, parts: [] };
@@ -20,7 +20,7 @@ function parseHash() { return (location.hash.replace(/^#\/?/, '') || '').split('
 export async function render({ keepScroll = false } = {}) {
   applyTheme(store.state.settings.theme || 'light');
   const app = mount(); app.classList.remove('boot');
-  refreshStaleSample(); mergeDuplicates(store); migrateBucket(store);
+  refreshStaleSample(); mergeDuplicates(store); migrateBucket(store); inviteFromLink(render);
   if (!store.hasChildren()) { app.replaceChildren(onboarding()); return; }
   const parts = parseHash(), role = store.state.settings.role;
   let [mid, fid, ...rest] = parts;
