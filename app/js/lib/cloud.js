@@ -55,12 +55,28 @@ async function family() {
 async function pull(fid) {
   const r = await api(`/rest/v1/orchard_goal_state?family_id=eq.${fid}&select=version,state,updated_at`), j = await r.json();
   if (!r.ok) throw new Error(j.message || 'Could not read the cloud copy');
+  if (j[0]) j[0].state = await unpack(j[0].state);
   return j[0] || null;
+}
+// Family data is compressed before it goes to the cloud (about ten times smaller), with the child names kept readable beside it
+// so the server can still list versions and tell whether a family has data. Older uncompressed copies are read as they are.
+const b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+const unb64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+const pipe = async (data, T) => new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new T('gzip'))).arrayBuffer());
+export async function pack(state) {
+  if (typeof CompressionStream === 'undefined') return JSON.parse(JSON.stringify(state));
+  const gz = await pipe(JSON.stringify(state), CompressionStream);
+  return { v: 2, children: (state.children || []).map(c => ({ id: c.id, name: c.name })), gz: b64(gz) };
+}
+export async function unpack(s) {
+  if (!s || !s.gz) return s;
+  const raw = await pipe(unb64(s.gz), DecompressionStream);
+  return JSON.parse(new TextDecoder().decode(raw));
 }
 const isDemo = s => !!(s.settings && s.settings.sampleV);
 const hasData = s => s.children && s.children.length > 0;
 async function push(fid, state) {
-  const m = meta(), s = JSON.parse(JSON.stringify(state)), me = session().user.id;
+  const m = meta(), s = await pack(state), me = session().user.id;
   if (!m.version) {
     const r = await api('/rest/v1/orchard_goal_state', { method: 'POST', body: { family_id: fid, version: 1, state: s, updated_by: me }, headers: { Prefer: 'return=minimal' } });
     if (r.status === 409) return 'conflict'; if (!r.ok) throw new Error('Could not save to the cloud');
@@ -142,7 +158,7 @@ export async function restoreSnapshot(id) {
   await snapshotNow('before restore');
   const r = await api(`/rest/v1/orchard_snapshots?id=eq.${id}&select=state`), j = await r.json();
   if (!r.ok || !j[0]) throw new Error('That version could not be loaded');
-  store.replace(j[0].state); await syncNow();
+  store.replace(await unpack(j[0].state)); await syncNow();
 }
 
 // ---------- share links for teachers and doctors ----------
