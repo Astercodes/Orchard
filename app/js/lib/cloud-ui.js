@@ -1,6 +1,6 @@
 // Cloud account screens: sign in or create an account, status chip, and the "which copy do you keep" choice.
 import { h, icon, modal, toast, field } from './dom.js';
-import { cloud, session, signIn, signUp, signOut, resetPassword, connect, syncNow, useCloudCopy, useThisDevice, eraseCloud, listSnapshots, snapshotNow, restoreSnapshot, listFamily, createInvite, revokeInvite, removeMember, inviteLink, acceptInvite } from './cloud.js';
+import { cloud, session, signIn, signUp, signOut, resetPassword, connect, syncNow, useCloudCopy, useThisDevice, eraseCloud, listSnapshots, snapshotNow, restoreSnapshot, listFamily, createInvite, revokeInvite, removeMember, inviteLink, acceptInvite, checkTables, rebuildFromTables } from './cloud.js';
 
 const PEND = 'orchard.invite';
 const pending = () => sessionStorage.getItem(PEND);
@@ -64,6 +64,10 @@ export function cloudModal(rerender) {
       familyBox(rerender), h('div', { class: 'divider' }),
       h('div', { class: 'row wrap' }, h('button', { class: 'btn', onclick: async () => { await syncNow(); toast(cloud.status === 'saved' ? 'Saved to the cloud' : cloud.message || 'Done', 'info'); } }, 'Save now'),
         h('button', { class: 'btn', onclick: async () => { try { const r = await connect(); r.result === 'choose' ? chooseModal(r, rerender) : toast('Up to date'); rerender && rerender(); } catch (e) { toast(e.message, 'info'); } } }, 'Check for cloud copy')),
+      h('details', null, h('summary', { class: 'small' }, 'Check or rebuild from the record tables'), h('div', { class: 'stack-sm', style: { marginTop: '8px' } },
+        h('p', { class: 'muted small' }, 'Every record is also stored on its own in the cloud. Check that those records match this device, or rebuild this device from them. A version is saved first so you can go back.'),
+        h('div', { class: 'row wrap' }, h('button', { class: 'btn sm', onclick: async () => { try { toast('Checking…', 'info'); const r = await checkTables(), bad = r.filter(x => !x.same); toast(bad.length ? `${bad.length} of ${r.length} sections differ` : `All ${r.length} sections match`, 'info'); } catch (e) { toast(e.message, 'info'); } } }, 'Check they match'),
+          h('button', { class: 'btn ghost sm', onclick: async () => { if (!confirm('Replace the data on this device with the cloud record tables? A version is saved first.')) return; try { const n = await rebuildFromTables(); toast(`Rebuilt ${n} sections`, 'info'); location.reload(); } catch (e) { toast(e.message, 'info'); } } }, 'Rebuild this device')))),
       h('details', null, h('summary', { class: 'small' }, 'Version history and restore'), h('div', { style: { marginTop: '8px' } }, historyBox(rerender))),
       h('details', null, h('summary', { class: 'small' }, 'Delete my cloud data'), h('div', { class: 'stack-sm', style: { marginTop: '8px' } }, h('p', { class: 'muted small' }, 'Permanently removes your family\'s cloud copy: data, saved versions, share links and photos. What is on this device stays. If another parent shares the family, you can only delete your own account, and the family keeps its data.'),
         h('div', { class: 'row wrap' }, h('button', { class: 'btn ghost danger sm', onclick: async () => { if (!confirm('Delete your family\'s cloud data? This cannot be undone. Data on this device stays.')) return; try { await eraseCloud(false); toast('Cloud data deleted. Your data stays on this device.'); rerender && rerender(); } catch (e) { toast(e.message, 'info'); } } }, 'Delete cloud data'),
