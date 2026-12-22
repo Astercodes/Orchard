@@ -118,7 +118,7 @@ addEventListener('online', () => signedIn() && syncNow());
 // Stay in step with the other parent: look for newer cloud data when the app opens, regains focus, and every minute.
 // If this device has no unsaved changes, the newer copy is loaded quietly; otherwise the person is asked.
 cloud.onRemote = null;
-export async function checkRemote() {
+async function checkBlob() {
   if (!signedIn() || isDemo(store.state) || busy || navigator.onLine === false) return;
   try {
     const m = meta(); if (!m.fid || !m.version) return;
@@ -130,6 +130,25 @@ export async function checkRemote() {
     cloud.onRemote && cloud.onRemote();
   } catch { /* offline or signed out: try again later */ }
 }
+// Module 1 can change in the record tables without the whole-family copy changing (the other parent's two saves land a moment apart),
+// so the part version numbers are checked on their own. A part this device has changed and not yet sent is never overwritten.
+async function checkModules() {
+  if (!signedIn() || isDemo(store.state) || navigator.onLine === false || !flagged(store.state).length || meta().dirty) return;
+  try {
+    const vers = await rpc('orchard_module_versions'), mine = modVer(), mods = flagged(store.state), take = [];
+    for (const v of vers) {
+      const k = modKey(v.child, v.module), live = store.state.data[v.child] && store.state.data[v.child][v.module];
+      if (!mods.includes(v.module) || !store.state.children.some(c => c.id === v.child) || v.version <= (mine[k] || 0)) continue;
+      const pending = live !== undefined && goalSeen[v.child + 'd' + v.module] !== undefined && goalSeen[v.child + 'd' + v.module] !== 'd' + JSON.stringify(live);
+      if (!pending) take.push(v);
+    }
+    if (!take.length) return;
+    const st = JSON.parse(JSON.stringify(store.state));
+    for (const v of take) { const val = await readModule(v.child, v.module); st.data[v.child][v.module] = val; setModVer(modKey(v.child, v.module), v.version); goalSeen[v.child + 'd' + v.module] = 'd' + JSON.stringify(val); }
+    await store.replace(st, true); set('saved', 'Updated from the cloud'); cloud.onRemote && cloud.onRemote();
+  } catch { /* offline or signed out: try again later */ }
+}
+export async function checkRemote() { await checkBlob(); await checkModules(); }
 setInterval(checkRemote, 60000);
 document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && checkRemote());
 
