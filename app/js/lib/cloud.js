@@ -97,7 +97,7 @@ export async function syncNow() {
   try {
     const fid = await family(), res = await push(fid, store.state);
     if (res === 'conflict') { set('error', 'Another device saved changes. Open Cloud account to choose which copy to keep.'); cloud.conflict = true; }
-    else { cloud.conflict = false; setDirty(false); set('saved'); uploadMissing(fid).catch(() => {}); syncGoalTables().then(syncAcademicTables).then(syncLearningTables).then(syncCognitiveTables).then(syncRoutineTables).then(syncDocs).then(pruneChildren).catch(() => {}); }
+    else { cloud.conflict = false; setDirty(false); set('saved'); uploadMissing(fid).catch(() => {}); syncGoalTables().then(syncAcademicTables).then(syncLearningTables).then(syncCognitiveTables).then(syncRoutineTables).then(syncHealthTables).then(syncDocs).then(pruneChildren).catch(() => {}); }
   } catch (e) { set(navigator.onLine === false || /fetch/i.test(String(e)) ? 'offline' : 'error', e.message); }
   busy = false; if (again) { again = false; syncNow(); }
 }
@@ -287,6 +287,25 @@ export async function syncRoutineTables() {
   }
 }
 export const routineOverview = childId => rpc('orchard_routine_overview', { p_child: childId });
+export function healthPayload(d, child) {
+  const h = d.health || {}, J = h.journals || {}, first = (o, ks) => { for (const k of ks) if (o[k] != null && o[k] !== '') return o[k]; return null; },
+    typed = { vacc: ['log', 'schedule', 'travel', 'school'], allergy: ['allergens', 'reactions'], meds: ['history'], sleep: ['nights'], fitness: ['sessions'] },
+    cols = (jk, col) => ((J[jk] || {}).cols || {})[col] || [],
+    pl = { child_id: child.id, profile: h.profile || {}, vaccinations: ['log', 'schedule', 'travel', 'school'].flatMap(k => cols('vacc', k).map(x => ({ ...x, kind: k }))),
+      allergens: cols('allergy', 'allergens'), reactions: cols('allergy', 'reactions'), medications: cols('meds', 'history'), sleep: cols('sleep', 'nights'), fitness: cols('fitness', 'sessions'), entries: [] };
+  for (const [jk, j] of Object.entries(J)) for (const [col, arr] of Object.entries(j.cols || {})) if (Array.isArray(arr) && !(typed[jk] || []).includes(col)) arr.forEach(x => x && x.id && pl.entries.push({ journal: jk, collection: col, id: x.id,
+    date: first(x, ['date', 'start', 'due', 'renewal']), title: first(x, ['dx', 'proc', 'event', 'name', 'role', 'service', 'q', 'action', 'skill', 'what', 'provider', 'vac', 'med']), detail: x }));
+  return pl;
+}
+export async function syncHealthTables() {
+  if (!signedIn() || isDemo(store.state)) return;
+  for (const c of store.state.children) {
+    const d = store.state.data[c.id]; if (!d || !d.health) continue;
+    const pl = healthPayload(d, c), key = 'h' + JSON.stringify(pl); if (goalSeen[c.id + 'h'] === key) continue;
+    await rpc('orchard_sync_health', { p: pl }); goalSeen[c.id + 'h'] = key;
+  }
+}
+export const healthOverview = childId => rpc('orchard_health_overview', { p_child: childId });
 export const goalOverview = childId => rpc('orchard_goal_overview', { p_child: childId });
 
 // ---------- version history ----------
