@@ -97,7 +97,7 @@ export async function syncNow() {
   try {
     const fid = await family(), res = await push(fid, store.state);
     if (res === 'conflict') { set('error', 'Another device saved changes. Open Cloud account to choose which copy to keep.'); cloud.conflict = true; }
-    else { cloud.conflict = false; setDirty(false); set('saved'); uploadMissing(fid).catch(() => {}); syncGoalTables().catch(() => {}); }
+    else { cloud.conflict = false; setDirty(false); set('saved'); uploadMissing(fid).catch(() => {}); syncGoalTables().then(syncAcademicTables).catch(() => {}); }
   } catch (e) { set(navigator.onLine === false || /fetch/i.test(String(e)) ? 'offline' : 'error', e.message); }
   busy = false; if (again) { again = false; syncNow(); }
 }
@@ -175,6 +175,25 @@ export async function syncGoalTables() {
     await rpc('orchard_sync_goal_planner', { p: pl }); goalSeen[c.id] = key;
   }
 }
+export function academicPayload(d, child) {
+  const a = d.academic || {}, pl = { child_id: child.id, weights: a.weights || null, rules: { rules: a.homework && a.homework.rules, own: a.homework && a.homework.rulesOwn },
+    subjects: (a.subjects || []).map(x => ({ ...x })), entries: a.entries || [], comments: a.comments || [], homework: [], long: (a.homework && a.homework.long) || [],
+    exams: (a.exams || []).map(x => ({ id: x.id, name: x.name, type: x.type, date: x.date, hours: x.hours, subjects: x.subjects, detail: { topics: x.topics, papers: x.papers, days: x.days, prefs: x.prefs, checklist: x.checklist, reflection: x.reflection } })),
+    meetings: (a.meetings || []).map(x => ({ id: x.id, date: x.date, type: x.type, teacher: x.teacher, role: x.role, subject: x.subject, school: x.school, flagged: !!(x.flag && x.flag.on), flagResolved: !!(x.flag && x.flag.resolved), detail: x })),
+    semesters: (a.semesters || []).map(x => ({ id: x.id, name: x.name, school: x.school, yearGroup: x.yearGroup, start: x.start, mid: x.mid, end: x.end, detail: x })),
+    projects: (a.projects || []).map(x => ({ id: x.id, title: x.title, subject: x.subject, type: x.type, teacher: x.teacher, assigned: x.assigned, due: x.due, mode: x.mode, marks: x.marks, grade: x.grade, detail: x })) };
+  for (const [wk, w] of Object.entries((a.homework && a.homework.weeks) || {})) (w.items || []).forEach(i => pl.homework.push({ id: i.id, week: wk, goal: w.goal, subject: i.subject, task: i.task, due: i.due, est: i.est, priority: i.priority, days: i.days, status: i.status }));
+  return pl;
+}
+export async function syncAcademicTables() {
+  if (!signedIn() || isDemo(store.state)) return;
+  for (const c of store.state.children) {
+    const d = store.state.data[c.id]; if (!d || !d.academic) continue;
+    const pl = academicPayload(d, c), key = 'a' + JSON.stringify(pl); if (goalSeen[c.id + 'a'] === key) continue;
+    await rpc('orchard_sync_academic', { p: pl }); goalSeen[c.id + 'a'] = key;
+  }
+}
+export const academicOverview = childId => rpc('orchard_academic_overview', { p_child: childId });
 export const goalOverview = childId => rpc('orchard_goal_overview', { p_child: childId });
 
 // ---------- version history ----------
