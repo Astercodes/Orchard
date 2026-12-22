@@ -97,7 +97,7 @@ export async function syncNow() {
   try {
     const fid = await family(), res = await push(fid, store.state);
     if (res === 'conflict') { set('error', 'Another device saved changes. Open Cloud account to choose which copy to keep.'); cloud.conflict = true; }
-    else { cloud.conflict = false; setDirty(false); set('saved'); uploadMissing(fid).catch(() => {}); syncGoalTables().then(syncAcademicTables).then(syncLearningTables).catch(() => {}); }
+    else { cloud.conflict = false; setDirty(false); set('saved'); uploadMissing(fid).catch(() => {}); syncGoalTables().then(syncAcademicTables).then(syncLearningTables).then(syncCognitiveTables).catch(() => {}); }
   } catch (e) { set(navigator.onLine === false || /fetch/i.test(String(e)) ? 'offline' : 'error', e.message); }
   busy = false; if (again) { again = false; syncNow(); }
 }
@@ -212,6 +212,22 @@ export async function syncLearningTables() {
   }
 }
 export const learningOverview = childId => rpc('orchard_learning_overview', { p_child: childId });
+export function cognitivePayload(d, child) {
+  const c = d.cognitive || {}, first = (o, ks) => { for (const k of ks) if (o[k] != null && o[k] !== '') return o[k]; return null; },
+    pl = { child_id: child.id, entries: [], brainDone: (c.brain && c.brain.done) || {}, brainMonths: (c.brain && c.brain.months) || {}, maths: (c.maths && c.maths.c) || {}, mathsReviews: (c.maths && c.maths.reviews) || [] };
+  for (const [jk, j] of Object.entries(c.journals || {})) for (const [col, arr] of Object.entries(j.cols || {})) if (Array.isArray(arr)) arr.forEach(x => x && x.id && pl.entries.push({ journal: jk, collection: col, id: x.id,
+    date: first(x, ['date', 'from']), title: first(x, ['title', 'name', 'q', 'problem', 'subject']), domain: first(x, ['domain', 'genre', 'cat']), score: first(x, ['ret', 'ct', 'diff', 'rating']), detail: x }));
+  return pl;
+}
+export async function syncCognitiveTables() {
+  if (!signedIn() || isDemo(store.state)) return;
+  for (const c of store.state.children) {
+    const d = store.state.data[c.id]; if (!d || !d.cognitive) continue;
+    const pl = cognitivePayload(d, c), key = 'c' + JSON.stringify(pl); if (goalSeen[c.id + 'c'] === key) continue;
+    await rpc('orchard_sync_cognitive', { p: pl }); goalSeen[c.id + 'c'] = key;
+  }
+}
+export const cognitiveOverview = childId => rpc('orchard_cognitive_overview', { p_child: childId });
 export const goalOverview = childId => rpc('orchard_goal_overview', { p_child: childId });
 
 // ---------- version history ----------
