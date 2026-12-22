@@ -15,6 +15,7 @@ Project ref `sdundibebtmowdqmvqun`. These files are what was applied, in order. 
 - `11` Module 5 (Routine & Discipline Hub) tables, `orchard_sync_routine`, `orchard_routine_overview`
 - `12` Module 6 (Health Vault) tables, `orchard_sync_health`, `orchard_health_overview`
 - `13` Module 7 (Nutrition & Growth Center) tables, `orchard_sync_nutrition`, `orchard_nutrition_overview`
+- `14` step 1 of moving Module 1 onto its tables: version history also saves and restores the Module 1 records (`orchard_table_modules`, `orchard_restore_docs`)
 - `functions/adviser` the AI adviser edge function (needs the `ANTHROPIC_API_KEY` secret)
   (`orchard_adviser_usage` and `orchard_adviser_tick`, its daily counter, were applied separately: see the function's header comment.)
 

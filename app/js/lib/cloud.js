@@ -338,7 +338,9 @@ export async function restoreSnapshot(id) {
   await snapshotNow('before restore');
   const r = await api(`/rest/v1/orchard_snapshots?id=eq.${id}&select=state`), j = await r.json();
   if (!r.ok || !j[0]) throw new Error('That version could not be loaded');
-  await store.replace(await unpack(j[0].state)); await syncNow();
+  await store.replace(await unpack(j[0].state));
+  await rpc('orchard_restore_docs', { p_snapshot: id }).catch(() => {});   // the record tables go back to the same version
+  await syncNow();
 }
 
 // ---------- share links for teachers and doctors ----------
