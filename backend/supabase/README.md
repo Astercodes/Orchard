@@ -21,6 +21,7 @@ Project ref `sdundibebtmowdqmvqun`. These files are what was applied, in order. 
 - step 4 (no SQL): devices also watch the part version numbers (`checkModules`), so a change that lands in the tables after the family copy is still picked up, and an unsent local edit is never overwritten
 - `16` Module 2 (Academic) moves onto its tables the same way as Module 1; restores only touch modules a saved version holds records for
 - `17` Module 3 (Knowledge & Learning) moves onto its tables the same way
+- `18` Module 4 (Cognitive Growth Lab) moves onto its tables the same way
 - `functions/adviser` the AI adviser edge function (needs the `ANTHROPIC_API_KEY` secret)
   (`orchard_adviser_usage` and `orchard_adviser_tick`, its daily counter, were applied separately: see the function's header comment.)
 
