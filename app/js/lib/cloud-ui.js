@@ -1,6 +1,6 @@
 // Cloud account screens: sign in or create an account, status chip, and the "which copy do you keep" choice.
 import { h, icon, modal, toast, field } from './dom.js';
-import { cloud, session, signIn, signUp, signOut, resetPassword, connect, syncNow, useCloudCopy, useThisDevice, eraseCloud, listSnapshots, snapshotNow, restoreSnapshot, listFamily, createInvite, revokeInvite, removeMember, inviteLink, acceptInvite, checkTables, rebuildFromTables } from './cloud.js';
+import { cloud, session, signIn, signUp, signOut, resetPassword, connect, syncNow, useCloudCopy, useThisDevice, eraseCloud, listSnapshots, snapshotNow, restoreSnapshot, listFamily, createInvite, revokeInvite, removeMember, inviteLink, acceptInvite, checkTables, rebuildFromTables, useCloudModule, keepMyModule } from './cloud.js';
 
 const PEND = 'orchard.invite';
 const pending = () => sessionStorage.getItem(PEND);
@@ -61,6 +61,9 @@ export function cloudModal(rerender) {
     joinIn.after && 0;
     const body = h('div', { class: 'stack' }, h('p', null, 'Signed in as ', h('b', null, s.user.email)), h('p', { class: 'muted' }, 'Your family data and photos are saved to your private cloud account after every change, so you can open ORCHARDS on any device.'),
       cloud.conflict ? h('div', { class: 'callout red' }, 'Another device saved changes. Choose which copy to keep below.') : null,
+      ...(cloud.moduleConflicts || []).map(x => h('div', { class: 'callout red' }, h('div', { class: 'stack-sm' }, h('p', null, `The other parent changed the Goal Planner data for ${x.child.split(' ')[0]} (${x.module}) while this device also changed it. Which version do you want to keep?`),
+        h('div', { class: 'row wrap' }, h('button', { class: 'btn sm', onclick: async () => { try { await useCloudModule(x); toast('Using the cloud version', 'info'); rerender && rerender(); } catch (e) { toast(e.message, 'info'); } } }, 'Use the cloud version'),
+          h('button', { class: 'btn ghost sm', onclick: async () => { try { await keepMyModule(x); toast('Kept this device\'s version', 'info'); rerender && rerender(); } catch (e) { toast(e.message, 'info'); } } }, 'Keep this device\'s version'))))),
       familyBox(rerender), h('div', { class: 'divider' }),
       h('div', { class: 'row wrap' }, h('button', { class: 'btn', onclick: async () => { await syncNow(); toast(cloud.status === 'saved' ? 'Saved to the cloud' : cloud.message || 'Done', 'info'); } }, 'Save now'),
         h('button', { class: 'btn', onclick: async () => { try { const r = await connect(); r.result === 'choose' ? chooseModal(r, rerender) : toast('Up to date'); rerender && rerender(); } catch (e) { toast(e.message, 'info'); } } }, 'Check for cloud copy')),

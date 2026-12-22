@@ -32,3 +32,7 @@ export function unshard(rows) {
   };
   return build([]);
 }
+
+// A module stored as a list (such as milestones) is wrapped so it can be split like any other.
+export const shardAny = v => shard(Array.isArray(v) ? { $list: v } : v);
+export const unshardAny = rows => { const o = unshard(rows); return o && Array.isArray(o.$list) && Object.keys(o).length === 1 ? o.$list : o; };

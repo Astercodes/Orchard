@@ -229,29 +229,53 @@ export async function syncCognitiveTables() {
 }
 export const cognitiveOverview = childId => rpc('orchard_cognitive_overview', { p_child: childId });
 // ---------- lossless record tables: the tables can rebuild a child's data on their own ----------
-import { shard, unshard } from './docs.js';
+import { shardAny, unshardAny } from './docs.js';
 // Same content regardless of the order keys are stored in (the database keeps its own key order).
 const canon = v => Array.isArray(v) ? v.map(canon) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map(k => [k, canon(v[k])])) : v;
 const sameJson = (a, b) => JSON.stringify(canon(a)) === JSON.stringify(canon(b));
+// Modules whose records are version-checked on the server (the same list as orchard_table_modules() in the database).
+export const TABLE_MODULES = ['monthly', 'annual', 'sprints', 'habits', 'milestones'];
+const MV = 'orchard.modver', modKey = (c, m) => c + '/' + m;
+const modVer = () => ls.get(MV) || {};
+const setModVer = (k, v) => ls.set(MV, { ...modVer(), [k]: v });
+cloud.moduleConflicts = [];   // parts another parent changed while this device also changed them
 export async function syncDocs() {
   if (!signedIn() || isDemo(store.state)) return;
   for (const c of store.state.children) {
     const d = store.state.data[c.id]; if (!d) continue;
     for (const [mod, val] of Object.entries(d)) {
-      if (!val || typeof val !== 'object' || Array.isArray(val)) continue;
-      const key = 'd' + JSON.stringify(val); if (goalSeen[c.id + 'd' + mod] === key) continue;
-      await rpc('orchard_store_docs', { p: { child_id: c.id, module: mod, docs: shard(val) } }); goalSeen[c.id + 'd' + mod] = key;
+      if (!val || typeof val !== 'object') continue;
+      const key = 'd' + JSON.stringify(val), k = modKey(c.id, mod); if (goalSeen[c.id + 'd' + mod] === key) continue;
+      const checked = TABLE_MODULES.includes(mod), body = { child_id: c.id, module: mod, docs: shardAny(val) };
+      if (checked) body.expected = modVer()[k] || 0;
+      try { const r = await rpc('orchard_store_docs', { p: body }); setModVer(k, r.version); goalSeen[c.id + 'd' + mod] = key; cloud.moduleConflicts = cloud.moduleConflicts.filter(x => x.key !== k); }
+      catch (e) {
+        if (!/^conflict/.test(e.message)) throw e;
+        // The cloud moved on. If it already holds exactly what this device holds, just take its version number; otherwise ask.
+        const [server, vers] = await Promise.all([readModule(c.id, mod), rpc('orchard_module_versions')]), ver = (vers.find(x => x.child === c.id && x.module === mod) || {}).version || 0;
+        if (sameJson(server, val)) { setModVer(k, ver); goalSeen[c.id + 'd' + mod] = key; }
+        else if (!cloud.moduleConflicts.some(x => x.key === k)) { cloud.moduleConflicts.push({ key: k, childId: c.id, child: c.name, module: mod, version: ver }); set('error', `The other parent changed ${mod === 'monthly' ? 'monthly goals' : 'Goal Planner data'} for ${c.name.split(' ')[0]}. Open Cloud account to choose which version to keep.`); }
+      }
     }
   }
 }
+// Resolving a clash: take the cloud's version of that part, or keep this device's and overwrite.
+export async function useCloudModule(x) {
+  const server = await readModule(x.childId, x.module), d = store.state.data[x.childId]; if (!d) return;
+  store.commit(s => { s.data[x.childId][x.module] = server; }); setModVer(x.key, x.version); goalSeen[x.childId + 'd' + x.module] = 'd' + JSON.stringify(server);
+  cloud.moduleConflicts = cloud.moduleConflicts.filter(y => y.key !== x.key); set('saved');
+}
+export async function keepMyModule(x) {
+  setModVer(x.key, x.version); delete goalSeen[x.childId + 'd' + x.module]; cloud.moduleConflicts = cloud.moduleConflicts.filter(y => y.key !== x.key); await syncDocs(); set('saved');
+}
 export const pruneChildren = () => !store.state.children.length || isDemo(store.state) ? null : rpc('orchard_prune_children', { p_keep: store.state.children.map(c => c.id) });
-const readModule = (child, mod) => rpc('orchard_read_docs', { p_child: child, p_module: mod }).then(unshard);
+const readModule = (child, mod) => rpc('orchard_read_docs', { p_child: child, p_module: mod }).then(unshardAny);
 // Compares what the tables hold with what this device holds, module by module.
 export async function checkTables() {
   const res = []; await syncDocs();
   for (const c of store.state.children) {
     const d = store.state.data[c.id] || {};
-    for (const [mod, val] of Object.entries(d)) { if (!val || typeof val !== 'object' || Array.isArray(val)) continue; const back = await readModule(c.id, mod); res.push({ child: c.name, module: mod, same: sameJson(back, val) }); }
+    for (const [mod, val] of Object.entries(d)) { if (!val || typeof val !== 'object') continue; const back = await readModule(c.id, mod); res.push({ child: c.name, module: mod, same: sameJson(back, val) }); }
   }
   return res;
 }

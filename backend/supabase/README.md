@@ -16,6 +16,7 @@ Project ref `sdundibebtmowdqmvqun`. These files are what was applied, in order. 
 - `12` Module 6 (Health Vault) tables, `orchard_sync_health`, `orchard_health_overview`
 - `13` Module 7 (Nutrition & Growth Center) tables, `orchard_sync_nutrition`, `orchard_nutrition_overview`
 - `14` step 1 of moving Module 1 onto its tables: version history also saves and restores the Module 1 records (`orchard_table_modules`, `orchard_restore_docs`)
+- `15` step 2: a version number per module per child (`orchard_module_state`); writes based on an old version are refused (`orchard_store_docs`)
 - `functions/adviser` the AI adviser edge function (needs the `ANTHROPIC_API_KEY` secret)
   (`orchard_adviser_usage` and `orchard_adviser_tick`, its daily counter, were applied separately: see the function's header comment.)
 
