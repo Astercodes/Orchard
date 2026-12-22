@@ -4,6 +4,7 @@ import { today, parse, diffDays, curMonthKey, quarterKey, quarterOf, monthLabel 
 import { MODULES } from '../registry.js';
 import { reminders } from './reminders.js';
 import { AREAS } from '../../data/areas.js';
+import { signedIn, goalOverview } from '../../lib/cloud.js';
 
 export function render({ child, data, role, go }) {
   const t = today(), mk = curMonthKey(), y = t.getFullYear();
@@ -25,6 +26,14 @@ export function render({ child, data, role, go }) {
     milestone: [next ? `${next.d} days` : 'None planned', next ? next.m.name : 'Plan backwards'],
   };
   const mod = MODULES[0];
+  // Totals worked out by the server from the Goal Planner tables in the cloud account.
+  const srv = h('div');
+  if (signedIn()) goalOverview(child.id).then(o => {
+    const g = o.months.reduce((a, m) => a + m.goals, 0), c = o.months.reduce((a, m) => a + m.complete, 0), t = o.habits.reduce((a, m) => a + m.ticks, 0), nx = o.milestones[0];
+    if (!g && !t) return;
+    srv.append(h('div', { class: 'card pad', style: { marginBottom: '18px' } }, h('div', { class: 'row between' }, h('div', { class: 'h3' }, 'Totals from your cloud account'), h('span', { class: 'badge green' }, 'Calculated on the server')),
+      h('div', { class: 'grid g4', style: { marginTop: '10px' } }, [[o.months.length, 'months planned'], [`${g ? Math.round(100 * c / g) : 0}%`, `of ${g} goals completed`], [t, 'habit ticks recorded'], [nx ? nx.days + 'd' : '·', nx ? nx.name : 'no milestone ahead']].map(([b, l]) => h('div', null, h('div', { class: 'strong', style: { fontSize: '22px' } }, b), h('div', { class: 'muted small' }, l))))));
+  }).catch(() => {});
   return h('div', null,
     h('div', { class: 'hero' },
       h('div', { class: 'eyebrow' }, h('i'), 'Module 1 · Goal Planner OS'),
@@ -36,6 +45,7 @@ export function render({ child, data, role, go }) {
         h('div', null, h('b', null, spWeek ? `W${spWeek}` : '·'), h('span', null, 'SPRINT WEEK')),
         h('div', null, h('b', null, next ? next.d + 'd' : '·'), h('span', null, 'NEXT MILESTONE')))),
     rem.length ? h('div', { class: 'stack-sm', style: { marginBottom: '22px' } }, rem.slice(0, 3).map(r => h('a', { href: r.href }, callout(r.tone === 'red' ? 'red' : r.tone === 'amber' ? 'amber' : 'blue', r.icon, r.title, r.text, h('div', { style: { alignSelf: 'center', color: 'var(--ink-2)' } }, icon('arrowR', 16)))))) : null,
+    srv,
     h('div', { class: 'row between', style: { marginBottom: '14px' } }, h('h2', { class: 'h2' }, 'Features')),
     h('div', { class: 'grid g3' }, mod.features.filter(f => role !== 'child' || f.childOk).map(f => {
       const s = stats[f.id === 'habits' ? 'habits' : f.id];

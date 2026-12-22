@@ -97,7 +97,7 @@ export async function syncNow() {
   try {
     const fid = await family(), res = await push(fid, store.state);
     if (res === 'conflict') { set('error', 'Another device saved changes. Open Cloud account to choose which copy to keep.'); cloud.conflict = true; }
-    else { cloud.conflict = false; setDirty(false); set('saved'); uploadMissing(fid).catch(() => {}); }
+    else { cloud.conflict = false; setDirty(false); set('saved'); uploadMissing(fid).catch(() => {}); syncGoalTables().catch(() => {}); }
   } catch (e) { set(navigator.onLine === false || /fetch/i.test(String(e)) ? 'offline' : 'error', e.message); }
   busy = false; if (again) { again = false; syncNow(); }
 }
@@ -150,6 +150,32 @@ export async function acceptInvite(code) {
   const fid = await rpc('orchard_accept_invite', { p_code: code });
   ls.set(META, { fid, version: 0 }); return fid;   // connect() then loads the family's data
 }
+
+// ---------- Module 1 (Goal Planner OS) in its own tables ----------
+// The app still saves the whole family above. This also writes the Goal Planner records into real tables
+// (monthly goals, annual goals, sprints, habits and ticks, milestones) so the server can read and total them.
+export function goalPayload(d, child) {
+  const pl = { child: { id: child.id, name: child.name, dob: child.dob || null, parent: child.parent || null }, sheets: [], goals: [], annualPlans: [], annualGoals: [], sprints: [], habits: [], ticks: [], milestones: [] };
+  for (const [mk, sh] of Object.entries(d.monthly || {})) { pl.sheets.push({ month: mk, focus: sh.focusWord, reflection: sh.reflection || null }); (sh.goals || []).forEach(g => pl.goals.push({ ...g, month: mk })); }
+  for (const [y, a] of Object.entries(d.annual || {})) {
+    pl.annualPlans.push({ year: y, vision: a.vision || null, profile: a.profile || null, wishes: a.wishes || null });
+    for (const [area, ar] of Object.entries(a.areas || {})) (ar.goals || []).forEach(g => pl.annualGoals.push({ id: g.id, year: y, area, text: g.text, success: g.success, parent: g.parent, q: g.q }));
+  }
+  for (const [qk, sp] of Object.entries(d.sprints || {})) (sp.sprints || []).forEach((x, i) => pl.sprints.push({ quarter: qk, idx: i, theme: sp.theme, start: sp.start, end: sp.end, area: x.area, goal: x.goal, success: x.success, commitment: x.commitment, why: x.why, weeks: x.weeks, checkins: i === 0 ? sp.checkins : null }));
+  for (const [mk, hb] of Object.entries(d.habits || {})) { (hb.selected || []).forEach(x => pl.habits.push({ month: mk, id: x.id, area: x.area, name: x.name, word: hb.word })); for (const [id, days] of Object.entries(hb.ticks || {})) pl.ticks.push({ month: mk, id, days }); }
+  (d.milestones || []).forEach(m => pl.milestones.push({ id: m.id, name: m.name, date: m.date, type: m.type, readiness: m.readiness, vision: m.vision, weeks: m.weeks, detail: { day: m.day, celebration: m.celebration, reflection: m.reflection, created: m.created } }));
+  return pl;
+}
+const goalSeen = {};
+export async function syncGoalTables() {
+  if (!signedIn() || isDemo(store.state)) return;
+  for (const c of store.state.children) {
+    const d = store.state.data[c.id]; if (!d) continue;
+    const pl = goalPayload(d, c), key = JSON.stringify(pl); if (goalSeen[c.id] === key) continue;
+    await rpc('orchard_sync_goal_planner', { p: pl }); goalSeen[c.id] = key;
+  }
+}
+export const goalOverview = childId => rpc('orchard_goal_overview', { p_child: childId });
 
 // ---------- version history ----------
 export const listSnapshots = () => rpc('orchard_list_snapshots');
