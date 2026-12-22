@@ -14,6 +14,7 @@ Project ref `sdundibebtmowdqmvqun`. These files are what was applied, in order. 
 - `10` lossless per-record storage (`orchard_docs`) for every module so the tables can rebuild a device, prune of deleted children, and erase that clears all per-record tables
 - `11` Module 5 (Routine & Discipline Hub) tables, `orchard_sync_routine`, `orchard_routine_overview`
 - `12` Module 6 (Health Vault) tables, `orchard_sync_health`, `orchard_health_overview`
+- `13` Module 7 (Nutrition & Growth Center) tables, `orchard_sync_nutrition`, `orchard_nutrition_overview`
 - `functions/adviser` the AI adviser edge function (needs the `ANTHROPIC_API_KEY` secret)
   (`orchard_adviser_usage` and `orchard_adviser_tick`, its daily counter, were applied separately: see the function's header comment.)
 

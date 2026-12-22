@@ -97,7 +97,7 @@ export async function syncNow() {
   try {
     const fid = await family(), res = await push(fid, store.state);
     if (res === 'conflict') { set('error', 'Another device saved changes. Open Cloud account to choose which copy to keep.'); cloud.conflict = true; }
-    else { cloud.conflict = false; setDirty(false); set('saved'); uploadMissing(fid).catch(() => {}); syncGoalTables().then(syncAcademicTables).then(syncLearningTables).then(syncCognitiveTables).then(syncRoutineTables).then(syncHealthTables).then(syncDocs).then(pruneChildren).catch(() => {}); }
+    else { cloud.conflict = false; setDirty(false); set('saved'); uploadMissing(fid).catch(() => {}); syncGoalTables().then(syncAcademicTables).then(syncLearningTables).then(syncCognitiveTables).then(syncRoutineTables).then(syncHealthTables).then(syncNutritionTables).then(syncDocs).then(pruneChildren).catch(() => {}); }
   } catch (e) { set(navigator.onLine === false || /fetch/i.test(String(e)) ? 'offline' : 'error', e.message); }
   busy = false; if (again) { again = false; syncNow(); }
 }
@@ -306,6 +306,29 @@ export async function syncHealthTables() {
   }
 }
 export const healthOverview = childId => rpc('orchard_health_overview', { p_child: childId });
+export function nutritionPayload(d, child) {
+  const n = d.nutrition || {}, J = n.journals || {}, cols = (jk, col) => ((J[jk] || {}).cols || {})[col] || [],
+    typed = { growth: ['measurements'], food: ['log', 'allergens', 'reactions'], intolerance: ['allergens', 'reactions'], recipes: ['recipes'], supps: ['active', 'costs'] },
+    first = (o, ks) => { for (const k of ks) if (o[k] != null && o[k] !== '') return o[k]; return null; },
+    pl = { child_id: child.id, profile: n.profile || {}, growth: cols('growth', 'measurements'), foods: cols('food', 'log'),
+      allergens: [...cols('food', 'allergens').map(x => ({ ...x, source: 'introduction' })), ...cols('intolerance', 'allergens').map(x => ({ ...x, source: 'intolerance' }))],
+      reactions: [...cols('food', 'reactions').map(x => ({ ...x, source: 'introduction' })), ...cols('intolerance', 'reactions').map(x => ({ ...x, source: 'intolerance' }))],
+      recipes: cols('recipes', 'recipes'), supplements: cols('supps', 'active'), supplementCosts: cols('supps', 'costs'), entries: [] };
+  for (const [jk, j] of Object.entries(J)) {
+    for (const [col, arr] of Object.entries(j.cols || {})) if (Array.isArray(arr) && !(typed[jk] || []).includes(col)) arr.forEach(x => x && x.id && pl.entries.push({ journal: jk, collection: col, id: x.id, date: first(x, ['date', 'last', 'review']), title: first(x, ['food', 'item', 'name', 'dish', 'what', 'concern', 'setting']), detail: x }));
+    for (const [k, v] of Object.entries(j)) if (k !== 'cols' && v && typeof v === 'object' && !Array.isArray(v)) for (const [key, val] of Object.entries(v)) pl.entries.push({ journal: jk, collection: k, id: key, date: key, title: null, detail: val });
+  }
+  return pl;
+}
+export async function syncNutritionTables() {
+  if (!signedIn() || isDemo(store.state)) return;
+  for (const c of store.state.children) {
+    const d = store.state.data[c.id]; if (!d || !d.nutrition) continue;
+    const pl = nutritionPayload(d, c), key = 'n' + JSON.stringify(pl); if (goalSeen[c.id + 'n'] === key) continue;
+    await rpc('orchard_sync_nutrition', { p: pl }); goalSeen[c.id + 'n'] = key;
+  }
+}
+export const nutritionOverview = childId => rpc('orchard_nutrition_overview', { p_child: childId });
 export const goalOverview = childId => rpc('orchard_goal_overview', { p_child: childId });
 
 // ---------- version history ----------
