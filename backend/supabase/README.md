@@ -12,6 +12,7 @@ Project ref `sdundibebtmowdqmvqun`. These files are what was applied, in order. 
 - `08` Module 3 (Knowledge & Learning OS) tables, `orchard_sync_learning`, `orchard_learning_overview`
 - `09` Module 4 (Cognitive Growth Lab) tables, `orchard_sync_cognitive`, `orchard_cognitive_overview`
 - `10` lossless per-record storage (`orchard_docs`) for every module so the tables can rebuild a device, prune of deleted children, and erase that clears all per-record tables
+- `11` Module 5 (Routine & Discipline Hub) tables, `orchard_sync_routine`, `orchard_routine_overview`
 - `functions/adviser` the AI adviser edge function (needs the `ANTHROPIC_API_KEY` secret)
   (`orchard_adviser_usage` and `orchard_adviser_tick`, its daily counter, were applied separately: see the function's header comment.)
 
