@@ -55,7 +55,7 @@ async function family() {
 async function pull(fid) {
   const r = await api(`/rest/v1/orchard_goal_state?family_id=eq.${fid}&select=version,state,updated_at`), j = await r.json();
   if (!r.ok) throw new Error(j.message || 'Could not read the cloud copy');
-  if (j[0]) j[0].state = await unpack(j[0].state);
+  if (j[0]) { j[0].state = await unpack(j[0].state); await hydrateState(j[0].state); }
   return j[0] || null;
 }
 // Family data is compressed before it goes to the cloud (about ten times smaller), with the child names kept readable beside it
@@ -63,7 +63,16 @@ async function pull(fid) {
 const b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
 const unb64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
 const pipe = async (data, T) => new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new T('gzip'))).arrayBuffer());
+// Once the family's Module 1 data lives in the record tables, the whole-family save no longer carries it.
+const flagged = st => ((st.settings && st.settings.tableModules) || []).filter(m => TABLE_MODULES.includes(m));
+function stripTables(state) {
+  const mods = flagged(state); if (!mods.length) return state;
+  const out = { ...state, data: { ...state.data } };
+  for (const cid of Object.keys(out.data)) { const d = { ...out.data[cid] }; mods.forEach(m => delete d[m]); out.data[cid] = d; }
+  return out;
+}
 export async function pack(state) {
+  state = stripTables(state);
   if (typeof CompressionStream === 'undefined') return JSON.parse(JSON.stringify(state));
   const gz = await pipe(JSON.stringify(state), CompressionStream);
   return { v: 2, children: (state.children || []).map(c => ({ id: c.id, name: c.name })), gz: b64(gz) };
@@ -97,7 +106,7 @@ export async function syncNow() {
   try {
     const fid = await family(), res = await push(fid, store.state);
     if (res === 'conflict') { set('error', 'Another device saved changes. Open Cloud account to choose which copy to keep.'); cloud.conflict = true; }
-    else { cloud.conflict = false; setDirty(false); set('saved'); uploadMissing(fid).catch(() => {}); syncGoalTables().then(syncAcademicTables).then(syncLearningTables).then(syncCognitiveTables).then(syncRoutineTables).then(syncHealthTables).then(syncNutritionTables).then(syncDocs).then(pruneChildren).catch(() => {}); }
+    else { cloud.conflict = false; setDirty(false); set('saved'); uploadMissing(fid).catch(() => {}); syncGoalTables().then(syncAcademicTables).then(syncLearningTables).then(syncCognitiveTables).then(syncRoutineTables).then(syncHealthTables).then(syncNutritionTables).then(syncDocs).then(pruneChildren).then(maybeEnableTables).then(() => { if (cloud.moduleConflicts.length) setDirty(true); }, () => { if (flagged(store.state).length) setDirty(true); }).catch(() => {}); }
   } catch (e) { set(navigator.onLine === false || /fetch/i.test(String(e)) ? 'offline' : 'error', e.message); }
   busy = false; if (again) { again = false; syncNow(); }
 }
@@ -136,7 +145,7 @@ export async function connect() {
   ls.set(META, { fid, version: remote.version });
   return { result: 'choose', remote, remoteChildren: (remote.state.children || []).map(c => c.name), localChildren: local.children.map(c => c.name) };
 }
-export async function useCloudCopy() { const m = meta(), fid = await family(), r = await pull(fid); if (r && r.state) { ls.set(META, { ...m, fid, version: r.version }); await store.replace(r.state); cloud.conflict = false; set('saved'); } }
+export async function useCloudCopy() { const m = meta(), fid = await family(), r = await pull(fid); if (r && r.state) { await hydrateState(r.state, { force: true }); ls.set(META, { ...m, fid, version: r.version }); await store.replace(r.state); cloud.conflict = false; set('saved'); } }
 export async function useThisDevice() { const fid = await family(), r = await pull(fid); ls.set(META, { ...meta(), fid, version: r ? r.version : 0 }); cloud.conflict = false; await syncNow(); }
 
 // ---------- family and parent invites ----------
@@ -259,6 +268,37 @@ export async function syncDocs() {
     }
   }
 }
+// Fills the Module 1 parts of a downloaded family copy from the record tables. A part this device changed and has not yet sent is kept.
+const TM_DEFAULT = { monthly: {}, annual: {}, sprints: {}, habits: {}, milestones: [] };
+export async function hydrateState(st, { force = false } = {}) {
+  const mods = flagged(st); if (!mods.length || !signedIn()) return st;
+  const [counts, vers] = await Promise.all([rpc('orchard_doc_counts'), rpc('orchard_module_versions')]);
+  for (const c of st.children || []) {
+    st.data[c.id] = st.data[c.id] || {};
+    for (const mod of mods) {
+      const k = modKey(c.id, mod), live = store.state.data && store.state.data[c.id] && store.state.data[c.id][mod];
+      const pending = !force && live !== undefined && goalSeen[c.id + 'd' + mod] !== undefined && goalSeen[c.id + 'd' + mod] !== 'd' + JSON.stringify(live);
+      if (pending) { st.data[c.id][mod] = live; continue; }
+      if (counts.some(x => x.child === c.id && x.module === mod)) {
+        st.data[c.id][mod] = await readModule(c.id, mod);
+        const v = vers.find(x => x.child === c.id && x.module === mod); if (v) setModVer(k, v.version);
+      } else if (st.data[c.id][mod] === undefined) st.data[c.id][mod] = JSON.parse(JSON.stringify(TM_DEFAULT[mod]));
+    }
+  }
+  return st;
+}
+// Switches the family over once the record tables are proven to hold exactly what this device holds.
+export async function maybeEnableTables() {
+  if (!signedIn() || isDemo(store.state) || !store.state.children.length) return false;
+  if (flagged(store.state).length === TABLE_MODULES.length) return true;
+  await syncDocs(); if (cloud.moduleConflicts.length) return false;
+  for (const c of store.state.children) for (const mod of TABLE_MODULES) {
+    const local = (store.state.data[c.id] || {})[mod]; if (local === undefined) continue;
+    if (!sameJson(await readModule(c.id, mod), local)) return false;
+  }
+  store.commit(s => { s.settings.tableModules = [...TABLE_MODULES]; });
+  return true;
+}
 // Resolving a clash: take the cloud's version of that part, or keep this device's and overwrite.
 export async function useCloudModule(x) {
   const server = await readModule(x.childId, x.module), d = store.state.data[x.childId]; if (!d) return;
@@ -362,8 +402,10 @@ export async function restoreSnapshot(id) {
   await snapshotNow('before restore');
   const r = await api(`/rest/v1/orchard_snapshots?id=eq.${id}&select=state`), j = await r.json();
   if (!r.ok || !j[0]) throw new Error('That version could not be loaded');
-  await store.replace(await unpack(j[0].state));
+  const snap = await unpack(j[0].state);
   await rpc('orchard_restore_docs', { p_snapshot: id }).catch(() => {});   // the record tables go back to the same version
+  await hydrateState(snap, { force: true });                                // and this device takes those records
+  await store.replace(snap);
   await syncNow();
 }
 
