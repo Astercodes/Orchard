@@ -10,6 +10,7 @@ Project ref `sdundibebtmowdqmvqun`. These files are what was applied, in order. 
 - `06` Module 1 (Goal Planner OS) in its own tables, written by `orchard_sync_goal_planner`, read by `orchard_goal_overview`
 - `07` Module 2 (Academic Command Center) tables, `orchard_sync_academic`, `orchard_academic_overview`
 - `08` Module 3 (Knowledge & Learning OS) tables, `orchard_sync_learning`, `orchard_learning_overview`
+- `09` Module 4 (Cognitive Growth Lab) tables, `orchard_sync_cognitive`, `orchard_cognitive_overview`
 - `functions/adviser` the AI adviser edge function (needs the `ANTHROPIC_API_KEY` secret)
   (`orchard_adviser_usage` and `orchard_adviser_tick`, its daily counter, were applied separately: see the function's header comment.)
 
