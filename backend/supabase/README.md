@@ -1,0 +1,14 @@
+# ORCHARDS backend (Supabase)
+
+Project ref `sdundibebtmowdqmvqun`. These files are what was applied, in order. They are written to be re-runnable.
+
+- `01` family membership, whole-family state, private photo bucket and row-level security
+- `02` parent invites
+- `03` automatic version history (every 6 hours, last 30) and restore
+- `04` expiring share links for reports
+- `05` delete cloud data / delete account
+- `06` Module 1 (Goal Planner OS) in its own tables, written by `orchard_sync_goal_planner`, read by `orchard_goal_overview`
+- `functions/adviser` the AI adviser edge function (needs the `ANTHROPIC_API_KEY` secret)
+  (`orchard_adviser_usage` and `orchard_adviser_tick`, its daily counter, were applied separately: see the function's header comment.)
+
+The app still saves the whole family as one record; modules are moved into their own tables one at a time.
