@@ -97,7 +97,7 @@ export async function syncNow() {
   try {
     const fid = await family(), res = await push(fid, store.state);
     if (res === 'conflict') { set('error', 'Another device saved changes. Open Cloud account to choose which copy to keep.'); cloud.conflict = true; }
-    else { cloud.conflict = false; setDirty(false); set('saved'); uploadMissing(fid).catch(() => {}); syncGoalTables().then(syncAcademicTables).then(syncLearningTables).then(syncCognitiveTables).then(syncDocs).then(pruneChildren).catch(() => {}); }
+    else { cloud.conflict = false; setDirty(false); set('saved'); uploadMissing(fid).catch(() => {}); syncGoalTables().then(syncAcademicTables).then(syncLearningTables).then(syncCognitiveTables).then(syncRoutineTables).then(syncDocs).then(pruneChildren).catch(() => {}); }
   } catch (e) { set(navigator.onLine === false || /fetch/i.test(String(e)) ? 'offline' : 'error', e.message); }
   busy = false; if (again) { again = false; syncNow(); }
 }
@@ -267,6 +267,26 @@ export async function rebuildFromTables() {
   }
   await store.replace(st, true); return n;
 }
+export function routinePayload(d, child) {
+  const r = d.routine || {}, rt = r.rt || {}, J = r.journals || {}, first = (o, ks) => { for (const k of ks) if (o[k] != null && o[k] !== '') return o[k]; return null; },
+    pl = { child_id: child.id, tasks: [...(rt.morning || []).map(x => ({ ...x, period: 'morning' })), ...(rt.evening || []).map(x => ({ ...x, period: 'evening' }))], pilot: rt.pilot || [], checks: [], entries: [],
+      stickerGrid: (J.sticker && J.sticker.grid) || {}, agreements: [] };
+  for (const [date, day] of Object.entries(rt.child || {})) for (const per of ['morning', 'evening']) for (const [task, done] of Object.entries((day && day[per]) || {})) pl.checks.push({ date, period: per, task, done: !!done });
+  for (const [jk, j] of Object.entries(J)) for (const [col, arr] of Object.entries(j.cols || {})) if (Array.isArray(arr)) arr.forEach(x => x && x.id && pl.entries.push({ journal: jk, collection: col, id: x.id,
+    date: first(x, ['date', 'week', 'due']), title: first(x, ['task', 'chore', 'goal', 'what', 'saw', 'action', 'name', 'who']), category: first(x, ['cat', 'domain']), score: first(x, ['sev', 'mood', 'rate']), detail: x }));
+  if (r.charter) pl.agreements.push({ kind: 'charter', established: r.charter.established, review: r.charter.review, version: r.charter.version, detail: r.charter });
+  if (r.screen) pl.agreements.push({ kind: 'screen', date: r.screen.date, review: r.screen.review, detail: r.screen });
+  return pl;
+}
+export async function syncRoutineTables() {
+  if (!signedIn() || isDemo(store.state)) return;
+  for (const c of store.state.children) {
+    const d = store.state.data[c.id]; if (!d || !d.routine) continue;
+    const pl = routinePayload(d, c), key = 'r' + JSON.stringify(pl); if (goalSeen[c.id + 'r'] === key) continue;
+    await rpc('orchard_sync_routine', { p: pl }); goalSeen[c.id + 'r'] = key;
+  }
+}
+export const routineOverview = childId => rpc('orchard_routine_overview', { p_child: childId });
 export const goalOverview = childId => rpc('orchard_goal_overview', { p_child: childId });
 
 // ---------- version history ----------
