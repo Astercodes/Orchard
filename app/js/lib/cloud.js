@@ -262,7 +262,9 @@ import { shardAny, unshardAny } from './docs.js';
 const canon = v => Array.isArray(v) ? v.map(canon) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map(k => [k, canon(v[k])])) : v;
 const sameJson = (a, b) => JSON.stringify(canon(a)) === JSON.stringify(canon(b));
 // Modules whose records are version-checked on the server (the same list as orchard_table_modules() in the database).
-export const TABLE_MODULES = ['monthly', 'annual', 'sprints', 'habits', 'milestones'];
+export const TABLE_MODULES = ['monthly', 'annual', 'sprints', 'habits', 'milestones', 'academic'];
+const MODULE_LABEL = { monthly: 'Goal Planner monthly goals', annual: 'Goal Planner annual goals', sprints: 'Goal Planner sprints', habits: 'Goal Planner habits', milestones: 'Goal Planner milestones', academic: 'Academic Command Center' };
+export const moduleLabel = m => MODULE_LABEL[m] || m;
 const MV = 'orchard.modver', modKey = (c, m) => c + '/' + m;
 const modVer = () => ls.get(MV) || {};
 const setModVer = (k, v) => ls.set(MV, { ...modVer(), [k]: v });
@@ -282,13 +284,13 @@ export async function syncDocs() {
         // The cloud moved on. If it already holds exactly what this device holds, just take its version number; otherwise ask.
         const [server, vers] = await Promise.all([readModule(c.id, mod), rpc('orchard_module_versions')]), ver = (vers.find(x => x.child === c.id && x.module === mod) || {}).version || 0;
         if (sameJson(server, val)) { setModVer(k, ver); goalSeen[c.id + 'd' + mod] = key; }
-        else if (!cloud.moduleConflicts.some(x => x.key === k)) { cloud.moduleConflicts.push({ key: k, childId: c.id, child: c.name, module: mod, version: ver }); set('error', `The other parent changed ${mod === 'monthly' ? 'monthly goals' : 'Goal Planner data'} for ${c.name.split(' ')[0]}. Open Cloud account to choose which version to keep.`); }
+        else if (!cloud.moduleConflicts.some(x => x.key === k)) { cloud.moduleConflicts.push({ key: k, childId: c.id, child: c.name, module: mod, version: ver }); set('error', `The other parent changed the ${moduleLabel(mod)} data for ${c.name.split(' ')[0]}. Open Cloud account to choose which version to keep.`); }
       }
     }
   }
 }
 // Fills the Module 1 parts of a downloaded family copy from the record tables. A part this device changed and has not yet sent is kept.
-const TM_DEFAULT = { monthly: {}, annual: {}, sprints: {}, habits: {}, milestones: [] };
+const TM_DEFAULT = { monthly: {}, annual: {}, sprints: {}, habits: {}, milestones: [], academic: {} };
 export async function hydrateState(st, { force = false } = {}) {
   const mods = flagged(st); if (!mods.length || !signedIn()) return st;
   const [counts, vers] = await Promise.all([rpc('orchard_doc_counts'), rpc('orchard_module_versions')]);
@@ -422,8 +424,11 @@ export async function restoreSnapshot(id) {
   const r = await api(`/rest/v1/orchard_snapshots?id=eq.${id}&select=state`), j = await r.json();
   if (!r.ok || !j[0]) throw new Error('That version could not be loaded');
   const snap = await unpack(j[0].state);
-  await rpc('orchard_restore_docs', { p_snapshot: id }).catch(() => {});   // the record tables go back to the same version
-  await hydrateState(snap, { force: true });                                // and this device takes those records
+  const rest = await rpc('orchard_restore_docs', { p_snapshot: id }).catch(() => null);   // the record tables go back to the same version
+  await hydrateState(snap, { force: true });                                                // and this device takes those records
+  // A version saved before a module moved to the tables still holds that module whole: this device's copy wins over what the tables hold now.
+  const covered = (rest && rest.modules) || [];
+  if (signedIn()) { const vers = await rpc('orchard_module_versions').catch(() => []); for (const v of vers) if (!covered.includes(v.module) && TABLE_MODULES.includes(v.module)) { setModVer(modKey(v.child, v.module), v.version); delete goalSeen[v.child + 'd' + v.module]; } }
   await store.replace(snap);
   await syncNow();
 }
