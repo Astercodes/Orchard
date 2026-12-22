@@ -1,5 +1,5 @@
 import { h, svg, childAvatar, $, $$, icon, modal, toast, drawer, field, selectEl, uid, initials } from './lib/dom.js';
-import { store, storage } from './lib/store.js';
+import { store, storage, hooks } from './lib/store.js';
 import { ageOn, today, iso } from './lib/dates.js';
 import { mergeDuplicates, migrateBucket } from './lib/migrate.js';
 import { MODULES, findFeature, MOVED } from './modules/registry.js';
@@ -17,6 +17,7 @@ export const go = nav;
 
 function parseHash() { return (location.hash.replace(/^#\/?/, '') || '').split('/').filter(Boolean); }
 
+hooks.onExternal = () => render({ keepScroll: true });   // another tab saved: show its changes
 export async function render({ keepScroll = false } = {}) {
   applyTheme(store.state.settings.theme || 'light');
   const app = mount(); app.classList.remove('boot');

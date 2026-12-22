@@ -29,19 +29,30 @@ export async function initStore() {
 }
 
 // Write now. The theme is mirrored in a tiny localStorage key so the page can pick light or dark before anything else loads.
+// Two tabs open on the same family: when one saves, the other picks up the newer copy instead of overwriting it later.
+const bc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('orchards-state') : null;
+let pending = false, stale = false;
+const adopt = async () => {
+  if (pending || storage.mode !== 'idb') return;
+  try { const s = await run('readonly', o => o.get(KEY)); if (s && s.children) { state = s; stale = false; subs.forEach(f => f()); hooks.onExternal && hooks.onExternal(); } } catch { /* keep what we have */ }
+};
+if (bc) {
+  bc.onmessage = () => { if (document.hasFocus() && document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) { stale = true; return; } adopt(); };
+  addEventListener('focus', () => { if (stale) adopt(); });
+}
 const write = async () => {
   try { localStorage.setItem('orchard.theme', (state.settings && state.settings.theme) || 'light'); } catch { /* ignore */ }
   try {
     if (storage.mode === 'idb') await run('readwrite', o => o.put(state, KEY));
     else localStorage.setItem(KEY, JSON.stringify(state));
-    flag(false);
+    flag(false); pending = false; bc && bc.postMessage('saved');
   } catch (e) { console.warn('save failed', e); flag(true); }
 };
 const clearAll = async () => { try { if (storage.mode === 'idb') await run('readwrite', o => o.delete(KEY)); else localStorage.removeItem(KEY); } catch { /* ignore */ } };
 export const localAdapter = { save: write, clear: clearAll };
 
 const subs = new Set();
-export const hooks = { onSave: null };            // the cloud layer listens here
+export const hooks = { onSave: null, onExternal: null };            // onSave: the cloud layer listens; onExternal: another tab saved, redraw
 const persist = debounce(() => { write(); hooks.onSave && hooks.onSave(state); }, 200);
 addEventListener('pagehide', () => write());
 document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && write());
@@ -49,8 +60,8 @@ document.addEventListener('visibilitychange', () => document.visibilityState ===
 export const store = {
   get state() { return state; },
   subscribe(fn) { subs.add(fn); return () => subs.delete(fn); },
-  save() { persist(); },                       // silent save (typing)
-  commit(fn) { fn(state); persist(); subs.forEach(f => f()); },  // save + notify
+  save() { pending = true; persist(); },                       // silent save (typing)
+  commit(fn) { fn(state); pending = true; persist(); subs.forEach(f => f()); },  // save + notify
   hasChildren: () => state.children.length > 0,
   child() { return state.children.find(c => c.id === state.activeChildId) || state.children[0] || null; },
   data(id) {
