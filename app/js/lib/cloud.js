@@ -117,7 +117,7 @@ export async function checkRemote() {
     if (!r.ok || !j[0] || j[0].version <= m.version) return;
     if (m.dirty) { cloud.conflict = true; set('error', 'The other parent saved changes. Open Cloud account to choose which copy to keep.'); return; }
     const full = await pull(m.fid); if (!full || !full.state) return;
-    ls.set(META, { ...m, version: full.version, at: Date.now() }); store.replace(full.state, true); set('saved', 'Updated from the cloud');
+    ls.set(META, { ...m, version: full.version, at: Date.now() }); await store.replace(full.state, true); set('saved', 'Updated from the cloud');
     cloud.onRemote && cloud.onRemote();
   } catch { /* offline or signed out: try again later */ }
 }
@@ -130,13 +130,13 @@ export async function connect() {
   if (!remote) { ls.set(META, { fid, version: 0 }); if (hasData(local) && !isDemo(local)) await syncNow(); else set('idle'); return { result: 'empty' }; }
   const remoteHas = remote.state && hasData(remote.state);
   if (!hasData(local) || isDemo(local)) {
-    if (remoteHas) { ls.set(META, { fid, version: remote.version, at: Date.now() }); store.replace(remote.state); set('saved'); return { result: 'downloaded' }; }
+    if (remoteHas) { ls.set(META, { fid, version: remote.version, at: Date.now() }); await store.replace(remote.state); set('saved'); return { result: 'downloaded' }; }
     ls.set(META, { fid, version: remote.version }); set('idle'); return { result: 'empty' };
   }
   ls.set(META, { fid, version: remote.version });
   return { result: 'choose', remote, remoteChildren: (remote.state.children || []).map(c => c.name), localChildren: local.children.map(c => c.name) };
 }
-export async function useCloudCopy() { const m = meta(), fid = await family(), r = await pull(fid); if (r && r.state) { ls.set(META, { ...m, fid, version: r.version }); store.replace(r.state); cloud.conflict = false; set('saved'); } }
+export async function useCloudCopy() { const m = meta(), fid = await family(), r = await pull(fid); if (r && r.state) { ls.set(META, { ...m, fid, version: r.version }); await store.replace(r.state); cloud.conflict = false; set('saved'); } }
 export async function useThisDevice() { const fid = await family(), r = await pull(fid); ls.set(META, { ...meta(), fid, version: r ? r.version : 0 }); cloud.conflict = false; await syncNow(); }
 
 // ---------- family and parent invites ----------
@@ -158,7 +158,7 @@ export async function restoreSnapshot(id) {
   await snapshotNow('before restore');
   const r = await api(`/rest/v1/orchard_snapshots?id=eq.${id}&select=state`), j = await r.json();
   if (!r.ok || !j[0]) throw new Error('That version could not be loaded');
-  store.replace(await unpack(j[0].state)); await syncNow();
+  await store.replace(await unpack(j[0].state)); await syncNow();
 }
 
 // ---------- share links for teachers and doctors ----------
