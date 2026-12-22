@@ -97,7 +97,7 @@ export async function syncNow() {
   try {
     const fid = await family(), res = await push(fid, store.state);
     if (res === 'conflict') { set('error', 'Another device saved changes. Open Cloud account to choose which copy to keep.'); cloud.conflict = true; }
-    else { cloud.conflict = false; setDirty(false); set('saved'); uploadMissing(fid).catch(() => {}); syncGoalTables().then(syncAcademicTables).then(syncLearningTables).then(syncCognitiveTables).catch(() => {}); }
+    else { cloud.conflict = false; setDirty(false); set('saved'); uploadMissing(fid).catch(() => {}); syncGoalTables().then(syncAcademicTables).then(syncLearningTables).then(syncCognitiveTables).then(syncDocs).then(pruneChildren).catch(() => {}); }
   } catch (e) { set(navigator.onLine === false || /fetch/i.test(String(e)) ? 'offline' : 'error', e.message); }
   busy = false; if (again) { again = false; syncNow(); }
 }
@@ -228,6 +228,45 @@ export async function syncCognitiveTables() {
   }
 }
 export const cognitiveOverview = childId => rpc('orchard_cognitive_overview', { p_child: childId });
+// ---------- lossless record tables: the tables can rebuild a child's data on their own ----------
+import { shard, unshard } from './docs.js';
+// Same content regardless of the order keys are stored in (the database keeps its own key order).
+const canon = v => Array.isArray(v) ? v.map(canon) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map(k => [k, canon(v[k])])) : v;
+const sameJson = (a, b) => JSON.stringify(canon(a)) === JSON.stringify(canon(b));
+export async function syncDocs() {
+  if (!signedIn() || isDemo(store.state)) return;
+  for (const c of store.state.children) {
+    const d = store.state.data[c.id]; if (!d) continue;
+    for (const [mod, val] of Object.entries(d)) {
+      if (!val || typeof val !== 'object' || Array.isArray(val)) continue;
+      const key = 'd' + JSON.stringify(val); if (goalSeen[c.id + 'd' + mod] === key) continue;
+      await rpc('orchard_store_docs', { p: { child_id: c.id, module: mod, docs: shard(val) } }); goalSeen[c.id + 'd' + mod] = key;
+    }
+  }
+}
+export const pruneChildren = () => !store.state.children.length || isDemo(store.state) ? null : rpc('orchard_prune_children', { p_keep: store.state.children.map(c => c.id) });
+const readModule = (child, mod) => rpc('orchard_read_docs', { p_child: child, p_module: mod }).then(unshard);
+// Compares what the tables hold with what this device holds, module by module.
+export async function checkTables() {
+  const res = []; await syncDocs();
+  for (const c of store.state.children) {
+    const d = store.state.data[c.id] || {};
+    for (const [mod, val] of Object.entries(d)) { if (!val || typeof val !== 'object' || Array.isArray(val)) continue; const back = await readModule(c.id, mod); res.push({ child: c.name, module: mod, same: sameJson(back, val) }); }
+  }
+  return res;
+}
+// Replaces this device's module data with what the tables hold (after saving a version to go back to).
+export async function rebuildFromTables() {
+  await snapshotNow('before rebuild from tables');
+  const counts = await rpc('orchard_doc_counts'), st = JSON.parse(JSON.stringify(store.state));
+  let n = 0;
+  for (const c of st.children) {
+    const mods = counts.filter(x => x.child === c.id).map(x => x.module); if (!mods.length) continue;
+    st.data[c.id] = st.data[c.id] || {};
+    for (const mod of mods) { const v = await readModule(c.id, mod); if (v) { st.data[c.id][mod] = v; n++; } }
+  }
+  await store.replace(st, true); return n;
+}
 export const goalOverview = childId => rpc('orchard_goal_overview', { p_child: childId });
 
 // ---------- version history ----------
