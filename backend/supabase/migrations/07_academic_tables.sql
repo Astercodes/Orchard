@@ -119,3 +119,31 @@ language sql security definer stable set search_path = public as $$
 $$;
 revoke all on function public.orchard_academic_overview(text) from public, anon;
 grant execute on function public.orchard_academic_overview(text) to authenticated;
+-- School term of a date, same rule as the app: Sep-Dec autumn, Jan-Mar spring, Apr-Aug summer.
+create or replace function public.orchard_term(d date) returns text language sql immutable as $$
+  select (case when extract(month from d) >= 9 then extract(year from d) else extract(year from d) - 1 end)::int || '-' ||
+         (case when extract(month from d) >= 9 then 0 when extract(month from d) <= 3 then 1 else 2 end) $$;
+
+create or replace function public.orchard_academic_overview(p_child text) returns jsonb
+language sql security definer stable set search_path = public as $$
+  with fam as (select family_id from public.orchard_members where user_id = auth.uid() limit 1),
+  st as (select coalesce(weights, '{"assign":20,"test":25,"mid":25,"final":30}'::jsonb) w from public.orchard_acad_settings where family_id = (select family_id from fam) and child_id = p_child union all select '{"assign":20,"test":25,"mid":25,"final":30}'::jsonb limit 1),
+  comp as (select subject_id, type, avg(marks / max * 100) pct, max(date) last_date, count(*) n
+           from public.orchard_acad_entries where family_id = (select family_id from fam) and child_id = p_child and max > 0 and marks is not null
+             and public.orchard_term(date) = public.orchard_term(current_date) group by subject_id, type),
+  per as (select c.subject_id, sum(c.n) entries, max(c.last_date) last_date,
+            case when sum(coalesce((select (w ->> c.type)::numeric from st), 0)) > 0 then sum(c.pct * coalesce((select (w ->> c.type)::numeric from st), 0)) / sum(coalesce((select (w ->> c.type)::numeric from st), 0)) else avg(c.pct) end overall
+          from comp c group by c.subject_id),
+  subj as (select s.name, s.threshold, p.overall, p.entries from per p join public.orchard_acad_subjects s on s.subject_id = p.subject_id and s.family_id = (select family_id from fam) and s.child_id = p_child),
+  hw as (select count(*) set, count(*) filter (where status = 'done') done from public.orchard_acad_homework where family_id = (select family_id from fam) and child_id = p_child and week >= current_date - 35)
+  select jsonb_build_object(
+    'term', public.orchard_term(current_date),
+    'subjects', coalesce((select jsonb_agg(jsonb_build_object('name', name, 'average', round(overall::numeric, 1), 'entries', entries, 'below', overall < coalesce(threshold, 60)) order by overall) from subj), '[]'::jsonb),
+    'overall', (select round(avg(overall)::numeric, 1) from subj),
+    'homework', (select jsonb_build_object('set', set, 'done', done) from hw),
+    'exams', coalesce((select jsonb_agg(jsonb_build_object('name', name, 'date', date, 'days', date - current_date) order by date) from public.orchard_acad_exams where family_id = (select family_id from fam) and child_id = p_child and date >= current_date), '[]'::jsonb),
+    'projects', coalesce((select jsonb_agg(jsonb_build_object('title', title, 'due', due, 'days', due - current_date) order by due) from public.orchard_acad_projects where family_id = (select family_id from fam) and child_id = p_child and due >= current_date), '[]'::jsonb),
+    'flags', (select count(*) from public.orchard_acad_meetings where family_id = (select family_id from fam) and child_id = p_child and flagged and not flag_resolved))
+$$;
+revoke all on function public.orchard_academic_overview(text) from public, anon;
+grant execute on function public.orchard_academic_overview(text) to authenticated;
