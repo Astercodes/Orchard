@@ -1,23 +1,50 @@
-// Persistent state with a swappable storage adapter (localStorage now; API/DB later).
+// Persistent state. The family's data lives in IndexedDB (room for hundreds of MB), not localStorage (about 5 MB).
+// Data saved by older versions in localStorage is moved across automatically the first time the app opens.
 import { uid, debounce } from './dom.js';
-const KEY = 'orchard.portal.v1';
+const KEY = 'orchard.portal.v1', DBN = 'orchards-state', ST = 'kv';
 
-// Browsers allow about 5 million characters per site. When a save is refused, the app says so instead of failing quietly.
-export const storage = { failing: false, used: () => { try { return (localStorage.getItem(KEY) || '').length; } catch { return 0; } }, limit: 5 * 1024 * 1024 };
-export const localAdapter = {
-  load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } },
-  save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); if (storage.failing) { storage.failing = false; dispatchEvent(new Event('orchard:storage')); } } catch (e) { console.warn('save failed', e); if (!storage.failing) { storage.failing = true; dispatchEvent(new Event('orchard:storage')); } } },
-  clear() { localStorage.removeItem(KEY); },
-};
-let adapter = localAdapter;
-export const setAdapter = a => { adapter = a; };
+// When a save is refused, the app says so instead of failing quietly.
+export const storage = { failing: false, mode: 'idb', used: () => JSON.stringify(state).length, estimate: async () => { try { const e = await navigator.storage.estimate(); return { usage: e.usage || 0, quota: e.quota || 0 }; } catch { return null; } } };
+const flag = bad => { if (storage.failing !== bad) { storage.failing = bad; dispatchEvent(new Event('orchard:storage')); } };
+
+let dbp;
+const idb = () => dbp || (dbp = new Promise((res, rej) => { const r = indexedDB.open(DBN, 1); r.onupgradeneeded = () => r.result.createObjectStore(ST); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
+const run = async (mode, fn) => { const db = await idb(); return new Promise((res, rej) => { const t = db.transaction(ST, mode), q = fn(t.objectStore(ST)); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error); }); };
+const lsGet = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
 
 const blank = () => ({ v: 1, settings: { role: 'parent', openModule: 'goal' }, activeChildId: null, children: [], data: {} });
-let state = adapter.load() || blank();
+let state = blank();
+export async function initStore() {
+  let s = null;
+  try { s = await run('readonly', o => o.get(KEY)); } catch { storage.mode = 'ls'; }
+  if (storage.mode === 'idb' && !s) {                       // first run on this version: move the old localStorage copy across
+    const old = lsGet();
+    if (old && old.children) {
+      try { await run('readwrite', o => o.put(old, KEY)); const back = await run('readonly', o => o.get(KEY)); if (back && back.children.length === old.children.length) { s = back; localStorage.removeItem(KEY); } else s = old; }
+      catch { s = old; storage.mode = 'ls'; }
+    }
+  }
+  if (storage.mode === 'ls') s = lsGet();
+  state = s || blank();
+}
+
+// Write now. The theme is mirrored in a tiny localStorage key so the page can pick light or dark before anything else loads.
+const write = async () => {
+  try { localStorage.setItem('orchard.theme', (state.settings && state.settings.theme) || 'light'); } catch { /* ignore */ }
+  try {
+    if (storage.mode === 'idb') await run('readwrite', o => o.put(state, KEY));
+    else localStorage.setItem(KEY, JSON.stringify(state));
+    flag(false);
+  } catch (e) { console.warn('save failed', e); flag(true); }
+};
+const clearAll = async () => { try { if (storage.mode === 'idb') await run('readwrite', o => o.delete(KEY)); else localStorage.removeItem(KEY); } catch { /* ignore */ } };
+export const localAdapter = { save: write, clear: clearAll };
+
 const subs = new Set();
 export const hooks = { onSave: null };            // the cloud layer listens here
-const persist = debounce(() => { adapter.save(state); hooks.onSave && hooks.onSave(state); }, 200);
-addEventListener('pagehide', () => adapter.save(state));
+const persist = debounce(() => { write(); hooks.onSave && hooks.onSave(state); }, 200);
+addEventListener('pagehide', () => write());
+document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && write());
 
 export const store = {
   get state() { return state; },
@@ -40,7 +67,8 @@ export const store = {
   },
   setActive(id) { store.commit(s => { s.activeChildId = id; }); },
   exportJSON() { return JSON.stringify(state, null, 2); },
-  importJSON(txt) { const o = JSON.parse(txt); if (!o || !o.children) throw new Error('Not an ORCHARDS export'); state = o; adapter.save(state); subs.forEach(f => f()); },
-  reset() { adapter.clear(); state = blank(); subs.forEach(f => f()); },
-  replace(s, quiet) { state = s; adapter.save(state); if (!quiet) subs.forEach(f => f()); },
+  importJSON(txt) { const o = JSON.parse(txt); if (!o || !o.children) throw new Error('Not an ORCHARDS export'); state = o; subs.forEach(f => f()); return write(); },
+  reset() { state = blank(); subs.forEach(f => f()); return clearAll(); },
+  replace(s, quiet) { state = s; const done = write(); if (!quiet) subs.forEach(f => f()); return done; },   // the promise resolves once the copy is safely stored
+  flush: () => write(),
 };
