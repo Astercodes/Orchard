@@ -25,7 +25,7 @@ function list(ctx, a) {
     exs.length ? h('div', { class: 'grid g2' }, exs.map(ex => { const d = examDaysTo(ex), ss = Object.values(ex.days).flatMap(x => x.sessions), p = pct(ss.filter(s => s.status === 'done').length, ss.length), total = 42, ring = Math.max(0, Math.min(100, 100 - (d / total) * 100));
       return h('a', { class: 'card ms-card', href: `#/academic/exams/${ex.id}` }, h('div', { class: 'cd', style: { '--p': ring } }, h('div', null, h('div', null, h('b', null, d >= 0 ? d : '✓'), h('small', null, d >= 0 ? 'DAYS' : 'DONE')))),
         h('div', { class: 'grow' }, h('span', { class: 'badge gold' }, ex.type), h('h3', { class: 'h2' }, ex.name), h('div', { class: 'muted small' }, `${fmt(parse(ex.date))} · ${ex.subjects.length} subjects · ${ex.hours} hours`), h('div', { class: 'progress thin', style: { marginTop: '10px' } }, h('i', { style: { width: p + '%' } })), h('div', { class: 'tiny muted' }, ss.length ? `${p}% of sessions done` : 'Calendar not generated yet')), icon('chevR', 18)); }))
-      : h('div', { class: 'card' }, emptyState('hourglass', 'No exams planned', 'Enter the exam name, date and subjects. CLANOR builds the six-week day-by-day plan and weights hours by subject.', h('a', { class: 'btn gold', href: '#/academic/exams/new' }, icon('plus', 16), 'Plan an exam'))));
+      : h('div', { class: 'card' }, emptyState('hourglass', 'No exams planned', 'Enter the exam name, date and subjects. ORCHARDS builds the six-week day-by-day plan and weights hours by subject.', h('a', { class: 'btn gold', href: '#/academic/exams/new' }, icon('plus', 16), 'Plan an exam'))));
 }
 
 function newPage(ctx, a) {

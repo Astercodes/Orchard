@@ -1,4 +1,4 @@
-// Smoke + behaviour test for the CLANOR portal.
+// Smoke + behaviour test for the ORCHARD portal.
 // Usage: ORCHARD_URL=http://localhost:8123 node tools/check-orchard.cjs
 const { chromium } = require('playwright');
 const assert = (c, m) => { if (!c) { console.log('FAIL:', m); process.exitCode = 1; } else console.log('ok:', m); };

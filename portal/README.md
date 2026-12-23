@@ -1,6 +1,6 @@
-# Clanor Goals portal
+# Orchard Goals portal
 
-The portal uses Supabase Auth and Postgres. The Clanor project has the database migration applied. The public Vercel deployment serves the portal at `/portal/` and routes its API calls through a Vercel Function.
+The portal uses Supabase Auth and Postgres. The Orchard project has the database migration applied. The public Vercel deployment serves the portal at `/portal/` and routes its API calls through a Vercel Function.
 
 Configure these variables in the Vercel project’s Production environment.
 

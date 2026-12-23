@@ -1,4 +1,4 @@
-// 50 pre-loaded habits, 5 per life area (CLANOR Habit Tracker library).
+// 50 pre-loaded habits, 5 per life area (ORCHARDS Habit Tracker library).
 export const HABIT_LIBRARY = {
   academics: ['Read for 20 minutes', 'Complete homework on time', "Review today's lessons", 'Learn 5 new vocabulary words', 'Practise mental maths for 10 minutes'],
   cognitive: ['Brain puzzle or game', 'Learn one new fact', 'Memory exercise', 'Creative thinking activity', 'Logic puzzle'],

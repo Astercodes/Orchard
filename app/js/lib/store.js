@@ -78,7 +78,7 @@ export const store = {
   },
   setActive(id) { store.commit(s => { s.activeChildId = id; }); },
   exportJSON() { return JSON.stringify(state, null, 2); },
-  importJSON(txt) { const o = JSON.parse(txt); if (!o || !o.children) throw new Error('Not an CLANOR export'); state = o; subs.forEach(f => f()); return write(); },
+  importJSON(txt) { const o = JSON.parse(txt); if (!o || !o.children) throw new Error('Not an ORCHARDS export'); state = o; subs.forEach(f => f()); return write(); },
   reset() { state = blank(); subs.forEach(f => f()); return clearAll(); },
   replace(s, quiet) { state = s; const done = write(); if (!quiet) subs.forEach(f => f()); return done; },   // the promise resolves once the copy is safely stored
   flush: () => write(),

@@ -33,7 +33,7 @@ export async function render({ keepScroll = false } = {}) {
   if (PAGES[mid]) {
     const mod = await import(PAGES[mid][0]);
     main = mod.render({ child, data: store.data(), role, parts: [fid, ...rest].filter(Boolean), go: nav, rerender: () => render({ keepScroll: true }), store });
-    crumbs = [h('span', { class: 'hide-m' }, 'CLANOR'), icon('chevR', 14), h('b', null, PAGES[mid][1])];
+    crumbs = [h('span', { class: 'hide-m' }, 'ORCHARDS'), icon('chevR', 14), h('b', null, PAGES[mid][1])];
   } else if (M && fid && MOVED[mid + '/' + fid]) {
     nav(MOVED[mid + '/' + fid]); return;
   } else if (M && fid) {
@@ -47,7 +47,7 @@ export async function render({ keepScroll = false } = {}) {
   } else if (M) {
     const mod = await M.hub();
     main = mod.render({ child, data: store.data(), role, go: nav, rerender: () => render({ keepScroll: true }) });
-    crumbs = [h('span', { class: 'hide-m' }, 'CLANOR'), icon('chevR', 14), h('b', null, M.name)];
+    crumbs = [h('span', { class: 'hide-m' }, 'ORCHARDS'), icon('chevR', 14), h('b', null, M.name)];
   } else {
     const multi = store.state.children.length > 1 && role !== 'child';
     const all = multi && store.state.settings.dashView === 'all';
@@ -72,7 +72,7 @@ export async function render({ keepScroll = false } = {}) {
   content.replaceChildren(main);
   if (keepScroll) window.scrollTo(0, sy); else window.scrollTo(0, 0);
   shell.classList.remove('nav-open');
-  document.title = (crumbs.at(-1).textContent || 'Portal') + ' · CLANOR';
+  document.title = (crumbs.at(-1).textContent || 'Portal') + ' · ORCHARDS';
 }
 
 function buildShell() {
@@ -89,7 +89,7 @@ function updateShell(shell, parts, crumbs) {
   const stg = store.state.settings; if (mid && stg.navMod !== mid) { stg.openModule = mid; stg.navMod = mid; } else if (!mid) stg.navMod = null;
   const age = ageOn(child.dob);
   sb.replaceChildren(
-    h('a', { class: 'brand', href: '/', title: 'CLANOR home page' }, h('div', { class: 'brand-mark' }, logoMark()), h('div', null, h('div', { class: 'brand-name' }, 'CLANOR'))),
+    h('a', { class: 'brand', href: '/', title: 'ORCHARDS home page' }, h('div', { class: 'brand-mark' }, logoMark()), h('div', null, h('div', { class: 'brand-name' }, 'ORCHARDS'))),
     h('button', { class: 'child-switch', onclick: childModal }, childAvatar(child), h('div', { class: 'grow' }, h('div', { class: 'cs-name' }, child.name), h('div', { class: 'cs-meta' }, age != null ? `Age ${age}` : 'Child', store.state.children.length > 1 ? ` · ${store.state.children.length} children` : '')), icon('chevD', 16)),
     h('nav', { class: 'nav' },
       h('div', { class: 'nav-label' }, 'Platform'),
@@ -229,7 +229,7 @@ function addChildModal(first) {
 addEventListener('orchard:storage', () => { if (storage.failing) toast('This browser is full, so your latest changes are NOT saved. Export a backup now (Data & settings) and sign in to the cloud account, or free space by deleting old photos.', 'info'); else toast('Saving works again.'); });
 function settingsModal() {
   modal({ title: 'Data & settings', body: h('div', { class: 'stack' },
-    h('p', { class: 'muted' }, 'Everything is saved in this browser. Sign in to a cloud account to keep a safe copy and use CLANOR on any device, or export a backup (photos and documents included) any time.'),
+    h('p', { class: 'muted' }, 'Everything is saved in this browser. Sign in to a cloud account to keep a safe copy and use ORCHARDS on any device, or export a backup (photos and documents included) any time.'),
     h('div', null, h('button', { class: 'btn primary', onclick: () => cloudModal(render) }, icon('user', 16), 'Cloud account')),
     (() => { const txt = h('b', null, 'checking…'), bar = h('div', { style: { width: '0%', height: '100%', background: 'var(--grad)' } }), note = h('p', { class: 'small', style: { color: '#E5484D' } });
       storage.estimate().then(e => { const used = (e ? e.usage : storage.used()) , quota = e && e.quota ? e.quota : 5e6, pc = Math.round(100 * used / quota); txt.textContent = `${(used / 1048576).toFixed(1)} MB of ${quota >= 1073741824 ? (quota / 1073741824).toFixed(0) + ' GB' : (quota / 1048576).toFixed(0) + ' MB'} available`; bar.style.width = Math.max(1, Math.min(100, pc)) + '%'; if (pc > 80) { bar.style.background = '#E5484D'; note.textContent = 'Nearly full. Export a backup and use the cloud account so nothing is lost.'; } });
@@ -247,7 +247,7 @@ function onboarding() {
   const f = { name: '', dob: '', parent: '' };
   return h('div', { class: 'onb', style: { minHeight: '100vh', display: 'grid', placeItems: 'center', padding: '24px', background: 'radial-gradient(900px 500px at 80% -10%,rgba(245,120,30,.28),transparent 60%),radial-gradient(700px 500px at 0% 110%,rgba(245,35,144,.2),transparent 60%),var(--navy-900)' } },
     h('div', { class: 'card pad-lg onb-card', style: { maxWidth: '480px', width: '100%', boxShadow: 'var(--shadow-3)' } },
-      h('a', { class: 'row', href: '/', style: { marginBottom: '18px', textDecoration: 'none' } }, h('div', { class: 'brand-mark' }, logoMark()), h('div', { class: 'brand-name', style: { color: 'var(--navy-900)' } }, 'CLANOR')),
+      h('a', { class: 'row', href: '/', style: { marginBottom: '18px', textDecoration: 'none' } }, h('div', { class: 'brand-mark' }, logoMark()), h('div', { class: 'brand-name', style: { color: 'var(--navy-900)' } }, 'ORCHARDS')),
       h('h1', { class: 'page-title', style: { fontSize: '28px' } }, 'Welcome. Let\'s plant the first tree.'),
       h('p', { class: 'muted', style: { margin: '8px 0 20px' } }, 'Raising a whole child, with intention. Start with one child. You can add more later.'),
       h('button', { class: 'btn ghost sm', style: { marginBottom: '14px' }, onclick: () => cloudModal(() => location.reload()) }, icon('user', 14), 'I already have an account'),
