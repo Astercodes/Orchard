@@ -42,6 +42,7 @@ const WHITE = {
   character: ['virtue.weeks', 'virtue.sunday', 'gratitude.daily', 'gratitude.weekly', 'kindness.acts', 'service.log', 'integrity.entries'],
   finance: ['allowance.weeks', 'hustle.log', 'fund.contributions', 'wants.audit'],
   talents: ['auditions.log', 'performances.log', 'wall.log', 'showcase.sessions'],
+  spiritual: ['community.gatherings', 'wonder.awe', 'wonder.mindful', 'family.giving'],
   review: ['weekly.weeks', 'monthly.months'],
 };
 

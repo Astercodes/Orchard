@@ -133,7 +133,7 @@ function updateShell(shell, parts, crumbs) {
     themeBtn(),
     bell(rem)].filter(Boolean));
 }
-const MOD_ICON = { lifestages: 'compass', 'goal-planning': 'target', academic: 'book', learning: 'bulb', cognitive: 'brain', routine: 'clock', health: 'stethoscope', nutrition: 'leaf', social: 'users', character: 'heart', finance: 'coins', memory: 'mail', review: 'rotate', talents: 'medal' };
+const MOD_ICON = { lifestages: 'compass', 'goal-planning': 'target', academic: 'book', learning: 'bulb', cognitive: 'brain', routine: 'clock', health: 'stethoscope', nutrition: 'leaf', social: 'users', character: 'heart', finance: 'coins', memory: 'mail', review: 'rotate', talents: 'medal', spiritual: 'moon' };
 const SUN = 'M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4';
 function applyTheme(t) { document.documentElement.setAttribute('data-theme', t); }
 function themeBtn() {

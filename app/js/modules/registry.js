@@ -192,6 +192,21 @@ export const MODULES = [
       { id: 'travel', name: 'Travel Planner', icon: 'plane', color: '#F52390', ages: [0, 18], tags: ['Trips', 'Vaccines', 'Consent letter'], blurb: 'Trips, documents, vaccines and packing, plus a printable consent letter for travelling with one parent.', loader: () => import('./lifestages/j-travel.js') },
     ],
   },
+  {
+    id: 'spiritual', n: 15, name: 'Spiritual Development', live: true, blurb: 'Nurture your child\'s inner life in any tradition or none: the questions they ask, their practices, community, rites and the values they come to hold.',
+    hub: () => import('./spiritual/hub.js'),
+    features: [
+      { id: 'questions', name: 'Big Questions & Beliefs', icon: 'message', color: '#F5781E', childOk: true, tags: ['Ongoing','Child-led','By age'], blurb: 'Every big question the child asks, what you said, and the beliefs taking shape in their own words, with age-banded conversation starters.', loader: () => import('./spiritual/j-questions.js') },
+      { id: 'practice', name: 'Prayer, Meditation & Reflection', icon: 'moon', color: '#F52390', childOk: true, tags: ['Daily','Streaks','Any tradition'], blurb: 'A gentle daily practice record: what, how long, with whom and how calm it left them, plus a weekly rhythm.', loader: () => import('./spiritual/j-practice.js') },
+      { id: 'texts', name: 'Sacred Texts, Teachings & Memorisation', icon: 'bookOpen', color: '#F74C5E', childOk: true, tags: ['Per reading','Meaning','Learning by heart'], blurb: 'What the child reads or hears from their tradition, what it means to them, and the passages they are learning by heart.', loader: () => import('./spiritual/j-texts.js') },
+      { id: 'community', name: 'Worship, Community & Belonging', icon: 'users', color: '#F5781E', childOk: true, tags: ['Gatherings','People','Safeguarding'], blurb: 'The gatherings they attend, how welcome they felt, the people in the community and simple safeguarding habits.', loader: () => import('./spiritual/j-community.js') },
+      { id: 'rites', name: 'Rites, Milestones & Festivals', icon: 'medal', color: '#F52390', childOk: true, tags: ['Ceremonies','Festivals','Countdown'], blurb: 'Plan and remember the ceremonies that mark growing up and the festivals your family keeps, with typical rites by tradition.', loader: () => import('./spiritual/j-rites.js') },
+      { id: 'mentors', name: 'Spiritual Mentors & Elders', icon: 'star', color: '#101013', tags: ['Per mentor','Conversations','The sentences'], blurb: 'The grandparents, leaders and teachers who guide your child, what they teach and the sentences the child remembers.', loader: () => import('./spiritual/j-mentors.js') },
+      { id: 'wonder', name: 'Wonder, Gratitude & Mindfulness', icon: 'sparkles', color: '#F74C5E', childOk: true, tags: ['Awe','Gratitude','Stillness'], blurb: 'Moments of wonder, the gratitude that follows and mindfulness sessions with calm before and after.', loader: () => import('./spiritual/j-wonder.js') },
+      { id: 'family', name: 'Family Rituals, Traditions & Giving', icon: 'home', color: '#F5781E', tags: ['Rituals','Giving','Family talks'], blurb: 'The small repeated things that make family values feel real: blessings, days of rest, giving and conversations.', loader: () => import('./spiritual/j-family.js') },
+      { id: 'hard', name: 'Hard Questions: Doubt, Grief & Forgiveness', icon: 'heart', color: '#F52390', tags: ['Private','Loss','Making amends'], blurb: 'A private place for doubt, loss and conflict: what happened, what the child asked and what helped.', loader: () => import('./spiritual/j-hard.js') },
+    ],
+  },
 ];
 export const findFeature = (mid, fid) => { const m = MODULES.find(x => x.id === mid); return m && { module: m, feature: m.features.find(f => f.id === fid) }; };
 

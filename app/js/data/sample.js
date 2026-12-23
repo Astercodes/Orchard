@@ -14,6 +14,7 @@ import { seedSocial } from './sample-social.js';
 import { seedCharacter } from './sample-character.js';
 import { seedFinance } from './sample-finance.js';
 import { seedTalents } from './sample-talents.js';
+import { seedSpiritual } from './sample-spiritual.js';
 import { seedMemory } from './sample-memory.js';
 import { seedReview } from './sample-review.js';
 import { FAMILY, personalise, deepen } from './sample-family.js';
@@ -24,7 +25,7 @@ import { defaultFocus, FOCUS_TASKS, DAY_LISTS } from './prompts.js';
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const pick = a => a[Math.floor(rnd() * a.length)];
 
-export const SAMPLE_V = 13;
+export const SAMPLE_V = 14;
 // Browsers that saved an older demo (one child, no version stamp) get the current four-child family automatically.
 export function refreshStaleSample() {
   const st = store.state, fam = new Set(FAMILY.map(f => f.first)), old = st.children.length > 0 && st.children.every(c => c.parent === 'Ada Okafor' && fam.has(c.name.split(' ')[0]));
@@ -103,6 +104,7 @@ function seedOne(prof) {
   seedFinance(d);
   seedMemory(d);
   seedTalents(d);
+  seedSpiritual(d);
   seedReview(d);
   const p2 = { ...prof, dobISO: iso(dob) }; store.state.data[child.id] = seedLife(deepen(personalise(d, p2), p2, rnd), p2, rnd); seedDocs(store.state.data[child.id], p2, rnd);
   store.save();
