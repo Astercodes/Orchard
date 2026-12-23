@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Shared report · CLANOR</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Shared report · ORCHARDS</title>
 <style>body{margin:0;font-family:Helvetica,Arial,sans-serif;background:#F6F6F8;color:#101013}header{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 18px;background:#fff;border-bottom:1px solid #eee}header b{letter-spacing:.14em;color:#F5781E}header span{color:#666;font-size:13px;flex:1}button{background:linear-gradient(90deg,#F5781E,#F52390);color:#fff;border:0;border-radius:999px;padding:9px 18px;font-weight:700;cursor:pointer}iframe{display:block;width:100%;height:calc(100vh - 56px);border:0;background:#fff}.msg{max-width:480px;margin:80px auto;padding:24px;text-align:center;color:#444}</style></head>
-<body><header><b>CLANOR</b><span id="meta">Loading the shared report…</span><button id="print" hidden>Print or save as PDF</button></header><div id="out"></div>
+<body><header><b>ORCHARDS</b><span id="meta">Loading the shared report…</span><button id="print" hidden>Print or save as PDF</button></header><div id="out"></div>
 <script>
 (async () => {
   const t = new URLSearchParams(location.search).get('t'), out = document.getElementById('out'), meta = document.getElementById('meta');
@@ -10,7 +10,7 @@
   try {
     const r = await fetch('https://sdundibebtmowdqmvqun.supabase.co/rest/v1/rpc/orchard_get_share', { method: 'POST', headers: { apikey: 'sb_publishable_tPicTZ5Tl8Upi0sC6Udkyw_RRV24lNr', 'Content-Type': 'application/json' }, body: JSON.stringify({ p_token: t }) });
     const j = await r.json(); if (!r.ok || !j) return fail('It may have expired or been cancelled by the parent. Ask them for a new link.');
-    document.title = j.title + ' · CLANOR'; meta.textContent = 'Shared by a parent · available until ' + new Date(j.expires_at).toLocaleDateString();
+    document.title = j.title + ' · ORCHARDS'; meta.textContent = 'Shared by a parent · available until ' + new Date(j.expires_at).toLocaleDateString();
     const f = document.createElement('iframe'); f.setAttribute('sandbox', 'allow-same-origin allow-modals'); f.srcdoc = j.html; out.append(f);   // no scripts can run inside
     const b = document.getElementById('print'); b.hidden = false; b.onclick = () => { f.contentWindow.focus(); f.contentWindow.print(); };
   } catch { fail('Could not load the report. Check your connection and try again.'); }

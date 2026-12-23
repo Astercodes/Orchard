@@ -1,9 +1,9 @@
 // Getting-started guide content: seven age stages from birth to 25. Each has a case study (an illustrative family), a how-to tutorial, pitfalls and conversation starters.
 export const GUIDE = [
   { id: 'baby', from: 0, to: 2, ages: '0 to 2', name: 'Babies and toddlers', scene: 'baby', tag: 'Health first, memories always',
-    intro: 'In the first two years the job is simple: keep your child healthy, keep a calm rhythm, and capture the moments that will blur by next month. CLANOR asks for a few minutes a week, no more.',
+    intro: 'In the first two years the job is simple: keep your child healthy, keep a calm rhythm, and capture the moments that will blur by next month. ORCHARDS asks for a few minutes a week, no more.',
     matters: ['A clear health record: vaccines, allergies, the red book in one place', 'Sleep, feeding and growth, watched as trends rather than single numbers', 'Short written memories while they are still fresh'],
-    case: { title: 'Case study: Zara, 7 months', family: 'Ada and Tunde, first-time parents, both back at work part-time', intro: 'They felt they were forgetting everything: which jab was next, when Zara last had a growth check, what the health visitor said. Here is how they used CLANOR over the first three months.',
+    case: { title: 'Case study: Zara, 7 months', family: 'Ada and Tunde, first-time parents, both back at work part-time', intro: 'They felt they were forgetting everything: which jab was next, when Zara last had a growth check, what the health visitor said. Here is how they used ORCHARDS over the first three months.',
       beats: [
         { when: 'Day 1', title: 'The health basics go in once', text: 'Ada typed Zara\'s birth details, blood group and the vaccine schedule into the Health Vault in one sitting of twenty minutes. Tunde was added as the second parent.', go: ['health/master', 'Master Medical History'] },
         { when: 'Week 2', title: 'Growth gets a baseline', text: 'After the health visitor weighed Zara they logged it. A single point means little, but it gave the chart a starting line.', go: ['nutrition/growth', 'Growth chart'] },
@@ -89,14 +89,14 @@ export const GUIDE = [
       outcome: 'Lena left the chat and stayed friends with two of its members. Her parents said the main change was that she now tells them things first.', lesson: 'When a teen tells you something hard, reward the telling. The records are for patterns and conversations, not surveillance.' },
     tutorial: [
       { title: 'Write the family online agreement', text: 'Open the Online Safety log and tick the items you agree. Add the devices and accounts. Review it every term. Keep it two-way: parents follow the rules too.', demo: 'chat', go: ['lifestages/digital', 'Write the agreement'] },
-      { title: 'Build the exam prep calendar', text: 'Enter exam dates and subjects. CLANOR builds the day-by-day revision plan backwards from the date and the teen ticks days off.', demo: 'calendar', go: ['academic/exams', 'Build the calendar'] },
+      { title: 'Build the exam prep calendar', text: 'Enter exam dates and subjects. ORCHARDS builds the day-by-day revision plan backwards from the date and the teen ticks days off.', demo: 'calendar', go: ['academic/exams', 'Build the calendar'] },
       { title: 'Read the adolescence guide together', text: 'It covers what changes and what helps, with a conversation log and a private monthly check-in the teen answers on their own.', demo: 'write', go: ['lifestages/teen', 'Open the guide'] },
       { title: 'Check confidence monthly', text: 'Five quick ratings across social settings. It takes two minutes and shows where support would help.', demo: 'ring', go: ['social/confidence', 'Check confidence'] }],
     pitfalls: ['Threatening to remove devices when a teen discloses a problem. They will stop telling you.', 'Reading the child\'s private check-in. It is theirs.', 'Planning for them. Ask what they want and offer the system.'],
     talk: ['Is anything online making you feel uncomfortable?', 'What are you most looking forward to and most worried about next year?', 'How can I help without taking over?'] },
 
   { id: 'late', from: 15, to: 18, ages: '15 to 18', name: 'Mid to late teens', scene: 'late', tag: 'The runway to adulthood',
-    intro: 'Exams, work, money, driving and university all arrive in a three-year window. The teen should lead and you consult. CLANOR becomes their planning and evidence tool as much as yours.',
+    intro: 'Exams, work, money, driving and university all arrive in a three-year window. The teen should lead and you consult. ORCHARDS becomes their planning and evidence tool as much as yours.',
     matters: ['Deadlines for exams, applications and tests, backwards from the date', 'Money, part-time work and real independence skills', 'Documents and records that will be needed at 18'],
     case: { title: 'Case study: Daniel, 17', family: 'Folake and Tobi, with Daniel in Year 12', intro: 'Daniel wanted to study engineering, earn some money, learn to drive and keep his grades up. His parents wanted to help without nagging. He ran the plan; they asked for a monthly twenty-minute check-in.',
       beats: [

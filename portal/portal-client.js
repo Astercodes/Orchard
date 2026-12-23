@@ -37,8 +37,8 @@ async function api(path, data) {
   });
   const body = await res.json().catch(() => null);
   if (!body) throw new Error(res.status === 403
-    ? "Please open Clanor at https://orchard-iota-blue.vercel.app/portal/ to sign in."
-    : "Clanor could not reach the server. Please try again.");
+    ? "Please open Orchard at https://orchard-iota-blue.vercel.app/portal/ to sign in."
+    : "Orchard could not reach the server. Please try again.");
   if (!res.ok) throw new Error(body.error);
   return body.result;
 }
@@ -57,11 +57,11 @@ function login() {
       <img src="/assets/portal-sign-in.webp" alt="" width="960" height="1200" fetchpriority="high">
     </div>
     <div class="auth-content">
-      <p class="auth-label">Clanor Portal</p>
-      <h1 id="auth-title" tabindex="-1">${creating ? "Create your parent account" : "Sign in to Clanor"}</h1>
-      <p>${creating ? "Create your family’s Clanor account, then confirm your email to sign in." : "Sign in to your family’s Clanor account."}</p>
+      <p class="auth-label">Orchard Portal</p>
+      <h1 id="auth-title" tabindex="-1">${creating ? "Create your parent account" : "Sign in to Orchard"}</h1>
+      <p>${creating ? "Create your family’s Orchard account, then confirm your email to sign in." : "Sign in to your family’s Orchard account."}</p>
       ${form(creating ? "register" : "login", credentials, creating ? "Create parent account" : "Sign in")}
-      <p class="auth-switch">${creating ? 'Already have an account? <a href="#sign-in">Sign in</a>' : 'New to Clanor? <a href="#create-account">Create a parent account</a>'}</p>
+      <p class="auth-switch">${creating ? 'Already have an account? <a href="#sign-in">Sign in</a>' : 'New to Orchard? <a href="#create-account">Create a parent account</a>'}</p>
     </div>
   </section>`;
 }
@@ -213,7 +213,7 @@ async function render() {
   const view = { monthly, annual, sprint, milestone, experience, habits }[active];
   const content = await view();
   if (version !== renderVersion) return;
-  app.innerHTML = `<div class="hero"><div><p class="auth-label">Clanor Portal</p><h1>${parent ? "Goals" : "My habits"}</h1>
+  app.innerHTML = `<div class="hero"><div><p class="auth-label">Orchard Portal</p><h1>${parent ? "Goals" : "My habits"}</h1>
     <p>${parent ? "Plan what matters and make time to review it." : "Mark the days you practiced each habit."}</p></div>${monthInput()}</div>
     ${parent ? `<nav aria-label="Goals tools">${tabs.map(([key, label]) => `<button type="button" class="tab" data-tab="${key}"
       ${key === active ? 'aria-current="page"' : ""}>${label}</button>`).join("")}</nav>` : ""}

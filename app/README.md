@@ -1,4 +1,4 @@
-# CLANOR parent portal
+# ORCHARD parent portal
 
 Self-contained parent app served at `/app/`. Separate from the existing `/portal/` sign-in; no existing file content was changed.
 
