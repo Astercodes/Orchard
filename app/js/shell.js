@@ -114,7 +114,7 @@ function updateShell(shell, parts, crumbs) {
           feats.map(f => h('a', { href: `#/${m.id}/${f.id}`, class: mid === m.id && fid === f.id ? 'active' : '' }, icon(f.icon, 16), f.name)))));
         return block;
       })),
-    h('div', { class: 'side-foot' }, h('button', { class: 'btn ghost sm', style: { color: '#9FB0CA', padding: '0 8px' }, onclick: settingsModal }, icon('download', 15), 'Data & settings'), h('div', { style: { marginTop: '10px' } }, 'A Clanor Group company. ', h('br'), 'Confidential internal build.', h('br'), `Build ${SAMPLE_V} · ${store.state.children.length} ${store.state.children.length === 1 ? 'child' : 'children'}`)));
+    h('div', { class: 'side-foot' }, (() => { const c = cloudChip(render); c.classList.add('side-cloud'); return c; })(), h('button', { class: 'btn ghost sm', style: { color: '#9FB0CA', padding: '0 8px' }, onclick: settingsModal }, icon('download', 15), 'Data & settings'), h('div', { style: { marginTop: '10px' } }, 'A Clanor Group company. ', h('br'), 'Confidential internal build.', h('br'), `Build ${SAMPLE_V} · ${store.state.children.length} ${store.state.children.length === 1 ? 'child' : 'children'}`)));
 
   const rem = reminders(child.id);
   const an = store.data().annual[today().getFullYear()];
@@ -124,8 +124,7 @@ function updateShell(shell, parts, crumbs) {
     h('button', { class: 'icon-btn menu-btn', onclick: () => shell.classList.add('nav-open'), 'aria-label': 'Menu' }, icon('menu', 18)),
     h('div', { class: 'crumbs' }, crumbs),
     h('div', { class: 'top-spacer' }),
-    cloudChip(render),
-    h('button', { class: 'kbd-btn', onclick: palette }, icon('search', 16), h('span', null, 'Search pages and records…'), h('span', { class: 'kbd' }, '⌘K')),
+    h('button', { class: 'kbd-btn', onclick: palette }, icon('search', 16), h('span', null, 'Search…'), h('span', { class: 'kbd' }, '⌘K')),
     h('div', { class: 'role-seg', title: 'Switch between parent and child view' },
       h('button', { class: role === 'parent' ? 'on' : '', onclick: () => setRole('parent') }, icon('user', 14), 'Parent'),
       h('button', { class: role === 'child' ? 'on' : '', onclick: () => setRole('child') }, icon('sparkles', 14), child.name.split(' ')[0])),
