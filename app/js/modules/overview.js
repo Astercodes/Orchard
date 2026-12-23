@@ -5,7 +5,7 @@ import { line, radar } from '../lib/charts.js';
 import { CATS } from './review/bank.js';
 import { DOMAINS } from './talents/bank.js';
 
-const LABELS = { learning: 'Knowledge & Learning', cognitive: 'Cognitive Growth', routine: 'Routine & Discipline', health: 'Health Vault', nutrition: 'Nutrition & Growth', social: 'Social Life', character: 'Character & Values', finance: 'Financial Literacy', memory: 'Memory Vault', review: 'Reviews', talents: 'Talents & Interests' };
+const LABELS = { learning: 'Knowledge & Learning', cognitive: 'Cognitive Growth', routine: 'Routine & Discipline', health: 'Health Vault', nutrition: 'Nutrition & Growth', social: 'Social Life', character: 'Character & Values', finance: 'Financial Literacy', memory: 'Memory Vault', review: 'Reviews', talents: 'Talents & Interests', spiritual: 'Spiritual Development' };
 const COLORS = ['#F5781E', '#F52390', '#F74C5E', '#F56537', '#F53677', '#101013'];
 const nf = x => +x || 0;
 
@@ -104,8 +104,8 @@ function overall({ child, data, role }) {
 }
 
 import { goals, academic, learning, cognitive, routine, health } from './dash/dash1.js';
-import { nutrition, social, character, finance, memory, review, talents } from './dash/dash2.js';
-const TABS = [['all', 'Whole child', null], ['goals', 'Goal Planner', goals], ['academic', 'Academic', academic], ['learning', 'Knowledge & Learning', learning], ['cognitive', 'Cognitive Growth', cognitive], ['routine', 'Routine & Discipline', routine], ['health', 'Health', health], ['nutrition', 'Nutrition & Growth', nutrition], ['social', 'Social Life', social], ['character', 'Character & Values', character], ['finance', 'Financial Literacy', finance], ['memory', 'Memory Vault', memory], ['review', 'Reviews', review], ['talents', 'Talents & Interests', talents]];
+import { nutrition, social, character, finance, memory, review, talents, spiritual } from './dash/dash2.js';
+const TABS = [['all', 'Whole child', null], ['goals', 'Goal Planner', goals], ['academic', 'Academic', academic], ['learning', 'Knowledge & Learning', learning], ['cognitive', 'Cognitive Growth', cognitive], ['routine', 'Routine & Discipline', routine], ['health', 'Health', health], ['nutrition', 'Nutrition & Growth', nutrition], ['social', 'Social Life', social], ['character', 'Character & Values', character], ['finance', 'Financial Literacy', finance], ['memory', 'Memory Vault', memory], ['review', 'Reviews', review], ['talents', 'Talents & Interests', talents], ['spiritual', 'Spiritual Development', spiritual]];
 
 export function render(ctx) {
   const { child, data, store } = ctx, st = store.state.settings, tab = TABS.find(t => t[0] === st.dashTab) || TABS[0], { hero, body } = overall(ctx);

@@ -39,6 +39,8 @@ Project ref `sdundibebtmowdqmvqun`. These files are what was applied, in order. 
 - `33` Module 13 (Talents & Interests) moves onto its tables the same way as Modules 1 to 12
 - `34` Module 14 (Life Stages & Family Essentials) gets its own tables (early milestones, digital incidents, careers, trips, identity documents without their numbers, everything else as entries) with server totals
 - `35` Module 14 (Life Stages & Family Essentials) moves onto its tables the same way as Modules 1 to 13
+- `36` Module 15 (Spiritual Development) gets its own tables (questions, practice, gatherings, rites and festivals, giving, everything else as entries) with server totals
+- `37` Module 15 moves onto its tables the same way as Modules 1 to 14
 - `functions/adviser` the AI adviser edge function (needs the `ANTHROPIC_API_KEY` secret)
   (`orchard_adviser_usage` and `orchard_adviser_tick`, its daily counter, were applied separately: see the function's header comment.)
 

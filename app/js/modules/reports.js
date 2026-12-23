@@ -6,9 +6,9 @@ import { today, iso, parse, fmt, fmtLong, ageOn, diffDays, addDays, mondayOf } f
 import { colOf, hea } from './health/model.js';
 import { acad, subjectStats, alertOf, LEVELS, band, trendOf, patterns, hwStats, r1 } from './academic/model.js';
 import { goals, academic, learning, cognitive, routine, health } from './dash/dash1.js';
-import { nutrition, social, character, finance, memory, review, talents } from './dash/dash2.js';
+import { nutrition, social, character, finance, memory, review, talents, spiritual } from './dash/dash2.js';
 
-const SECS = [['academic', 'Academic', academic], ['learning', 'Knowledge & Learning', learning], ['cognitive', 'Cognitive Growth', cognitive], ['routine', 'Routine & Discipline', routine], ['health', 'Health', health], ['nutrition', 'Nutrition & Growth', nutrition], ['social', 'Social Life', social], ['character', 'Character & Values', character], ['finance', 'Financial Literacy', finance], ['memory', 'Memory Vault', memory], ['review', 'Reviews', review], ['talents', 'Talents & Interests', talents]];
+const SECS = [['academic', 'Academic', academic], ['learning', 'Knowledge & Learning', learning], ['cognitive', 'Cognitive Growth', cognitive], ['routine', 'Routine & Discipline', routine], ['health', 'Health', health], ['nutrition', 'Nutrition & Growth', nutrition], ['social', 'Social Life', social], ['character', 'Character & Values', character], ['finance', 'Financial Literacy', finance], ['memory', 'Memory Vault', memory], ['review', 'Reviews', review], ['talents', 'Talents & Interests', talents], ['spiritual', 'Spiritual Development', spiritual]];
 const VIEWS = [['annual', 'Annual report', 'file'], ['share', 'Share with teacher or doctor', 'share'], ['card', 'Health card', 'idcard']];
 const dt = s => s ? fmt(parse(s), { day: 'numeric', month: 'short', year: 'numeric' }) : '';
 const li = t => h('li', null, t);

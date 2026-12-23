@@ -157,6 +157,12 @@ const assert = (c, m) => { if (!c) { console.log('FAIL:', m); process.exitCode =
     await p.goto(base + '#/talents' + (r === 'hub' ? '' : '/' + r)); await p.waitForTimeout(250);
     assert(await p.locator('h1').count() >= 1, 'talents/' + r + ' renders');
   }
+  for (const r of ['hub','questions','questions/questions','questions/beliefs','questions/starters','questions/rules','practice','practice/log','practice/rhythm','texts','texts/reading','texts/memory','community','community/gatherings','community/people','community/safe','rites','rites/rites','rites/festivals','rites/guide','mentors','mentors/profiles','mentors/talks','wonder','wonder/awe','wonder/gratitude','wonder/mindful','family','family/rituals','family/talks','family/giving','hard','hard/doubts','hard/loss','hard/forgive']) {
+    await p.goto(base + '#/spiritual' + (r === 'hub' ? '' : '/' + r)); await p.waitForTimeout(250);
+    assert(await p.locator('h1').count() >= 1, 'spiritual/' + r + ' renders');
+  }
+  await p.goto(base + '#/spiritual/questions/questions'); await p.waitForTimeout(400); await p.fill('.card input[type=text] >> nth=0', 'Why do we say grace?'); await p.click('text=Save entry'); await p.waitForTimeout(500);
+  assert(await p.locator('.j-row', { hasText: 'Why do we say grace?' }).count() >= 1, 'spiritual question saves');
   await p.goto(base + '#/talents/activities/log'); await p.waitForTimeout(400); await p.fill('.card input[type=text] >> nth=0', 'Chess club'); await p.click('text=Save entry'); await p.waitForTimeout(500);
   assert(await p.locator('.j-row').count() >= 1, 'activity saves');
   await p.keyboard.press('Control+k'); await p.waitForTimeout(1500); await p.keyboard.type('chess'); await p.waitForTimeout(500);

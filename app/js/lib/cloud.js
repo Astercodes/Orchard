@@ -106,7 +106,7 @@ export async function syncNow() {
   try {
     const fid = await family(), res = await push(fid, store.state);
     if (res === 'conflict') { set('error', 'Another device saved changes. Open Cloud account to choose which copy to keep.'); cloud.conflict = true; }
-    else { cloud.conflict = false; setDirty(false); set('saved'); uploadMissing(fid).catch(() => {}); syncGoalTables().then(syncAcademicTables).then(syncLearningTables).then(syncCognitiveTables).then(syncRoutineTables).then(syncHealthTables).then(syncNutritionTables).then(syncSocialTables).then(syncCharacterTables).then(syncFinanceTables).then(syncMemoryTables).then(syncReviewTables).then(syncTalentsTables).then(syncLifestagesTables).then(syncDocs).then(pruneChildren).then(maybeEnableTables).then(() => { if (cloud.moduleConflicts.length) setDirty(true); }, () => { if (flagged(store.state).length) setDirty(true); }).catch(() => {}); }
+    else { cloud.conflict = false; setDirty(false); set('saved'); uploadMissing(fid).catch(() => {}); syncGoalTables().then(syncAcademicTables).then(syncLearningTables).then(syncCognitiveTables).then(syncRoutineTables).then(syncHealthTables).then(syncNutritionTables).then(syncSocialTables).then(syncCharacterTables).then(syncFinanceTables).then(syncMemoryTables).then(syncReviewTables).then(syncTalentsTables).then(syncLifestagesTables).then(syncSpiritualTables).then(syncDocs).then(pruneChildren).then(maybeEnableTables).then(() => { if (cloud.moduleConflicts.length) setDirty(true); }, () => { if (flagged(store.state).length) setDirty(true); }).catch(() => {}); }
   } catch (e) { set(navigator.onLine === false || /fetch/i.test(String(e)) ? 'offline' : 'error', e.message); }
   busy = false; if (again) { again = false; syncNow(); }
 }
@@ -262,8 +262,8 @@ import { shardAny, unshardAny } from './docs.js';
 const canon = v => Array.isArray(v) ? v.map(canon) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map(k => [k, canon(v[k])])) : v;
 const sameJson = (a, b) => JSON.stringify(canon(a)) === JSON.stringify(canon(b));
 // Modules whose records are version-checked on the server (the same list as orchard_table_modules() in the database).
-export const TABLE_MODULES = ['monthly', 'annual', 'sprints', 'habits', 'milestones', 'academic', 'learning', 'cognitive', 'routine', 'health', 'nutrition', 'social', 'character', 'finance', 'memory', 'review', 'talents', 'lifestages'];
-const MODULE_LABEL = { monthly: 'Goal Planner monthly goals', annual: 'Goal Planner annual goals', sprints: 'Goal Planner sprints', habits: 'Goal Planner habits', milestones: 'Goal Planner milestones', academic: 'Academic Command Center', learning: 'Knowledge & Learning OS', cognitive: 'Cognitive Growth Lab', routine: 'Routine & Discipline', health: 'Health & Wellbeing', nutrition: 'Nutrition', social: 'Social Life & Friendship', character: 'Character & Values', finance: 'Financial Literacy & Future Planning', memory: 'Memory & Legacy Vault', review: 'Parent-Child Review System', talents: 'Talents & Interests Discovery', lifestages: 'Life Stages & Family Essentials' };
+export const TABLE_MODULES = ['monthly', 'annual', 'sprints', 'habits', 'milestones', 'academic', 'learning', 'cognitive', 'routine', 'health', 'nutrition', 'social', 'character', 'finance', 'memory', 'review', 'talents', 'lifestages', 'spiritual'];
+const MODULE_LABEL = { monthly: 'Goal Planner monthly goals', annual: 'Goal Planner annual goals', sprints: 'Goal Planner sprints', habits: 'Goal Planner habits', milestones: 'Goal Planner milestones', academic: 'Academic Command Center', learning: 'Knowledge & Learning OS', cognitive: 'Cognitive Growth Lab', routine: 'Routine & Discipline', health: 'Health & Wellbeing', nutrition: 'Nutrition', social: 'Social Life & Friendship', character: 'Character & Values', finance: 'Financial Literacy & Future Planning', memory: 'Memory & Legacy Vault', review: 'Parent-Child Review System', talents: 'Talents & Interests Discovery', lifestages: 'Life Stages & Family Essentials', spiritual: 'Spiritual Development' };
 export const moduleLabel = m => MODULE_LABEL[m] || m;
 const MV = 'orchard.modver', modKey = (c, m) => c + '/' + m;
 const modVer = () => ls.get(MV) || {};
@@ -290,7 +290,7 @@ export async function syncDocs() {
   }
 }
 // Fills the Module 1 parts of a downloaded family copy from the record tables. A part this device changed and has not yet sent is kept.
-const TM_DEFAULT = { monthly: {}, annual: {}, sprints: {}, habits: {}, milestones: [], academic: {}, learning: {}, cognitive: {}, routine: {}, health: {}, nutrition: {}, social: {}, character: {}, finance: {}, memory: {}, review: {}, talents: {}, lifestages: {} };
+const TM_DEFAULT = { monthly: {}, annual: {}, sprints: {}, habits: {}, milestones: [], academic: {}, learning: {}, cognitive: {}, routine: {}, health: {}, nutrition: {}, social: {}, character: {}, finance: {}, memory: {}, review: {}, talents: {}, lifestages: {}, spiritual: {} };
 export async function hydrateState(st, { force = false } = {}) {
   const mods = flagged(st); if (!mods.length || !signedIn()) return st;
   const [counts, vers] = await Promise.all([rpc('orchard_doc_counts'), rpc('orchard_module_versions')]);
@@ -587,6 +587,32 @@ export async function syncLifestagesTables() {
   }
 }
 export const lifestagesOverview = childId => rpc('orchard_lifestages_overview', { p_child: childId });
+export function spiritualPayload(d, child) {
+  const n = d.spiritual || {}, J = n.journals || {}, cols = (jk, col) => ((J[jk] || {}).cols || {})[col] || [],
+    typed = { questions: ['questions'], practice: ['log'], community: ['gatherings'], rites: ['rites', 'festivals'], family: ['giving'] },
+    first = (o, ks) => { for (const k of ks) if (o[k] != null && o[k] !== '') return o[k]; return null; },
+    pl = { child_id: child.id, questions: cols('questions', 'questions'), practice: cols('practice', 'log'), gatherings: cols('community', 'gatherings'),
+      rites: [...cols('rites', 'rites').map(x => ({ ...x, kind: 'rite' })), ...cols('rites', 'festivals').map(x => ({ ...x, kind: 'festival' }))], giving: cols('family', 'giving'), entries: [] };
+  for (const [jk, j] of Object.entries(J)) {
+    for (const [col, arr] of Object.entries(j.cols || {})) if (Array.isArray(arr) && !(typed[jk] || []).includes(col)) arr.forEach(x => x && x.id && pl.entries.push({ journal: jk, collection: col, id: x.id, date: first(x, ['date', 'since', 'start']), title: first(x, ['name', 'question', 'source', 'what', 'item', 'belief', 'thing', 'topic']), detail: x }));
+    for (const [k, v] of Object.entries(j)) {
+      if (k === 'cols' || v == null) continue;
+      if (typeof v !== 'object') pl.entries.push({ journal: jk, collection: k, id: k, date: null, title: null, detail: v });
+      else if (Array.isArray(v)) { if (v.every(x => x && typeof x === 'object' && x.id)) v.forEach(x => pl.entries.push({ journal: jk, collection: k, id: x.id, date: first(x, ['date', 'start']), title: first(x, ['name']), detail: x })); else pl.entries.push({ journal: jk, collection: k, id: k, date: null, title: null, detail: v }); }
+      else for (const [key, val] of Object.entries(v)) pl.entries.push({ journal: jk, collection: k, id: key, date: val && val.date || key, title: null, detail: val });
+    }
+  }
+  return pl;
+}
+export async function syncSpiritualTables() {
+  if (!signedIn() || isDemo(store.state)) return;
+  for (const c of store.state.children) {
+    const d = store.state.data[c.id]; if (!d || !d.spiritual) continue;
+    const pl = spiritualPayload(d, c), key = 'sp' + JSON.stringify(pl); if (goalSeen[c.id + 'sp'] === key) continue;
+    await rpc('orchard_sync_spiritual', { p: pl }); goalSeen[c.id + 'sp'] = key;
+  }
+}
+export const spiritualOverview = childId => rpc('orchard_spiritual_overview', { p_child: childId });
 export const goalOverview = childId => rpc('orchard_goal_overview', { p_child: childId });
 
 // ---------- version history ----------
