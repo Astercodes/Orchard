@@ -24,6 +24,7 @@ Project ref `sdundibebtmowdqmvqun`. These files are what was applied, in order. 
 - `18` Module 4 (Cognitive Growth Lab) moves onto its tables the same way
 - `19` Module 5 (Routine & Discipline) moves onto its tables the same way
 - `20` Module 6 (Health & Wellbeing) moves onto its tables the same way
+- `21` Module 7 (Nutrition) moves onto its tables the same way
 - `functions/adviser` the AI adviser edge function (needs the `ANTHROPIC_API_KEY` secret)
   (`orchard_adviser_usage` and `orchard_adviser_tick`, its daily counter, were applied separately: see the function's header comment.)
 
