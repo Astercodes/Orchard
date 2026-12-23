@@ -139,7 +139,7 @@ export function createPortal({ supabase, publicOrigin }) {
         throw error;
       }
       const account = await supabase.identity(session.access_token);
-      if (!account) fail(403, "This account has no Orchard workspace.");
+      if (!account) fail(403, "This account has no Clanor workspace.");
       res.setHeader("Set-Cookie", cookie(session.access_token, session.expires_in) + (publicOrigin ? "; Secure" : ""));
       return profile(account);
     }
@@ -208,6 +208,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   });
   const { server } = createPortal({ supabase });
   server.listen(Number(process.env.PORT ?? 8787), "127.0.0.1", () => {
-    console.log(`Orchard portal at http://127.0.0.1:${server.address().port}`);
+    console.log(`Clanor portal at http://127.0.0.1:${server.address().port}`);
   });
 }

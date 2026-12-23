@@ -1,7 +1,7 @@
 // Platform module registry. Add the next module here and it appears in the sidebar and router.
 export const MODULES = [
   {
-    id: 'goal-planning', n: 1, name: 'Goal Planner OS', live: true, blurb: 'The planning backbone of ORCHARDS, where every other module gets its direction.',
+    id: 'goal-planning', n: 1, name: 'Goal Planner OS', live: true, blurb: 'The planning backbone of CLANOR, where every other module gets its direction.',
     hub: () => import('./goal-planning/hub.js'),
     features: [
       { id: 'monthly', name: 'Monthly Goal Sheet', icon: 'calendar', color: '#F5781E', tags: ['Monthly', 'Core', '10 life areas'], blurb: 'Set 1 to 3 goals per life area, check in at mid-month, close with an honest verdict.', loader: () => import('./goal-planning/monthly.js') },
@@ -17,7 +17,7 @@ export const MODULES = [
       { id: 'grades', name: 'Grade Tracker', icon: 'activity', color: '#F5781E', tags: ['Weekly', 'All subjects', 'Predictive'], blurb: 'Every subject on one live dashboard with weighted averages, trend arrows and a green, amber, red alert system.', loader: () => import('./academic/grades.js') },
       { id: 'semester', name: 'Semester Goal Sheet', icon: 'target', color: '#F52390', tags: ['Per semester', 'Target grades', 'Broader goals'], blurb: 'Target grades, an action plan per subject, broader academic goals, and honest mid and end reviews.', loader: () => import('./academic/semester.js') },
       { id: 'homework', name: 'Homework Planner', icon: 'edit', color: '#F74C5E', childOk: true, tags: ['Daily', 'Child-owned', 'Ages 8+'], blurb: 'The child\'s weekly grid: tasks, priorities, day ticks, a priority board and long-term assignments.', loader: () => import('./academic/homework.js') },
-      { id: 'exams', name: 'Exam Prep Calendar', icon: 'hourglass', color: '#F5781E', tags: ['Per exam', 'Backwards plan', '6 weeks'], blurb: 'Enter the exam date and subjects; ORCHARDS builds the day-by-day revision plan and tracks confidence.', loader: () => import('./academic/exams.js') },
+      { id: 'exams', name: 'Exam Prep Calendar', icon: 'hourglass', color: '#F5781E', tags: ['Per exam', 'Backwards plan', '6 weeks'], blurb: 'Enter the exam date and subjects; CLANOR builds the day-by-day revision plan and tracks confidence.', loader: () => import('./academic/exams.js') },
       { id: 'meetings', name: 'Parent-Teacher Notes', icon: 'message', color: '#F52390', tags: ['Per meeting', 'Advocacy', 'Timeline'], blurb: 'Prepare questions, rate eight dimensions, record targets and actions, and flag concerns until resolved.', loader: () => import('./academic/meetings.js') },
       { id: 'projects', name: 'School Project Planner', icon: 'layers', color: '#111114', childOk: true, tags: ['Per project', '4 phases', 'Timeline'], blurb: 'Research, plan, execute and review any school project, with materials, team roles and a Gantt timeline.', loader: () => import('./academic/projects.js') },
     ],
