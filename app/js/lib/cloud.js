@@ -106,7 +106,7 @@ export async function syncNow() {
   try {
     const fid = await family(), res = await push(fid, store.state);
     if (res === 'conflict') { set('error', 'Another device saved changes. Open Cloud account to choose which copy to keep.'); cloud.conflict = true; }
-    else { cloud.conflict = false; setDirty(false); set('saved'); uploadMissing(fid).catch(() => {}); syncGoalTables().then(syncAcademicTables).then(syncLearningTables).then(syncCognitiveTables).then(syncRoutineTables).then(syncHealthTables).then(syncNutritionTables).then(syncSocialTables).then(syncDocs).then(pruneChildren).then(maybeEnableTables).then(() => { if (cloud.moduleConflicts.length) setDirty(true); }, () => { if (flagged(store.state).length) setDirty(true); }).catch(() => {}); }
+    else { cloud.conflict = false; setDirty(false); set('saved'); uploadMissing(fid).catch(() => {}); syncGoalTables().then(syncAcademicTables).then(syncLearningTables).then(syncCognitiveTables).then(syncRoutineTables).then(syncHealthTables).then(syncNutritionTables).then(syncSocialTables).then(syncCharacterTables).then(syncDocs).then(pruneChildren).then(maybeEnableTables).then(() => { if (cloud.moduleConflicts.length) setDirty(true); }, () => { if (flagged(store.state).length) setDirty(true); }).catch(() => {}); }
   } catch (e) { set(navigator.onLine === false || /fetch/i.test(String(e)) ? 'offline' : 'error', e.message); }
   busy = false; if (again) { again = false; syncNow(); }
 }
@@ -434,6 +434,31 @@ export async function syncSocialTables() {
   }
 }
 export const socialOverview = childId => rpc('orchard_social_overview', { p_child: childId });
+export function characterPayload(d, child) {
+  const n = d.character || {}, J = n.journals || {}, cols = (jk, col) => ((J[jk] || {}).cols || {})[col] || [],
+    typed = { kindness: ['acts'], service: ['log'], gratitude: ['daily'], integrity: ['entries'], virtue: ['sunday'] },
+    first = (o, ks) => { for (const k of ks) if (o[k] != null && o[k] !== '') return o[k]; return null; },
+    pl = { child_id: child.id, kindness: cols('kindness', 'acts'), service: cols('service', 'log'), gratitude: cols('gratitude', 'daily'), integrity: cols('integrity', 'entries'), virtueReviews: cols('virtue', 'sunday'), entries: [] };
+  for (const [jk, j] of Object.entries(J)) {
+    for (const [col, arr] of Object.entries(j.cols || {})) if (Array.isArray(arr) && !(typed[jk] || []).includes(col)) arr.forEach(x => x && x.id && pl.entries.push({ journal: jk, collection: col, id: x.id, date: first(x, ['date', 'week', 'begin', 'written']), title: first(x, ['virtue', 'to', 'source', 'moment', 'community', 'tradition', 'believe', 'month']), detail: x }));
+    for (const [k, v] of Object.entries(j)) {
+      if (k === 'cols' || v == null) continue;
+      if (typeof v !== 'object') pl.entries.push({ journal: jk, collection: k, id: k, date: null, title: null, detail: v });
+      else if (Array.isArray(v)) { if (v.every(x => x && typeof x === 'object' && x.id)) v.forEach(x => pl.entries.push({ journal: jk, collection: k, id: x.id, date: first(x, ['date', 'written', 'year']), title: first(x, ['name', 'year']), detail: x })); else pl.entries.push({ journal: jk, collection: k, id: k, date: null, title: null, detail: v }); }
+      else for (const [key, val] of Object.entries(v)) pl.entries.push({ journal: jk, collection: k, id: key, date: val && val.date || key, title: null, detail: val });
+    }
+  }
+  return pl;
+}
+export async function syncCharacterTables() {
+  if (!signedIn() || isDemo(store.state)) return;
+  for (const c of store.state.children) {
+    const d = store.state.data[c.id]; if (!d || !d.character) continue;
+    const pl = characterPayload(d, c), key = 'ch' + JSON.stringify(pl); if (goalSeen[c.id + 'ch'] === key) continue;
+    await rpc('orchard_sync_character', { p: pl }); goalSeen[c.id + 'ch'] = key;
+  }
+}
+export const characterOverview = childId => rpc('orchard_character_overview', { p_child: childId });
 export const goalOverview = childId => rpc('orchard_goal_overview', { p_child: childId });
 
 // ---------- version history ----------
