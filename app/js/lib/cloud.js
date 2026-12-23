@@ -106,7 +106,7 @@ export async function syncNow() {
   try {
     const fid = await family(), res = await push(fid, store.state);
     if (res === 'conflict') { set('error', 'Another device saved changes. Open Cloud account to choose which copy to keep.'); cloud.conflict = true; }
-    else { cloud.conflict = false; setDirty(false); set('saved'); uploadMissing(fid).catch(() => {}); syncGoalTables().then(syncAcademicTables).then(syncLearningTables).then(syncCognitiveTables).then(syncRoutineTables).then(syncHealthTables).then(syncNutritionTables).then(syncDocs).then(pruneChildren).then(maybeEnableTables).then(() => { if (cloud.moduleConflicts.length) setDirty(true); }, () => { if (flagged(store.state).length) setDirty(true); }).catch(() => {}); }
+    else { cloud.conflict = false; setDirty(false); set('saved'); uploadMissing(fid).catch(() => {}); syncGoalTables().then(syncAcademicTables).then(syncLearningTables).then(syncCognitiveTables).then(syncRoutineTables).then(syncHealthTables).then(syncNutritionTables).then(syncSocialTables).then(syncDocs).then(pruneChildren).then(maybeEnableTables).then(() => { if (cloud.moduleConflicts.length) setDirty(true); }, () => { if (flagged(store.state).length) setDirty(true); }).catch(() => {}); }
   } catch (e) { set(navigator.onLine === false || /fetch/i.test(String(e)) ? 'offline' : 'error', e.message); }
   busy = false; if (again) { again = false; syncNow(); }
 }
@@ -414,6 +414,26 @@ export async function syncNutritionTables() {
   }
 }
 export const nutritionOverview = childId => rpc('orchard_nutrition_overview', { p_child: childId });
+export function socialPayload(d, child) {
+  const n = d.social || {}, J = n.journals || {}, cols = (jk, col) => ((J[jk] || {}).cols || {})[col] || [],
+    typed = { circle: ['people'], group: ['projects'], skills: ['skills'], peer: ['entries'] },
+    first = (o, ks) => { for (const k of ks) if (o[k] != null && o[k] !== '') return o[k]; return null; },
+    pl = { child_id: child.id, people: cols('circle', 'people'), projects: cols('group', 'projects'), skills: cols('skills', 'skills'), scenarios: cols('peer', 'entries'), entries: [] };
+  for (const [jk, j] of Object.entries(J)) {
+    for (const [col, arr] of Object.entries(j.cols || {})) if (Array.isArray(arr) && !(typed[jk] || []).includes(col)) arr.forEach(x => x && x.id && pl.entries.push({ journal: jk, collection: col, id: x.id, date: first(x, ['date', 'month', 'when']), title: first(x, ['role', 'decision', 'who', 'skill', 'situation']), detail: x }));
+    for (const [k, v] of Object.entries(j)) if (k !== 'cols' && v && typeof v === 'object' && !Array.isArray(v)) for (const [key, val] of Object.entries(v)) pl.entries.push({ journal: jk, collection: k, id: key, date: val && val.date || key, title: null, detail: val });
+  }
+  return pl;
+}
+export async function syncSocialTables() {
+  if (!signedIn() || isDemo(store.state)) return;
+  for (const c of store.state.children) {
+    const d = store.state.data[c.id]; if (!d || !d.social) continue;
+    const pl = socialPayload(d, c), key = 's' + JSON.stringify(pl); if (goalSeen[c.id + 's'] === key) continue;
+    await rpc('orchard_sync_social', { p: pl }); goalSeen[c.id + 's'] = key;
+  }
+}
+export const socialOverview = childId => rpc('orchard_social_overview', { p_child: childId });
 export const goalOverview = childId => rpc('orchard_goal_overview', { p_child: childId });
 
 // ---------- version history ----------
