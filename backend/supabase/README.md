@@ -32,6 +32,7 @@ Project ref `sdundibebtmowdqmvqun`. These files are what was applied, in order. 
 - `26` Module 10 (Financial Literacy) gets its own tables (allowance, savings goals, hustle, long-term fund, spending audit, everything else as entries) with server totals
 - `27` Module 10 (Financial Literacy) moves onto its tables the same way as Modules 1 to 9
 - `28` Module 11 (Memory & Legacy Vault) gets its own tables (bucket list, stories and traditions, time capsule, own words, milestone letters, everything else as entries) with server totals
+- `29` Module 11 (Memory & Legacy Vault) moves onto its tables the same way as Modules 1 to 10
 - `functions/adviser` the AI adviser edge function (needs the `ANTHROPIC_API_KEY` secret)
   (`orchard_adviser_usage` and `orchard_adviser_tick`, its daily counter, were applied separately: see the function's header comment.)
 
