@@ -35,6 +35,7 @@ Project ref `sdundibebtmowdqmvqun`. These files are what was applied, in order. 
 - `29` Module 11 (Memory & Legacy Vault) moves onto its tables the same way as Modules 1 to 10
 - `30` Module 12 (Parent-Child Review) gets its own tables (weekly, monthly, quarterly and annual reviews in one table, everything else as entries) with server totals
 - `31` Module 12 (Parent-Child Review) moves onto its tables the same way as Modules 1 to 11
+- `32` Module 13 (Talents & Interests) gets its own tables (activities, auditions, performances, mentors, achievement wall, everything else as entries) with server totals
 - `functions/adviser` the AI adviser edge function (needs the `ANTHROPIC_API_KEY` secret)
   (`orchard_adviser_usage` and `orchard_adviser_tick`, its daily counter, were applied separately: see the function's header comment.)
 
