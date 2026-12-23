@@ -111,7 +111,6 @@ function updateShell(shell, parts, crumbs) {
           store.state.settings.openModule = was ? null : m.id; store.save();
         }, onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); head.click(); } } }, h('span', { class: 'num ico' }, icon(MOD_ICON[m.id] || 'grid', 16)), m.name, icon('chevR', 14, 'chev'));
         block.append(head, h('div', { class: 'sub-wrap' }, h('div', { class: 'sub' },
-          h('a', { href: '#/' + m.id, class: mid === m.id && !fid ? 'active' : '' }, icon('grid', 16), 'Module overview'),
           feats.map(f => h('a', { href: `#/${m.id}/${f.id}`, class: mid === m.id && fid === f.id ? 'active' : '' }, icon(f.icon, 16), f.name)))));
         return block;
       })),
