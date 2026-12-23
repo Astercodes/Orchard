@@ -1259,3 +1259,9 @@ html[data-theme="dark"] .g-chip.on span,html[data-theme="dark"] .g-chip.on b{col
 .sp-steps { display: flex; gap: 4px; } .sp-steps button { flex: 1; border: 0; height: 30px; border-radius: 8px; background: rgba(120,120,130,.16); font-size: 11px; cursor: pointer; color: inherit; } .sp-steps button.on { background: linear-gradient(135deg, #F5781E, #F52390); color: #fff; }
 .sp-sched { display: grid; grid-template-columns: 74px 1fr auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(120,120,130,.15); }
 .sp-sched.done { opacity: .5; text-decoration: line-through; }
+
+/* Cloud sign-in lives in the sidebar footer; keeps the top bar light */
+.side-cloud{display:flex;width:100%;justify-content:flex-start;gap:8px;margin-bottom:6px;padding:0 10px;height:36px;color:#fff!important;background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.14)!important;border-radius:10px}
+.side-cloud:hover{background:rgba(245,35,144,.22)!important;border-color:rgba(245,35,144,.5)!important}
+.topbar{gap:10px}.kbd-btn{min-width:180px;white-space:nowrap}.kbd-btn span:not(.kbd){flex:1;text-align:left}
+.crumbs{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:0 1 auto}
