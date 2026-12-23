@@ -106,7 +106,7 @@ export async function syncNow() {
   try {
     const fid = await family(), res = await push(fid, store.state);
     if (res === 'conflict') { set('error', 'Another device saved changes. Open Cloud account to choose which copy to keep.'); cloud.conflict = true; }
-    else { cloud.conflict = false; setDirty(false); set('saved'); uploadMissing(fid).catch(() => {}); syncGoalTables().then(syncAcademicTables).then(syncLearningTables).then(syncCognitiveTables).then(syncRoutineTables).then(syncHealthTables).then(syncNutritionTables).then(syncSocialTables).then(syncCharacterTables).then(syncDocs).then(pruneChildren).then(maybeEnableTables).then(() => { if (cloud.moduleConflicts.length) setDirty(true); }, () => { if (flagged(store.state).length) setDirty(true); }).catch(() => {}); }
+    else { cloud.conflict = false; setDirty(false); set('saved'); uploadMissing(fid).catch(() => {}); syncGoalTables().then(syncAcademicTables).then(syncLearningTables).then(syncCognitiveTables).then(syncRoutineTables).then(syncHealthTables).then(syncNutritionTables).then(syncSocialTables).then(syncCharacterTables).then(syncFinanceTables).then(syncDocs).then(pruneChildren).then(maybeEnableTables).then(() => { if (cloud.moduleConflicts.length) setDirty(true); }, () => { if (flagged(store.state).length) setDirty(true); }).catch(() => {}); }
   } catch (e) { set(navigator.onLine === false || /fetch/i.test(String(e)) ? 'offline' : 'error', e.message); }
   busy = false; if (again) { again = false; syncNow(); }
 }
@@ -459,6 +459,32 @@ export async function syncCharacterTables() {
   }
 }
 export const characterOverview = childId => rpc('orchard_character_overview', { p_child: childId });
+export function financePayload(d, child) {
+  const n = d.finance || {}, J = n.journals || {}, cols = (jk, col) => ((J[jk] || {}).cols || {})[col] || [],
+    typed = { allowance: ['weeks'], savings: ['goals'], hustle: ['log'], fund: ['contributions', 'valuations'], wants: ['audit'] },
+    first = (o, ks) => { for (const k of ks) if (o[k] != null && o[k] !== '') return o[k]; return null; },
+    pl = { child_id: child.id, allowance: cols('allowance', 'weeks'), goals: cols('savings', 'goals'), hustle: cols('hustle', 'log'),
+      fund: [...cols('fund', 'contributions').map(x => ({ ...x, kind: 'contribution' })), ...cols('fund', 'valuations').map(x => ({ ...x, kind: 'valuation' }))], audit: cols('wants', 'audit'), entries: [] };
+  for (const [jk, j] of Object.entries(J)) {
+    for (const [col, arr] of Object.entries(j.cols || {})) if (Array.isArray(arr) && !(typed[jk] || []).includes(col)) arr.forEach(x => x && x.id && pl.entries.push({ journal: jk, collection: col, id: x.id, date: first(x, ['date', 'start']), title: first(x, ['chore', 'product', 'idea', 'name', 'what']), detail: x }));
+    for (const [k, v] of Object.entries(j)) {
+      if (k === 'cols' || v == null) continue;
+      if (typeof v !== 'object') pl.entries.push({ journal: jk, collection: k, id: k, date: null, title: null, detail: v });
+      else if (Array.isArray(v)) { if (v.every(x => x && typeof x === 'object' && x.id)) v.forEach(x => pl.entries.push({ journal: jk, collection: k, id: x.id, date: first(x, ['date']), title: first(x, ['name']), detail: x })); else pl.entries.push({ journal: jk, collection: k, id: k, date: null, title: null, detail: v }); }
+      else for (const [key, val] of Object.entries(v)) pl.entries.push({ journal: jk, collection: k, id: key, date: val && val.date || key, title: null, detail: val });
+    }
+  }
+  return pl;
+}
+export async function syncFinanceTables() {
+  if (!signedIn() || isDemo(store.state)) return;
+  for (const c of store.state.children) {
+    const d = store.state.data[c.id]; if (!d || !d.finance) continue;
+    const pl = financePayload(d, c), key = 'fi' + JSON.stringify(pl); if (goalSeen[c.id + 'fi'] === key) continue;
+    await rpc('orchard_sync_finance', { p: pl }); goalSeen[c.id + 'fi'] = key;
+  }
+}
+export const financeOverview = childId => rpc('orchard_finance_overview', { p_child: childId });
 export const goalOverview = childId => rpc('orchard_goal_overview', { p_child: childId });
 
 // ---------- version history ----------
