@@ -1,3 +1,1 @@
-import './journals25.js';
-import { make } from '../learning/journals.js';
-export const render = make('community');
+export { render } from './f-community.js';

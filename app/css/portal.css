@@ -1213,3 +1213,49 @@ html[data-theme="dark"] .dash-toggle button.on{background:#2a2a31;color:#fff}
 html[data-theme="dark"] .g-hero-t{background:var(--surface)}
 html[data-theme="dark"] .g-demo svg rect:first-child{fill:#1d1d23;stroke:#34343c}
 html[data-theme="dark"] .g-chip.on span,html[data-theme="dark"] .g-chip.on b{color:#fff}
+
+/* Spiritual Development: each feature has its own look */
+.sp-bar { height: 10px; border-radius: 8px; background: rgba(120,120,130,.18); overflow: hidden; flex: 1; }
+.sp-bar i { display: block; height: 100%; border-radius: 8px; }
+.sp-ring { display: flex; gap: 14px; align-items: center; }
+.sp-quote { margin: 0; padding: 14px 18px; border-left: 4px solid var(--orange, #F5781E); background: rgba(245,120,30,.07); border-radius: 0 14px 14px 0; font-style: italic; }
+.sp-quote cite { display: block; font-style: normal; font-size: 12px; opacity: .7; margin-top: 6px; }
+.sp-board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 760px) { .sp-board { grid-template-columns: 1fr; } }
+.sp-col { background: rgba(120,120,130,.08); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 10px; min-height: 120px; }
+.sp-col h4 { margin: 0 0 2px; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; opacity: .75; }
+.sp-note { background: var(--card, #fff); border-radius: 12px; padding: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.sp-heat { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.sp-heat div { aspect-ratio: 1; border-radius: 8px; background: rgba(120,120,130,.14); display: grid; place-items: center; font-size: 11px; opacity: .95; }
+.sp-heat div.l1 { background: rgba(245,120,30,.35); } .sp-heat div.l2 { background: rgba(245,120,30,.65); color: #fff; } .sp-heat div.l3 { background: #F52390; color: #fff; }
+.sp-heat div.today { outline: 2px solid var(--ink, #111); }
+.sp-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.sp-cal .dow { font-size: 11px; text-align: center; opacity: .6; padding: 2px 0; }
+.sp-cal button { border: 0; border-radius: 10px; min-height: 46px; background: rgba(120,120,130,.1); cursor: pointer; font: inherit; color: inherit; position: relative; }
+.sp-cal button.on { background: linear-gradient(135deg, #F5781E, #F52390); color: #fff; font-weight: 600; }
+.sp-cal button.blank { visibility: hidden; } .sp-cal button.today { outline: 2px solid var(--ink, #111); }
+.sp-chap { display: flex; flex-wrap: wrap; gap: 4px; }
+.sp-chap button { width: 32px; height: 28px; border: 0; border-radius: 7px; background: rgba(120,120,130,.14); font-size: 11px; cursor: pointer; color: inherit; }
+.sp-chap button.on { background: #F5781E; color: #fff; } .sp-chap button.plan { box-shadow: inset 0 0 0 2px #F52390; }
+.sp-line { position: relative; display: flex; gap: 0; overflow-x: auto; padding: 38px 8px 8px; }
+.sp-line .tick { flex: 0 0 74px; text-align: center; border-top: 3px solid rgba(120,120,130,.3); position: relative; padding-top: 12px; font-size: 11px; }
+.sp-line .tick.now { border-top-color: #F52390; } .sp-line .tick.past { border-top-color: #F5781E; }
+.sp-line .tick b { display: block; font-size: 12px; } .sp-line .tick:before { content: ''; position: absolute; top: -8px; left: calc(50% - 6px); width: 12px; height: 12px; border-radius: 50%; background: rgba(120,120,130,.45); }
+.sp-line .tick.past:before { background: #F5781E; } .sp-line .tick.now:before { background: #F52390; box-shadow: 0 0 0 5px rgba(245,35,144,.2); }
+.sp-line .rite { margin-top: 8px; padding: 6px; border-radius: 10px; background: rgba(245,120,30,.1); text-align: left; line-height: 1.25; }
+.sp-circle { display: flex; flex-wrap: wrap; gap: 14px; }
+.sp-person { width: 210px; background: rgba(120,120,130,.08); border-radius: 18px; padding: 16px; text-align: center; }
+.sp-person .av { width: 56px; height: 56px; border-radius: 50%; margin: 0 auto 8px; display: grid; place-items: center; color: #fff; font-weight: 700; background: linear-gradient(135deg, #F5781E, #F52390); }
+.sp-breathe { display: grid; place-items: center; padding: 30px 0; }
+.sp-orb { width: 150px; height: 150px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffd9b8, #F5781E 55%, #F52390); box-shadow: 0 0 60px rgba(245,35,144,.35); transform: scale(.7); transition: transform 4s ease-in-out; display: grid; place-items: center; color: #fff; font-weight: 600; text-align: center; }
+.sp-orb.in { transform: scale(1.12); transition-duration: 4s; } .sp-orb.hold { transform: scale(1.12); } .sp-orb.out { transform: scale(.7); transition-duration: 6s; }
+.sp-jar { position: relative; border: 3px solid rgba(245,120,30,.55); border-radius: 22px 22px 40px 40px; min-height: 230px; padding: 46px 14px 14px; display: flex; flex-wrap: wrap; gap: 8px; align-content: flex-end; background: linear-gradient(180deg, rgba(245,120,30,.04), rgba(245,35,144,.1)); }
+.sp-jar:before { content: ''; position: absolute; top: -14px; left: 14%; right: 14%; height: 18px; border-radius: 8px; background: rgba(245,120,30,.55); }
+.sp-slip { padding: 6px 10px; border-radius: 10px; font-size: 12px; background: #fff7ee; color: #6b3b10; transform: rotate(var(--r, 0deg)); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+.sp-slip:nth-child(3n) { background: #ffe6f1; color: #6b1239; } .sp-slip:nth-child(3n+1) { background: #fff0cf; }
+.sp-card-w { border-radius: 16px; padding: 16px; color: #fff; min-height: 130px; display: flex; flex-direction: column; justify-content: flex-end; }
+.sp-week { display: grid; grid-template-columns: 90px repeat(7, 1fr); gap: 4px; align-items: center; font-size: 12px; }
+.sp-week .hd { text-align: center; opacity: .65; } .sp-week button { border: 0; border-radius: 8px; height: 30px; background: rgba(120,120,130,.14); cursor: pointer; color: inherit; } .sp-week button.on { background: #F5781E; color: #fff; }
+.sp-steps { display: flex; gap: 4px; } .sp-steps button { flex: 1; border: 0; height: 30px; border-radius: 8px; background: rgba(120,120,130,.16); font-size: 11px; cursor: pointer; color: inherit; } .sp-steps button.on { background: linear-gradient(135deg, #F5781E, #F52390); color: #fff; }
+.sp-sched { display: grid; grid-template-columns: 74px 1fr auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(120,120,130,.15); }
+.sp-sched.done { opacity: .5; text-decoration: line-through; }

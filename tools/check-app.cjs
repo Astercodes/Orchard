@@ -157,12 +157,20 @@ const assert = (c, m) => { if (!c) { console.log('FAIL:', m); process.exitCode =
     await p.goto(base + '#/talents' + (r === 'hub' ? '' : '/' + r)); await p.waitForTimeout(250);
     assert(await p.locator('h1').count() >= 1, 'talents/' + r + ' renders');
   }
-  for (const r of ['hub','questions','questions/questions','questions/beliefs','questions/starters','questions/rules','practice','practice/log','practice/rhythm','texts','texts/reading','texts/memory','community','community/gatherings','community/people','community/safe','rites','rites/rites','rites/festivals','rites/guide','mentors','mentors/profiles','mentors/talks','wonder','wonder/awe','wonder/gratitude','wonder/mindful','family','family/rituals','family/talks','family/giving','hard','hard/doubts','hard/loss','hard/forgive']) {
+  for (const r of ['hub','questions','questions/board','questions/creed','questions/starters','questions/rules','practice','practice/today','practice/rhythm','practice/history','bible','bible/today','bible/verses','bible/agenda','bible/plans','bible/library','bible/notes','community','community/calendar','community/people','community/safe','rites','rites/journey','rites/plans','rites/festivals','mentors','mentors/circle','mentors/talks','mentors/wall','wonder','wonder/breathe','wonder/jar','wonder/postcards','family','family/week','family/giving','family/talk','hard','hard/care','hard/doubt','hard/grief','hard/forgive']) {
     await p.goto(base + '#/spiritual' + (r === 'hub' ? '' : '/' + r)); await p.waitForTimeout(250);
     assert(await p.locator('h1').count() >= 1, 'spiritual/' + r + ' renders');
   }
-  await p.goto(base + '#/spiritual/questions/questions'); await p.waitForTimeout(400); await p.fill('.card input[type=text] >> nth=0', 'Why do we say grace?'); await p.click('text=Save entry'); await p.waitForTimeout(500);
-  assert(await p.locator('.j-row', { hasText: 'Why do we say grace?' }).count() >= 1, 'spiritual question saves');
+  await p.goto(base + '#/spiritual/questions/board'); await p.waitForTimeout(400); await p.fill('.sp-form input[type=text] >> nth=0', 'Why do we say grace?'); await p.click('text=Add to the board'); await p.waitForTimeout(500);
+  assert(await p.locator('.sp-note', { hasText: 'Why do we say grace?' }).count() >= 1, 'spiritual question lands on the board');
+  await p.goto(base + '#/spiritual/bible/verses'); await p.waitForTimeout(400); await p.click('text=Schedule it'); await p.waitForTimeout(500);
+  assert(await p.locator('.card', { hasText: 'John 3:16' }).count() >= 1, 'a verse can be scheduled');
+  await p.goto(base + '#/spiritual/bible/plans'); await p.waitForTimeout(400); await p.click('text=Create the plan'); await p.waitForTimeout(500);
+  assert(await p.locator('.card', { hasText: '1189' }).count() >= 1, 'whole-Bible reading plan covers 1189 chapters');
+  await p.goto(base + '#/spiritual/bible/library'); await p.waitForTimeout(400);
+  assert(await p.locator('details.j-row').count() === 66, 'library lists all 66 books');
+  await p.goto(base + '#/spiritual/practice/today'); await p.waitForTimeout(400); await p.click('text=I practised today'); await p.waitForTimeout(500);
+  assert(await p.locator('text=Practised today').count() >= 1, 'practice check-in saves');
   await p.goto(base + '#/talents/activities/log'); await p.waitForTimeout(400); await p.fill('.card input[type=text] >> nth=0', 'Chess club'); await p.click('text=Save entry'); await p.waitForTimeout(500);
   assert(await p.locator('.j-row').count() >= 1, 'activity saves');
   await p.keyboard.press('Control+k'); await p.waitForTimeout(1500); await p.keyboard.type('chess'); await p.waitForTimeout(500);
