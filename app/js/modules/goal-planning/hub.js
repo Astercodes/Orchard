@@ -38,7 +38,7 @@ export function render({ child, data, role, go }) {
     h('div', { class: 'hero' },
       h('div', { class: 'eyebrow' }, h('i'), 'Module 1 · Goal Planner OS'),
       h('h1', null, `What does ${first} need from me right now?`),
-      h('p', null, 'The planning backbone of ORCHARDS. Every other module takes its direction from the goals, sprints, habits and milestones set here.'),
+      h('p', null, 'The planning backbone of CLANOR. Every other module takes its direction from the goals, sprints, habits and milestones set here.'),
       h('div', { class: 'hero-meta' },
         h('div', null, h('b', null, goals.length ? pct(done, goals.length) + '%' : '·'), h('span', null, 'MONTH COMPLETE')),
         h('div', null, h('b', null, word || '·'), h('span', null, 'WORD OF THE YEAR')),

@@ -30,7 +30,7 @@ export function render(ctx) {
   const views = { today: todayView, grid, charts, setup, review };
   const body = (views[sec] || todayView)(ctx, m, mk, mt, isChild, first);
   const mo = h('div', { class: 'row', style: { gap: '4px' } }, h('button', { class: 'btn sm', onclick: () => shiftM(ctx, mk, -1) }, icon('chevL', 16)), h('span', { class: 'badge navy', style: { height: '30px', padding: '0 12px', fontSize: '13px' } }, monthLabel(mk)), h('button', { class: 'btn sm', onclick: () => shiftM(ctx, mk, 1) }, icon('chevR', 16)));
-  return h('div', null, pageHead({ eyebrow: 'Goal Planner OS · Habit Tracker', title: isChild ? `${first}'s habits` : 'Habit Tracker', sub: isChild ? 'Every tick is a step towards who you are becoming.' : `The only ORCHARDS product ${first} owns. You set it up together; ${first} fills it in and reads the charts.`, actions: mo }),
+  return h('div', null, pageHead({ eyebrow: 'Goal Planner OS · Habit Tracker', title: isChild ? `${first}'s habits` : 'Habit Tracker', sub: isChild ? 'Every tick is a step towards who you are becoming.' : `The only CLANOR product ${first} owns. You set it up together; ${first} fills it in and reads the charts.`, actions: mo }),
     !isChild && sec !== 'setup' ? readonlyNote(first, `Parent view is read-only. This tracker belongs to ${first}. Your role is to choose habits together, review weekly, and ask one open question.`) : null,
     featureLayout({ base: 'goal-planning/habits', steps, current: sec in { today: 1, grid: 1, charts: 1, setup: 1, review: 1 } ? sec : 'today', content: body }));
 }

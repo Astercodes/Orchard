@@ -14,10 +14,10 @@ const dt = s => s ? fmt(parse(s), { day: 'numeric', month: 'short', year: 'numer
 const li = t => h('li', null, t);
 
 export const paper = (title, sub, child, kids) => h('div', { class: 'paper print-area' },
-  h('div', { class: 'paper-head' }, h('img', { src: '/assets/mark.svg', alt: '', class: 'paper-logo' }), h('div', { class: 'grow' }, h('div', { class: 'paper-brand' }, 'ORCHARDS'), h('div', { class: 'paper-title' }, title), h('div', { class: 'paper-sub' }, sub)), childAvatar(child, 'xl')),
+  h('div', { class: 'paper-head' }, h('img', { src: '/assets/mark.svg', alt: '', class: 'paper-logo' }), h('div', { class: 'grow' }, h('div', { class: 'paper-brand' }, 'CLANOR'), h('div', { class: 'paper-title' }, title), h('div', { class: 'paper-sub' }, sub)), childAvatar(child, 'xl')),
   h('div', { class: 'paper-child' }, h('b', null, child.name), ageOn(child.dob) != null ? ` · age ${ageOn(child.dob)}` : '', child.dob ? ` · born ${dt(child.dob)}` : '', child.parent ? ` · parent or carer: ${child.parent}` : ''),
   kids,
-  h('div', { class: 'paper-foot' }, `Prepared ${fmtLong(today())} from the family's own records in ORCHARDS. Confidential.`));
+  h('div', { class: 'paper-foot' }, `Prepared ${fmtLong(today())} from the family's own records in CLANOR. Confidential.`));
 export const psec = (title, ...kids) => h('section', { class: 'paper-sec' }, h('h3', null, title), ...kids);
 export const ptable = (head, rows) => h('table', { class: 'paper-table' }, h('thead', null, h('tr', null, head.map(x => h('th', null, x)))), h('tbody', null, rows.map(r => h('tr', null, r.map(c => h('td', null, c))))));
 

@@ -33,7 +33,7 @@ export function render(ctx) {
   const names = [...groups.keys()].sort((a, b) => by === 'year' || by === 'month' ? (a === 'Undated') - (b === 'Undated') : a.localeCompare(b));
   const set = (k, v) => { st[k] = v; ctx.store.save(); ctx.rerender(); };
   return h('div', null,
-    pageHead({ eyebrow: 'Platform', title: 'Photos', sub: `Every photo attached anywhere in ORCHARDS, gathered in one place${all ? ' for the whole family' : ' for ' + ctx.child.name}. Click a photo to view it; click its caption to open the record it belongs to.` }),
+    pageHead({ eyebrow: 'Platform', title: 'Photos', sub: `Every photo attached anywhere in CLANOR, gathered in one place${all ? ' for the whole family' : ' for ' + ctx.child.name}. Click a photo to view it; click its caption to open the record it belongs to.` }),
     h('div', { class: 'row wrap', style: { marginBottom: '16px', gap: '8px' } }, h('span', { class: 'muted small' }, 'Group by'), [['area', 'Where from'], ['year', 'Year'], ['month', 'Month'], ...(all ? [['child', 'Child']] : [])].map(([v, l]) => h('button', { class: 'pill-btn' + (by === v ? ' on' : ''), onclick: () => set('photoGroup', v) }, l)),
       kids.length > 1 ? h('button', { class: 'pill-btn' + (all ? ' on' : ''), style: { marginLeft: 'auto' }, onclick: () => { st.photoAll = !all; if (all && st.photoGroup === 'child') st.photoGroup = 'area'; set('photoAll', !all); } }, icon('users', 13), all ? 'All children' : 'This child only') : null, h('span', { class: 'badge' }, `${pool.length} photo${pool.length === 1 ? '' : 's'}`)),
     pool.length ? h('div', { class: 'stack-lg' }, names.map(n => h('div', { class: 'card pad stack' }, h('div', { class: 'row between' }, h('h3', { class: 'h3' }, n), h('span', { class: 'badge' }, groups.get(n).length)),
