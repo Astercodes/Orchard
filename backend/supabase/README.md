@@ -41,6 +41,7 @@ Project ref `sdundibebtmowdqmvqun`. These files are what was applied, in order. 
 - `35` Module 14 (Life Stages & Family Essentials) moves onto its tables the same way as Modules 1 to 13
 - `36` Module 15 (Spiritual Development) gets its own tables (questions, practice, gatherings, rites and festivals, giving, everything else as entries) with server totals
 - `37` Module 15 moves onto its tables the same way as Modules 1 to 14
+- `38` Module 15 gets a table for Bible reading and verse memorisation (passages, reading plans, chapters read) with server totals
 - `functions/adviser` the AI adviser edge function (needs the `ANTHROPIC_API_KEY` secret)
   (`orchard_adviser_usage` and `orchard_adviser_tick`, its daily counter, were applied separately: see the function's header comment.)
 

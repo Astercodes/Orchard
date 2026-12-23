@@ -589,10 +589,10 @@ export async function syncLifestagesTables() {
 export const lifestagesOverview = childId => rpc('orchard_lifestages_overview', { p_child: childId });
 export function spiritualPayload(d, child) {
   const n = d.spiritual || {}, J = n.journals || {}, cols = (jk, col) => ((J[jk] || {}).cols || {})[col] || [],
-    typed = { questions: ['questions'], practice: ['log'], community: ['gatherings'], rites: ['rites', 'festivals'], family: ['giving'] },
+    typed = { questions: ['questions'], practice: ['log'], community: ['gatherings'], rites: ['rites', 'festivals'], family: ['giving'], bible: ['memory', 'plans', 'log'] },
     first = (o, ks) => { for (const k of ks) if (o[k] != null && o[k] !== '') return o[k]; return null; },
     pl = { child_id: child.id, questions: cols('questions', 'questions'), practice: cols('practice', 'log'), gatherings: cols('community', 'gatherings'),
-      rites: [...cols('rites', 'rites').map(x => ({ ...x, kind: 'rite' })), ...cols('rites', 'festivals').map(x => ({ ...x, kind: 'festival' }))], giving: cols('family', 'giving'), entries: [] };
+      rites: [...cols('rites', 'rites').map(x => ({ ...x, kind: 'rite' })), ...cols('rites', 'festivals').map(x => ({ ...x, kind: 'festival' }))], giving: cols('family', 'giving'), bible: [...cols('bible', 'memory').map(x => ({ ...x, kind: 'verse' })), ...cols('bible', 'plans').map(x => ({ ...x, kind: 'plan' })), ...cols('bible', 'log').map(x => ({ ...x, kind: 'read' }))], entries: [] };
   for (const [jk, j] of Object.entries(J)) {
     for (const [col, arr] of Object.entries(j.cols || {})) if (Array.isArray(arr) && !(typed[jk] || []).includes(col)) arr.forEach(x => x && x.id && pl.entries.push({ journal: jk, collection: col, id: x.id, date: first(x, ['date', 'since', 'start']), title: first(x, ['name', 'question', 'source', 'what', 'item', 'belief', 'thing', 'topic']), detail: x }));
     for (const [k, v] of Object.entries(j)) {

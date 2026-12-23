@@ -1,3 +1,1 @@
-import './journals25.js';
-import { make } from '../learning/journals.js';
-export const render = make('wonder');
+export { render } from './f-wonder.js';

@@ -79,6 +79,17 @@ export const STAGES = [
     ['review', 'annual', 'Plan an annual review by invitation', 'A yearly conversation, if they want it.'],
     ['memory', 'legacy', 'Write the legacy letter', 'What you saw, hoped and will leave alone.']] },
 ];
+
+// Spiritual Development steps, added to each stage. Faith-neutral wording except where a feature is about the Bible.
+const SP_STEPS = {
+  4: [['spiritual', 'family', 'Start one family ritual', 'A thank-you at meals or a bedtime blessing. Small and repeated.'], ['spiritual', 'wonder', 'Capture a moment of wonder', 'Write down what made them stop and stare.']],
+  7: [['spiritual', 'questions', 'Catch a big question', 'Write down the next one they ask at bedtime, before you answer.'], ['spiritual', 'practice', 'Begin a two-minute daily practice', 'Prayer, thanks or quiet. One tap when it is done.'], ['spiritual', 'bible', 'Schedule a first verse to memorise', 'One short verse, learned and then reviewed over a month.']],
+  11: [['spiritual', 'bible', 'Plan Bible reading and a memory verse', 'A reading plan and a passage to learn, scheduled for the term.'], ['spiritual', 'rites', 'Look at the milestones ahead', 'Typical rites and festivals for your tradition, with a preparation checklist.'], ['spiritual', 'community', 'Log gatherings and check the adults', 'Where the family goes, and the safeguarding habits.']],
+  14: [['spiritual', 'questions', 'Open the question board together', 'Let them write their own creed, and expect it to change.'], ['spiritual', 'hard', 'Know where the hard-season pages are', 'Doubt, grief and forgiveness, ready before you need them.'], ['spiritual', 'mentors', 'Name a trusted adult beyond the family', 'One steady, caring adult is enough.']],
+  18: [['spiritual', 'questions', 'Let them lead their own beliefs page', 'Their words, their pace. You listen.'], ['spiritual', 'mentors', 'Check who is guiding them', 'Mentors and the conversations that matter.']],
+  99: [['spiritual', 'questions', 'Hand over the spiritual record', 'It is theirs now: keep it, change it or archive it.']],
+};
+STAGES.forEach(s => (SP_STEPS[s.max] || []).forEach(x => s.steps.push(x)));
 export const stageOf = child => { const a = ageOn(child.dob); const age = a == null ? 9 : a; return STAGES.find(s => age <= s.max); };
 
 // A step is done when its feature already holds records; the parent can also tick it by hand.
